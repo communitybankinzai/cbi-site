@@ -57,6 +57,7 @@
   ruby { white-space: nowrap; }
   ruby rt { font-size: .5em; }
 
+  .pic { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:14px; margin:0 0 10px; background:#f3e3e7; }
   .talk { display: flex; gap: 10px; align-items: flex-start; }
   .talk img {
     flex: 0 0 64px; width: 64px; height: 64px; object-fit: contain;
@@ -133,7 +134,7 @@
       おはなしの もと：農林水産省「<a href="https://www.maff.go.jp/j/keikaku/syokubunka/oishiiwashoku/article/89/" target="_blank" rel="noopener">健やかな成長を願って～「ひな祭り」に子どもへ想いを伝えよう～</a>」、
       日本人形協会「<a href="https://www.ningyo-kyokai.or.jp/mamechishiki/sekku/jyoushi" target="_blank" rel="noopener">上巳 ～桃の節句とひな人形～</a>」「<a href="https://www.ningyo-kyokai.or.jp/jiten/history.html" target="_blank" rel="noopener">ひな祭りの歴史</a>」「<a href="https://www.ningyo-kyokai.or.jp/blog/1-3" target="_blank" rel="noopener">雛人形の飾り方</a>」。
       いいつたえには、ほかの せつも あります。<br>
-      ひなだんの えと、あんないやくの せいれい「ムサシヤ」の えは、AIで つくった えです（ほんものの にんぎょうの しゃしんでは ありません）。
+      ひなだんの えと、おはなしの えと、あんないやくの せいれい「ムサシヤ」の えは、AIで つくった えです（ほんものの しゃしんでは ありません）。
     </p>
   </footer>
 </div>
@@ -155,6 +156,7 @@
   var CHAPTERS = [
     {
       key: "bonbori", got: "ぼんぼり", title: "かみの にんぎょう",
+      img: "story1.jpg", alt: "かわを ながれる かみの にんぎょう",
       story: [
         "むかしの {人|ひと}は、3{月|がつ}の はじめに、{紙|かみ}や {草|くさ}で {人|ひと}の かたちを つくりました。",
         "それで からだを なでて、びょうきや わるいことを うつしたのです。この にんぎょうを「ひとがた」と いいます。"
@@ -169,6 +171,7 @@
     },
     {
       key: "ohina", got: "おひなさま", title: "ひいなあそび",
+      img: "story2.jpg", alt: "かみの にんぎょうと ちいさな おうちで あそぶ ようす",
       story: [
         "1000{年|ねん}ほど まえの {平安時代|へいあんじだい}。みやこの {女|おんな}の{子|こ}たちは、{紙|かみ}で つくった {小|ちい}さな にんぎょうで あそんで いました。",
         "にんぎょうの おうちや どうぐも ある、いまの ままごとの ような あそびです。"
@@ -349,6 +352,7 @@
     var c = CHAPTERS[state.i];
     show(
       '<h2><small>だい' + (state.i + 1) + 'わ</small>' + r(c.title) + '</h2>' +
+      (c.img ? '<img class="pic" src="' + c.img + '" alt="' + (c.alt || "") + '" width="960" height="540">' : '') +
       talk(c.story) +
       '<button class="go" id="toquiz">クイズに ちょうせん</button>'
     );
