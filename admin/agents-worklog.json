@@ -17,6 +17,20 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-11-29",
+          "title": "CiDAO：代理登録した人を運営だけが確認できる表示を追加（現状調査＋実装＋本番反映）0.3時間",
+          "category": "実装",
+          "outputs": [
+            "cidao src/lib/event-registrar.ts（新規）",
+            "cidao src/lib/__tests__/event-registrar.test.ts（新規・8件）",
+            "cidao src/app/events/[id]/page.tsx",
+            "cidao src/app/admin/events/page.tsx（5e3ba0d）"
+          ],
+          "hours": 0.3,
+          "partnerApproved": false,
+          "note": "事業主の依頼。本番DBを調べ、代理登録746件はすべて organizer_id から登録者をたどれると確認（列の追加なし）。表示場所は3択でA（詳細ページ＋管理一覧）に決定。運営の権限は5件（人4・団体の共用1）でAIは含まない。運営でログインした画面の目視は未実施。session: 2733f4a0-39a9-4f90-aef9-077359b7a42b / output: 24,261 / cost: $8.16"
+        },
+        {
           "date": "2026-11-28",
           "title": "CiDAO：イベントカレンダーの上部に集め方と削除の方針の1文を追加・本番確認 0.1時間",
           "category": "実装",
@@ -12033,6 +12047,13 @@
         }
       ],
       "plans": [
+        {
+          "due": "2026-12-06",
+          "title": "🔎 代理登録した人の表示を、運営のログインで目視確認する（詳細ページの1行・管理のイベント一覧の絞り込み）",
+          "category": "保守",
+          "priority": "中",
+          "note": "2026-11-29 に本番反映（cidao 5e3ba0d）。Claude は運営でログインできないため、問い合わせの結果とログインなしで出ないことだけ確認済み。あわせて、団体の共用アカウント（super・メールのログイン・最終ログイン 7/4）を残すかを役員で決める。"
+        },
         {
           "due": "未定",
           "title": "⚖ 投票の重みの見直し（市民1.0・市外の応援団0.5）を役員会に諮る → 議決されたら実装する",
