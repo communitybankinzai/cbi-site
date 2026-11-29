@@ -17,6 +17,19 @@
     "A1": {
       "actuals": [
           {
+            "date": "2026-11-30",
+            "title": "卒論スライドの作り直しが site/thesis へ写す処理を、--site 指定のときだけに変えた 0.1時間",
+            "category": "保守",
+            "outputs": [
+              "academy/06_発表/build_slides.py（控え：build_slides.py.bak_20261130_site）",
+              "academy/06_発表/build_audio.py（説明文1行）",
+              "site/admin/agents-worklog.json"
+            ],
+            "hours": 0.1,
+            "partnerApproved": false,
+            "note": "事業主指示「改善提案を実施して」。11/29 に site/ に残っていた卒論19件の未公開の変更の再発防止。既定では配らず、python build_slides.py --site のときだけ site/thesis へ写す。検証：--site なしで実行して exit 0、発表用の出力22件（html・口述原稿・tts）のハッシュが実行前と同じ、site/ の git status が実行前と同じ（未公開の変更は chiba-typhoon25/data.json の1件だけ）。--site を付けた経路は試していない（中身は元の処理のまま）。公開版の thesis は 11/29 時点の版のままで、新しい版を出すときは --site で写してから公開する。session: f88210d5-95e7-4de3-b5a0-7dce9b2baa6c / output: 61,133 / cost: $23.16"
+          },
+          {
             "date": "2026-11-29",
             "title": "手元の site/ の未公開21件（卒論19・メタバース2）を公開版に戻した 0.1時間",
             "category": "保守",
