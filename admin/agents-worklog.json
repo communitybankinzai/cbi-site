@@ -16,6 +16,21 @@
   "agents": {
     "A1": {
       "actuals": [
+          {
+            "date": "2026-11-29",
+            "title": "防災MAP：消防メールが地図に出ない原因の調査と、見張りの公開処理の作り直し 0.2時間",
+            "category": "保守",
+            "outputs": [
+              "scripts/fire_mail_watch.py（PUB_DIR・ensure_pub_dir・publish の作り直し。控え fire_mail_watch.py.bak_20261129_pubdir）",
+              "C:\\dev\\worktrees\\cbi-site-fire（見張り専用の作業場所・新規）",
+              "site/inzai-disaster-map/fire-incidents.json（止まっていた2件を公開 263944f・専用の場所からの公開 a24668c）",
+              "site/inzai-disaster-map/CLAUDE_HANDOFF.md",
+              "site/admin/changelog.json"
+            ],
+            "hours": 0.2,
+            "partnerApproved": false,
+            "note": "事業主の指摘（通知から開いた地図に出ない）。ログで git pull の中断を3回確認（hinamatsuri/story1.jpg・story2.jpg が未追跡で公開版と衝突）。3択でA（専用の場所から公開）に決定。試し実行で1回公開し、同じ内容の2回目は通信しないことを確認。手元 site/ の未公開コミット4件は取り消した（中身は公開済み）。site/ 自体の取り込みは、未追跡の2枚が残るため今も中断する（ほかのセッションの変更があるので触っていない）。session: f88210d5-95e7-4de3-b5a0-7dce9b2baa6c / output: 18,054 / cost: $6.00"
+          },
         {
           "date": "2026-11-29",
           "title": "CiDAO：花の丘公園・パレットⅡ・牧の原モアの自動取得の現状調査と、モアの Instagram 見張り追加 0.4時間",
@@ -12075,6 +12090,20 @@
         }
       ],
       "plans": [
+        {
+          "due": "2026-12-06",
+          "title": "🔥 消防の見張り：公開の失敗が続いたら声・通知で知らせる（いまはログに残るだけ）",
+          "category": "保守",
+          "priority": "高",
+          "note": "2026-11-29 に公開の失敗が3回続き、事業主が地図を見て気づくまで1時間半かかった。失敗が2回続いたら、圭太の声か CBI 公式メールで知らせる案。事業主の採否待ち。"
+        },
+        {
+          "due": "2026-12-06",
+          "title": "🧹 手元の site/ の取り込みを通るようにする（未追跡の hinamatsuri/story1.jpg・story2.jpg と、ほかのセッションの未公開の変更25件）",
+          "category": "保守",
+          "priority": "中",
+          "note": "2026-11-29 時点で site/ は公開版より6件遅れ。2枚の絵は公開版と同じ中身（ハッシュ一致）。卒論の音声・台風の記録など、ほかのセッションの変更があるため、持ち主を確かめてから整理する。消防の見張りは専用の場所へ移したので影響を受けない。"
+        },
         {
           "due": "2026-12-01",
           "title": "🛍 牧の原モアの Instagram 見張り：最初の巡回の結果を見る（下書きに入った件数・店のお知らせの混ざり具合）",
