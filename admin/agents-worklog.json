@@ -18,6 +18,19 @@
       "actuals": [
           {
             "date": "2026-11-29",
+            "title": "防災MAP：消防の見張りに、公開の失敗が2回続いたら声で知らせる仕組みを追加 0.1時間",
+            "category": "保守",
+            "outputs": [
+              "scripts/fire_mail_watch.py（publish の戻り値・track_publish・speak。控え fire_mail_watch.py.bak_20261129_voice）",
+              "scripts/fire_mail_watch_speak.ps1（新規・通行止めの見張りと同じ部品）",
+              "site/inzai-disaster-map/CLAUDE_HANDOFF.md"
+            ],
+            "hours": 0.1,
+            "partnerApproved": false,
+            "note": "事業主決定（足す）。失敗の回数を状態ファイルに数え、2回続いたら圭太の声とデスクトップ通知を1度、直らなければ約3時間ごと。夜間は朝に回す。専用の場所を仮に壊して失敗を返すこと、2回目で声が出て3回目は出ないこと、成功で0に戻ることを確認。タスクからの17:23の実行は正常。plans の同件は完了として外した。session: f88210d5-95e7-4de3-b5a0-7dce9b2baa6c / output: 30,333 / cost: $12.01"
+          },
+          {
+            "date": "2026-11-29",
             "title": "防災MAP：消防メールが地図に出ない原因の調査と、見張りの公開処理の作り直し 0.2時間",
             "category": "保守",
             "outputs": [
@@ -12090,13 +12103,6 @@
         }
       ],
       "plans": [
-        {
-          "due": "2026-12-06",
-          "title": "🔥 消防の見張り：公開の失敗が続いたら声・通知で知らせる（いまはログに残るだけ）",
-          "category": "保守",
-          "priority": "高",
-          "note": "2026-11-29 に公開の失敗が3回続き、事業主が地図を見て気づくまで1時間半かかった。失敗が2回続いたら、圭太の声か CBI 公式メールで知らせる案。事業主の採否待ち。"
-        },
         {
           "due": "2026-12-06",
           "title": "🧹 手元の site/ の取り込みを通るようにする（未追跡の hinamatsuri/story1.jpg・story2.jpg と、ほかのセッションの未公開の変更25件）",

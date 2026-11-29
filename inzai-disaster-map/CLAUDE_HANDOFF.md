@@ -4,7 +4,8 @@
 - **変更（scripts/fire_mail_watch.py・git管理外）**：記録先 `OUT_PATH` を `C:/dev/worktrees/cbi-site-fire/inzai-disaster-map/fire-incidents.json` に変えた（`PUB_DIR`。gitdir `C:/dev/gitdir/cbi-site` の worktree・切り離した HEAD）。無ければ `ensure_pub_dir()` が origin/main から作る（作れなければその回は何もしない。空の記録で上書きしないため）。`publish()` は専用の場所だけで「fetch → reset --hard origin/main → 記録を書き戻す → commit → push origin HEAD:main」。送れなかったら取り込み直して1回だけやり直す。毎回呼び、送る物が無ければ通信しない（前の回の送り残しは次の回に送る）。直前の版は `fire_mail_watch.py.bak_20261129_pubdir`。
 - ⛔ **OneDrive\CBI\site の `fire-incidents.json` は、もう見張りが書かない**。手元の写しは、だれかが取り込んだ時点の版になる。最新は公開版か専用の場所を見る。専用の場所のファイルを手で直すときは、見張り（5分おき）と重ならないようにする。
 - **検証**：止まっていた2件を手で公開（263944f）→ 公開版の JSON に id `1a22536ac7e5f7ae` が active で入ったことを確認。作り直した `publish()` で1回公開（a24668c・ログに「公開」）、同じ内容の2回目は何もしないことを確認。**未確認**：タスクからの実行で新しい件が公開されること（次の消防メールで確認）、送れなかったときのやり直しの経路。
-- **残り**：公開の失敗はログに残るだけで、だれにも知らせない（plans 登録）。手元の site/ の取り込みは今も中断する（plans 登録）。
+- **同日追記・失敗を声で知らせる**（事業主決定）：`publish()` が成否を返し、`track_publish()` が続けて失敗した回数を状態ファイルの `publishFails` に数える。2回続いたら `speak()`（`scripts/fire_mail_watch_speak.ps1`・圭太の声とデスクトップ通知・夜間は朝に回す）で1度、直らなければ36回（約3時間）ごと。専用の場所を作れない回も失敗に数える。成功で0に戻す。検証：専用の場所を仮に壊して False、2回目で声、3回目は無し、成功で0。
+- **残り**：手元の site/ の取り込みは今も中断する（plans 登録）。
 
 ## 2026-11-27 🧭 道順チェック（冠水の記録と通行止めを避けた道順＋Googleマップで開く）
 
