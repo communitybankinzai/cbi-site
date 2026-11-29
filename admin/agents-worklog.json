@@ -18,6 +18,18 @@
       "actuals": [
           {
             "date": "2026-11-29",
+            "title": "手元の site/ の取り込み（git pull）が中断する状態を直した 0.1時間",
+            "category": "保守",
+            "outputs": [
+              "site/（作業ツリーの整理：admin/agents-worklog.json・admin/changelog.json・hinamatsuri/index.html を公開版にそろえ、未追跡の hinamatsuri/story1.jpg・story2.jpg を追跡済みに）",
+              "控え C:\\Temp\\work\\site-sync-backup_20261129"
+            ],
+            "hours": 0.1,
+            "partnerApproved": false,
+            "note": "事業主の指示。変更25件を公開版・過去の版とハッシュで比べた。worklog と changelog は公開済みの古い版（669a2d1）と同じ、hinamatsuri/index.html と絵2枚は公開版と同じだったので、控えを取ってそろえた。git pull --ff-only と --rebase --autostash がどちらも exit 0、遅れ0。未公開の22件は触っていない（plans に登録）。session: f88210d5-95e7-4de3-b5a0-7dce9b2baa6c / output: 37,636 / cost: $13.91"
+          },
+          {
+            "date": "2026-11-29",
             "title": "防災MAP：消防の見張りに、公開の失敗が2回続いたら声で知らせる仕組みを追加 0.1時間",
             "category": "保守",
             "outputs": [
@@ -12105,10 +12117,10 @@
       "plans": [
         {
           "due": "2026-12-06",
-          "title": "🧹 手元の site/ の取り込みを通るようにする（未追跡の hinamatsuri/story1.jpg・story2.jpg と、ほかのセッションの未公開の変更25件）",
+          "title": "🧹 手元の site/ に残る未公開の変更22件の持ち主を確かめる（卒論の音声18本と slides.html・台風25号の data.json・メタバースの index.html と引き継ぎノート）",
           "category": "保守",
           "priority": "中",
-          "note": "2026-11-29 時点で site/ は公開版より6件遅れ。2枚の絵は公開版と同じ中身（ハッシュ一致）。卒論の音声・台風の記録など、ほかのセッションの変更があるため、持ち主を確かめてから整理する。消防の見張りは専用の場所へ移したので影響を受けない。"
+          "note": "2026-11-29 に取り込みは通るようにした（公開版との遅れ0）。残る22件は、公開版にも過去の版にも同じ中身が無い。作業の途中なのか、OneDrive の同期で古い下書きに戻ったのかは未確認。更新時刻は11/29 11:53 にそろっていて手がかりにならない。公開するか、公開版に戻すかを持ち主のセッションか事業主に確かめる。"
         },
         {
           "due": "2026-12-01",
