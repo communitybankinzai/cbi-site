@@ -2,25 +2,25 @@
  "source": {
   "name": "千葉県 県管理道路の被災箇所の状況と復旧見込み（位置図付き）",
   "url": "https://www.pref.chiba.lg.jp/doukan/douroiji/kiseijyouhou.html",
-  "pdf": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi48.pdf",
-  "asOf": "2026-11-27",
-  "published": "2026-11-27",
-  "pdfSha256": "77b557b59bc52b560094fac4843183072b2b78cff9e581ddf6907ddd0f5540ff",
-  "asOfIso": "2026-11-27T14:00:00+09:00"
+  "pdf": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi49.pdf",
+  "asOf": "2026-11-30",
+  "published": "2026-11-30",
+  "pdfSha256": "e5a5eea6dbccbbc6d77002af35fa42981696c8a67e6f53cb617e1fc75fcb7a5c",
+  "asOfIso": "2026-11-30T14:00:00+09:00"
  },
  "event": {
   "name": "2026年9月22日の大雨（台風25号）",
   "closedFrom": "2026-09-22",
   "basis": "県の発表「全面通行止め箇所の推移」の起点（9月22日 133区間）。区間ごとの開始日は県の資料に無いため、全区間の開始を9/22として扱う"
  },
- "pdfPagesFor": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi48.pdf",
+ "pdfPagesFor": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi49.pdf",
  "note": "県の発表PDF（写真に路線・場所・復旧見込みを焼き込んだもの）からCBIが書き起こした。位置は市町村＋地名を国土地理院の住所検索で引いた町名の代表点で、被災箇所そのものではない（数百m〜数kmずれる）。scale: large=大規模（復旧まで1か月以上）/medium=中規模（1か月程度）/small=小規模（1〜3週間・土砂撤去中など）。status と clearedAt は毎時の見張り（pipeline/build_pref_recovery.py）が県の規制状況図の赤線と突き合わせて更新する。closedFrom は通行止めの開始日で、2026年9月22日の大雨で全面通行止めとなった時点（県の「全面通行止め箇所の推移」の起点）を全区間に当てており、県の資料に開始日が無い区間は null（不明）とした。firstSeen は、CBIがその区間を県の発表で最初に確認した日で、通行止めの開始日ではない。pdfPage は、その区間の写真と位置図が載っている県のPDF（10/8版 fukkyumitoshi5.pdf）のページ番号で、写真は転載せずこのページへのリンクで案内する。",
  "legend": {
   "large": "大規模（復旧までに1か月以上）",
   "medium": "中規模（復旧までに1か月程度）",
   "small": "小規模（復旧までに1〜3週間程度）"
  },
- "updatedAt": "2026-11-27T17:28:51+09:00",
+ "updatedAt": "2026-11-30T15:27:55+09:00",
  "watch": {
   "pdfUrl": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/kisei10.pdf",
   "pdfSha256": "1b486e6ce9c7e37ebb7cf8a5c4736b79c2322c88e11894fb2ce5de6ab3bb3875",
@@ -32,9 +32,9 @@
   "lastSuccessAsOfIso": "2026-10-03T17:00:00+09:00",
   "judgeStoppedSince": "2026-10-04T14:42:28+09:00",
   "press": {
-   "sha256": "77b557b59bc52b560094fac4843183072b2b78cff9e581ddf6907ddd0f5540ff",
-   "checkedAt": "2026-11-27T17:26:57+09:00",
-   "autoAppliedAt": "2026-11-27T17:26:57+09:00"
+   "sha256": "e5a5eea6dbccbbc6d77002af35fa42981696c8a67e6f53cb617e1fc75fcb7a5c",
+   "checkedAt": "2026-11-30T15:27:07+09:00",
+   "autoAppliedAt": "2026-11-30T15:27:07+09:00"
   },
   "figures": [
    {
@@ -86,8 +86,8 @@
    "ok": false,
    "reason": "位置図を読めませんでした（分割図（1/3）：図が見つかりません／分割図（2/3）：図が見つかりません／分割図（3/3）：図が見つかりません）",
    "figures": [],
-   "sha256": "77b557b59bc52b560094fac4843183072b2b78cff9e581ddf6907ddd0f5540ff",
-   "checkedAt": "2026-11-27T17:28:51+09:00"
+   "sha256": "e5a5eea6dbccbbc6d77002af35fa42981696c8a67e6f53cb617e1fc75fcb7a5c",
+   "checkedAt": "2026-11-30T15:27:55+09:00"
   },
   "pressAuto": {
    "cards": 59,
@@ -124,13 +124,13 @@
     "163 君津市福网 → 君津市福岡（0.80）"
    ],
    "ocr": true,
-   "asOfIso": "2026-11-27T14:00:00+09:00",
+   "asOfIso": "2026-11-30T14:00:00+09:00",
    "ok": true,
    "reason": null,
-   "changes": 5,
-   "sha256": "77b557b59bc52b560094fac4843183072b2b78cff9e581ddf6907ddd0f5540ff",
-   "url": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi48.pdf",
-   "checkedAt": "2026-11-27T17:26:57+09:00"
+   "changes": 2,
+   "sha256": "e5a5eea6dbccbbc6d77002af35fa42981696c8a67e6f53cb617e1fc75fcb7a5c",
+   "url": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi49.pdf",
+   "checkedAt": "2026-11-30T15:27:07+09:00"
   }
  },
  "items": [
@@ -365,7 +365,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.48797,
@@ -614,7 +614,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.52571,
@@ -676,7 +676,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.26903,
@@ -802,7 +802,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.35406,
@@ -822,8 +822,8 @@
    "municipality": "君津市",
    "place": "坂田",
    "work": "中規模",
-   "outlook": "1カ月程度",
-   "scale": "medium",
+   "outlook": "3週間程度",
+   "scale": "small",
    "traffic": "10,000台以上",
    "lat": 35.34253,
    "lon": 139.88515,
@@ -832,7 +832,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.34654,
@@ -862,7 +862,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.27776,
@@ -892,7 +892,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.46637,
@@ -944,7 +944,7 @@
    "municipality": "市原市",
    "place": "上高根",
    "work": "中規模",
-   "outlook": "3週間程度",
+   "outlook": "2週間程度",
    "scale": "small",
    "traffic": "5,000台以上",
    "lat": 35.41885,
@@ -954,7 +954,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.42596,
@@ -1075,7 +1075,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.44207,
@@ -1137,7 +1137,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.32404,
@@ -1167,7 +1167,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.26518,
@@ -1355,7 +1355,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.36842,
@@ -1476,7 +1476,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.31109,
@@ -1538,7 +1538,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.18056,
@@ -1599,7 +1599,7 @@
    "status": "active",
    "clearedAt": null,
    "clearedFigure": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "mark": {
     "lat": 35.07128,
     "lon": 139.88504,
@@ -1719,7 +1719,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.46352,
@@ -1749,7 +1749,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.45593,
@@ -1779,7 +1779,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.43706,
@@ -1841,7 +1841,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（11月27日14時時点）で規制中",
+   "watch": "県の発表（11月30日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.47272,
