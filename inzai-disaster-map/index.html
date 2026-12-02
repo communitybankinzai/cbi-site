@@ -7,7 +7,7 @@
     <meta name="description" content="ハザードマップ、道路冠水想定、被害候補、写真確認を重ねて確認する印西市向け災害状況マップ">
     <link rel="icon" type="image/png" href="../assets/cbi-logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=20261202a">
+    <link rel="stylesheet" href="./styles.css?v=20261202b">
   </head>
   <body data-view="gate">
     <!-- 2026-10-24 事業主指示「スマホで使いにくい」：開いたら最初に「何を見るか」を選び、その情報だけの地図を画面いっぱいに出す。
@@ -130,6 +130,9 @@
           <button type="button" class="preset-btn" data-preset="fireMail" data-views="all fire">🔥 消防情報</button>
           <button type="button" class="preset-btn" data-preset="fireAccident" data-views="all fire">💥 事故</button>
           <button type="button" class="preset-btn" data-preset="fireEms" data-views="all fire">🚑 救急支援</button>
+          <!-- 2026-12-02：消防の画面から過去の記録と傾向へ（それまで 🗂 履歴は左のレイヤー一覧の奥にしかなく、スマホの消防の画面では見つけられなかった） -->
+          <button type="button" class="preset-btn" data-preset="fireHistory" data-views="all fire">🗂 過去の記録</button>
+          <button type="button" class="preset-btn" id="fire-trend-quick" data-views="all fire">📊 傾向</button>
           <button type="button" class="preset-btn" data-preset="quake" data-views="all quake">🌍 地震</button>
           <button type="button" class="preset-btn" id="quake-play-open" data-views="all quake">⏪ 地震の再生</button>
           <button type="button" class="preset-btn" data-preset="landslide" data-views="all rain">⛰ 土砂災害</button>
@@ -1923,6 +1926,7 @@
           <button type="button" class="icon-button" data-close-dialog aria-label="閉じる">×</button>
         </div>
         <div id="fire-trend-body" class="fire-trend-body"></div>
+        <p class="fire-trend-cond"><button type="button" id="fire-trend-settings" class="tool-button">⚙ 期間・種類・地図の表示を変える</button></p>
         <div class="modal-actions">
           <span></span><span></span><span></span>
           <button class="tool-button" type="button" data-close-dialog>閉じる</button>
@@ -2106,7 +2110,7 @@
     <script defer src="../assets/cbi-content-tracking.js?v=20260910-1"></script>
     <script src="./config.js?v=20261126b"></script>
     <script src="./road-record-editor.js?v=20260925y"></script>
-    <script src="./app.js?v=20261202a"></script>
+    <script src="./app.js?v=20261202b"></script>
     <script src="./route-check.js?v=20261127d"></script>
     <!-- 2026-09-28 事業主決定A：どの機能が押されたかを数える（機能の名前と回数だけ・閉じるときに1回送る・data.html に記載） -->
     <script defer src="../assets/cbi-feature-usage.js?v=20260928a"></script>

@@ -4504,6 +4504,7 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
 
 /* ▦ 消防の履歴の濃淡・📊 傾向（2026-12-02） */
 .fire-history-grid-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin: 2px 0; font-size: 11px; color: #6b5a45; }
+.fire-history-grid-legend[hidden] { display: none; }
 .fire-history-grid-legend span { display: inline-block; width: 16px; height: 10px; border-radius: 2px; }
 .fire-history-grid-legend span:first-of-type { margin-left: 4px; }
 .fire-history-grid-legend span:last-of-type { margin-right: 4px; }

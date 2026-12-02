@@ -3437,6 +3437,12 @@ const PRESETS = {
     label: "事故",
     toggle: ["fireAccident"]
   },
+  // 消防の過去の記録（2026-12-02・事業主「傾向分析の機能が反映されていない」＝消防の画面に入口が無かった）。
+  // 押すと 🗂 履歴の層を足す（地図はそのまま）。もう一度押すと外す。期間・種類・濃淡は左の「🗂 消防の履歴」の操作欄で変える
+  fireHistory: {
+    label: "過去の記録",
+    toggle: ["fireHistory"]
+  },
   // 全国の地震（2026-10-02 事業主指示「地震のボタンがない」）。押すと震源の層（quakes）を足し、
   // 最新の地震の波紋と右上の再生の枠が出て、地図は日本全体へ。もう一度押すと外して元の位置へ。
   // 左のチェック欄から ON にしたときは地図を動かさない（同日「印西周辺を見たままでも震源を出せるように」）
@@ -5982,6 +5988,21 @@ function openFireTrend() {
 }
 for (const el of document.querySelectorAll("#fire-history-range, #fire-history-panel [data-fh-kind], input[name=\"fire-history-mode\"]")) el.addEventListener("change", renderFireHistory);
 document.getElementById("fire-trend-open")?.addEventListener("click", openFireTrend);
+// 「見たいもの」の 📊 傾向（2026-12-02）：🗂 履歴の層が外れていれば足してから、傾向の画面を開く
+document.getElementById("fire-trend-quick")?.addEventListener("click", () => {
+  const box = document.querySelector('input[data-overlay="fireHistory"]');
+  if (box && !box.checked) box.click();
+  openFireTrend();
+});
+// 傾向の画面の「⚙ 期間・種類・地図の表示を変える」：画面を閉じ、左の「🗂 消防の履歴」の操作欄を開いてそこへ寄せる
+document.getElementById("fire-trend-settings")?.addEventListener("click", () => {
+  document.getElementById("fire-trend-dialog")?.close();
+  const panel = document.getElementById("fire-history-panel");
+  if (!panel) return;
+  panel.closest("details.layer-group")?.setAttribute("open", "");
+  expandRightSection(panel);
+  setTimeout(() => panel.scrollIntoView({ block: "center" }), 60);
+});
 // 町丁目の行を押す／Enter で、傾向の画面を閉じて地図をそこへ寄せる（▦ 濃淡でも ● 場所ごとでも、その町丁目の記録が見える縮尺）
 function fireTrendFlyFromRow(event) {
   const row = event.target.closest("[data-ft-lat]");
