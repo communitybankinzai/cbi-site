@@ -5786,32 +5786,71 @@ function fireHistoryTime(ms) {
   const d = new Date(ms + 9 * 3600 * 1000);
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
+// 期間・種類の条件に合う履歴の一覧（地図の丸・濃淡と、📊 傾向の集計で同じものを使う）
+function fireHistoryFiltered() {
+  const panel = document.getElementById("fire-history-panel");
+  const days = Number(document.getElementById("fire-history-range")?.value || 0);
+  const since = days > 0 ? Date.now() - days * 86400000 : -Infinity;
+  const kinds = new Set([...(panel ? panel.querySelectorAll("[data-fh-kind]") : [])].filter(c => c.checked).map(c => c.dataset.fhKind));
+  const list = [];
+  for (const inc of fireMailData?.incidents || []) {
+    if (!FIRE_HISTORY_KIND[inc.kind] || !kinds.has(inc.kind)) continue;   // 救急支援活動（ems）はここで除く
+    if (!Number.isFinite(inc.lat) || !Number.isFinite(inc.lon)) continue;
+    const at = Date.parse(inc.eventAtIso || inc.receivedAtIso || "");
+    if (!(at >= since)) continue;   // 時刻が読めないもの・期間外は除く
+    list.push({ kind: inc.kind, lat: inc.lat, lon: inc.lon, at, area: fireHistoryArea(inc.addressText) });
+  }
+  return { list, days, kinds };
+}
+// ▦ 濃淡（2026-12-02）：約1km四方の升目ごとの件数を、1色の濃さで塗る（多いほど濃い）。丸より粗いので場所が特定されにくい
+const FIRE_GRID_LAT_DEG = 0.009, FIRE_GRID_LON_DEG = 0.011;   // 緯度35.8度で 約1.0km × 約1.0km
+const FIRE_GRID_STEPS = [[10, "#7c2d12"], [5, "#c2410c"], [3, "#ef7d33"], [2, "#f9b97a"], [1, "#fde7cf"]];
+function fireGridColor(n) { return (FIRE_GRID_STEPS.find(([min]) => n >= min) || FIRE_GRID_STEPS[FIRE_GRID_STEPS.length - 1])[1]; }
+function fireHistoryMode() { return document.querySelector('input[name="fire-history-mode"]:checked')?.value || "dots"; }
 function renderFireHistory() {
   fireHistoryLayer.clearLayers();
   const panel = document.getElementById("fire-history-panel");
   const summary = document.getElementById("fire-history-summary");
   const status = document.getElementById("fire-history-status");
   if (!panel || !fireMailData) return;
-  const days = Number(document.getElementById("fire-history-range")?.value || 0);
-  const since = days > 0 ? Date.now() - days * 86400000 : -Infinity;
-  const kinds = new Set([...panel.querySelectorAll("[data-fh-kind]")].filter(c => c.checked).map(c => c.dataset.fhKind));
+  const { list } = fireHistoryFiltered();
+  const mode = fireHistoryMode();
+  const gridLegend = document.getElementById("fire-history-grid-legend");
+  if (gridLegend) gridLegend.hidden = mode !== "grid";
   const cells = new Map();
   const byKind = {};
   const byArea = new Map();
-  let total = 0;
-  for (const inc of fireMailData.incidents || []) {
-    if (!FIRE_HISTORY_KIND[inc.kind] || !kinds.has(inc.kind)) continue;   // 救急支援活動（ems）はここで除く
-    if (!Number.isFinite(inc.lat) || !Number.isFinite(inc.lon)) continue;
-    const at = Date.parse(inc.eventAtIso || inc.receivedAtIso || "");
-    if (!(at >= since)) continue;   // 時刻が読めないもの・期間外は除く
+  for (const inc of list) {
+    byKind[inc.kind] = (byKind[inc.kind] || 0) + 1; byArea.set(inc.area, (byArea.get(inc.area) || 0) + 1);
+    if (mode === "grid") {
+      const gx = Math.floor(inc.lat / FIRE_GRID_LAT_DEG), gy = Math.floor(inc.lon / FIRE_GRID_LON_DEG);
+      const key = `${gx}|${gy}`;
+      const cell = cells.get(key) || { gx, gy, n: 0, kinds: {}, areas: new Map() };
+      cell.n++; cell.kinds[inc.kind] = (cell.kinds[inc.kind] || 0) + 1; cell.areas.set(inc.area, (cell.areas.get(inc.area) || 0) + 1);
+      cells.set(key, cell);
+      continue;
+    }
     const cx = Math.round(inc.lat / FIRE_HISTORY_CELL_DEG), cy = Math.round(inc.lon / FIRE_HISTORY_CELL_DEG);
     const key = `${inc.kind}|${cx}|${cy}`;
-    const area = fireHistoryArea(inc.addressText);
-    const cell = cells.get(key) || { kind: inc.kind, lat: cx * FIRE_HISTORY_CELL_DEG, lon: cy * FIRE_HISTORY_CELL_DEG, area, times: [] };
-    cell.times.push(at); cells.set(key, cell);
-    byKind[inc.kind] = (byKind[inc.kind] || 0) + 1; byArea.set(area, (byArea.get(area) || 0) + 1); total++;
+    const cell = cells.get(key) || { kind: inc.kind, lat: cx * FIRE_HISTORY_CELL_DEG, lon: cy * FIRE_HISTORY_CELL_DEG, area: inc.area, times: [] };
+    cell.times.push(inc.at); cells.set(key, cell);
   }
+  const caution = `<span class="reference-warning">CBIが受信・判定した記録で、消防の公式な統計ではありません。</span><br>` +
+    `<span style="font-size:11px;">出典：印西地区消防組合 災害案内メール配信サービス（運営が受信した記録）</span>`;
   for (const cell of cells.values()) {
+    if (mode === "grid") {
+      const lat0 = cell.gx * FIRE_GRID_LAT_DEG, lon0 = cell.gy * FIRE_GRID_LON_DEG;
+      const kindText = Object.entries(cell.kinds).map(([k, n]) => `${FIRE_HISTORY_KIND[k].label.split(" ")[0]}${n}`).join("・");
+      const areaText = [...cell.areas.entries()].sort((a, b) => b[1] - a[1]).map(([a, n]) => `${a} ${n}件`).join("、");
+      L.rectangle([[lat0, lon0], [lat0 + FIRE_GRID_LAT_DEG, lon0 + FIRE_GRID_LON_DEG]], {
+        pane: "fireHistoryPane", renderer: fireHistoryRenderer,
+        color: "#ffffff", weight: 1, fillColor: fireGridColor(cell.n), fillOpacity: 0.62
+      }).bindPopup(
+        `<strong>約1km四方に ${cell.n}件</strong>（${escapeHtml(kindText)}）<br>${escapeHtml(areaText)}<br>` +
+        `<span class="reference-warning">升目は地図上の区切りで、町丁目の境とは一致しません。</span><br>` + caution
+      ).addTo(fireHistoryLayer);
+      continue;
+    }
     const k = FIRE_HISTORY_KIND[cell.kind], n = cell.times.length;
     const times = cell.times.sort((a, b) => a - b).map(fireHistoryTime);
     L.circleMarker([cell.lat, cell.lon], {
@@ -5820,22 +5859,139 @@ function renderFireHistory() {
     }).bindPopup(
       `<strong>${k.label}（${escapeHtml(cell.area)}付近）</strong><br>` +
       `${n}件：${escapeHtml(times.join("、"))}<br>` +
-      `<span class="reference-warning">位置は約200m四方に丸めています。CBIが受信・判定した記録で、消防の公式な統計ではありません。</span><br>` +
-      `<span style="font-size:11px;">出典：印西地区消防組合 災害案内メール配信サービス（運営が受信した記録）</span>`
+      `<span class="reference-warning">位置は約200m四方に丸めています。</span>` + caution
     ).addTo(fireHistoryLayer);
   }
+  const total = list.length;
   const first = (fireMailData.incidents || []).map(i => Date.parse(i.eventAtIso || i.receivedAtIso || "")).filter(Number.isFinite).sort((a, b) => a - b)[0];
   const top = [...byArea.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja")).slice(0, 3).filter(x => x[1] >= 2);
   if (status) status.textContent = `${total}件`;
   if (summary) {
     const parts = Object.entries(byKind).map(([kind, n]) => `${FIRE_HISTORY_KIND[kind].label.split(" ")[0]}${n}`).join("・");
     summary.innerHTML =
-      (total ? `<strong>${total}件</strong>（${escapeHtml(parts)}）／${cells.size}か所` : "この条件の記録はありません") +
+      (total ? `<strong>${total}件</strong>（${escapeHtml(parts)}）／${cells.size}${mode === "grid" ? "升" : "か所"}` : "この条件の記録はありません") +
       (top.length ? `<br>多い町丁目：${escapeHtml(top.map(x => `${x[0]} ${x[1]}件`).join("、"))}` : "") +
       `<br><span class="fire-history-note">記録は${first ? escapeHtml(fireHistoryTime(first)) : "—"}から。数日〜数週間分では傾向とは言えません。救急支援活動は載せていません。</span>`;
   }
+  const dialog = document.getElementById("fire-trend-dialog");
+  if (dialog?.open) renderFireTrend();   // 開いている傾向の画面も同じ条件で描き直す
 }
-for (const el of document.querySelectorAll("#fire-history-range, #fire-history-panel [data-fh-kind]")) el.addEventListener("change", renderFireHistory);
+
+// 📊 消防の履歴の傾向（2026-12-02・事業主「どの辺で火災が起きやすいかなど、傾向分析できる機能をつけたい」）
+// 🗂 履歴の期間・種類の条件のまま、町丁目別・時間帯別・曜日別・週ごとの件数を棒で出す。時刻は発生時刻（本文の「○時○分頃」）。
+// 記録の抜け（救急支援も含めた全記録が3日以上途切れた期間）を見つけたら注記する（見張りが止まっていた可能性。10/22〜11/4 に実例）。
+const FIRE_TREND_WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+const FIRE_TREND_GAP_MS = 3 * 86400000;
+function fireTrendJst(ms) { return new Date(ms + 9 * 3600 * 1000); }   // getUTC* で日本時間の値が読める
+function fireTrendDate(ms) { const d = fireTrendJst(ms); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; }
+// 横棒の一覧（表としても読める）。rows: [{label, n, sub?, attrs?}]
+function fireTrendBars(rows, max, opts = {}) {
+  const m = Math.max(1, max);
+  return `<ol class="fire-trend-bars${opts.ranked ? " is-ranked" : ""}">` + rows.map(r =>
+    `<li${r.attrs || ""}><span class="ft-label">${escapeHtml(r.label)}</span>` +
+    `<span class="ft-track"><span class="ft-bar${r.n === max && max > 0 ? " is-max" : ""}" style="width:${(r.n / m * 100).toFixed(1)}%"></span></span>` +
+    `<span class="ft-n">${r.n}件${r.sub ? `<small>${escapeHtml(r.sub)}</small>` : ""}</span></li>`).join("") + `</ol>`;
+}
+function renderFireTrend() {
+  const body = document.getElementById("fire-trend-body");
+  if (!body) return;
+  if (!fireMailData) { body.innerHTML = `<p>読み込み中です…</p>`; return; }
+  const { list, days, kinds } = fireHistoryFiltered();
+  const kindText = Object.keys(FIRE_HISTORY_KIND).filter(k => kinds.has(k)).map(k => FIRE_HISTORY_KIND[k].label.split("（")[0]).join("・") || "（種類が選ばれていません）";
+  const cond = `条件：${days > 0 ? `直近${days}日` : "すべての期間"}／${kindText}（地図の「🗂 消防の履歴」の選び方と同じ。変えると描き直します）`;
+  if (!list.length) { body.innerHTML = `<p class="fire-trend-cond">${escapeHtml(cond)}</p><p>この条件の記録はありません。</p>`; return; }
+
+  // 記録の期間と、全記録（救急支援を含む）の途切れ
+  const allTimes = (fireMailData.incidents || []).map(i => Date.parse(i.eventAtIso || i.receivedAtIso || "")).filter(Number.isFinite).sort((a, b) => a - b);
+  const rangeStart = days > 0 ? Math.max(Date.now() - days * 86400000, allTimes[0]) : allTimes[0];
+  const spanDays = Math.max(1, (Date.now() - rangeStart) / 86400000);
+  const gaps = [];
+  for (let i = 1; i < allTimes.length; i++) {
+    if (allTimes[i] - allTimes[i - 1] >= FIRE_TREND_GAP_MS && allTimes[i] > rangeStart) gaps.push([allTimes[i - 1], allTimes[i]]);
+  }
+  const gapDays = gaps.reduce((sum, [a, b]) => sum + (b - Math.max(a, rangeStart)) / 86400000, 0);
+
+  // 種類別
+  const byKind = {};
+  for (const inc of list) byKind[inc.kind] = (byKind[inc.kind] || 0) + 1;
+  const kindParts = Object.keys(FIRE_HISTORY_KIND).filter(k => byKind[k]).map(k => `${FIRE_HISTORY_KIND[k].label.split(" ")[0]}${byKind[k]}`).join("・");
+
+  // 町丁目別（上位10）。押すとその町丁目の記録の真ん中へ寄せる
+  const areas = new Map();
+  for (const inc of list) {
+    const a = areas.get(inc.area) || { n: 0, lat: 0, lon: 0, kinds: {} };
+    a.n++; a.lat += inc.lat; a.lon += inc.lon; a.kinds[inc.kind] = (a.kinds[inc.kind] || 0) + 1;
+    areas.set(inc.area, a);
+  }
+  const areaRows = [...areas.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], "ja"));
+  const areaTop = areaRows.slice(0, 10);
+  const areaMax = areaTop[0]?.[1].n || 0;
+  const areaHtml = fireTrendBars(areaTop.map(([name, a]) => ({
+    label: name, n: a.n,
+    sub: Object.keys(FIRE_HISTORY_KIND).filter(k => a.kinds[k]).map(k => `${FIRE_HISTORY_KIND[k].label.split(" ")[0]}${a.kinds[k]}`).join(""),
+    attrs: ` role="button" tabindex="0" data-ft-lat="${(Math.round(a.lat / a.n * 500) / 500).toFixed(3)}" data-ft-lon="${(Math.round(a.lon / a.n * 500) / 500).toFixed(3)}" title="地図でこのあたりを見る"`
+  })), areaMax, { ranked: true });
+  const repeatAreas = areaRows.filter(([, a]) => a.n >= 2).length;
+
+  // 市別
+  const cities = { "印西市": 0, "白井市": 0 };
+  for (const inc of list) cities[/^白井市/.test(inc.area) ? "白井市" : "印西市"]++;
+
+  // 時間帯別（3時間ごと）・曜日別
+  const hours = Array(8).fill(0), weekdays = Array(7).fill(0);
+  for (const inc of list) { const d = fireTrendJst(inc.at); hours[Math.floor(d.getUTCHours() / 3)]++; weekdays[d.getUTCDay()]++; }
+  const hourHtml = fireTrendBars(hours.map((n, i) => ({ label: `${i * 3}〜${i * 3 + 3}時`, n })), Math.max(...hours));
+  const wdOrder = [1, 2, 3, 4, 5, 6, 0];
+  const wdHtml = fireTrendBars(wdOrder.map(i => ({ label: `${FIRE_TREND_WEEKDAYS[i]}曜`, n: weekdays[i] })), Math.max(...weekdays));
+
+  // 週ごと（月曜はじまり）。記録の抜けと重なる週は印を付ける
+  const weekStart = ms => { const d = fireTrendJst(ms); const dayMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 9 * 3600 * 1000; return dayMs - ((d.getUTCDay() + 6) % 7) * 86400000; };
+  const weeks = [];
+  for (let w = weekStart(rangeStart); w <= Date.now(); w += 7 * 86400000) weeks.push({ start: w, n: 0 });
+  for (const inc of list) { const w = weeks.find(x => inc.at >= x.start && inc.at < x.start + 7 * 86400000); if (w) w.n++; }
+  const weekMax = Math.max(...weeks.map(w => w.n), 0);
+  const weekHtml = fireTrendBars(weeks.map(w => {
+    const gap = gaps.some(([a, b]) => a < w.start + 7 * 86400000 && b > w.start);
+    return { label: `${fireTrendDate(w.start)}〜${gap ? " ⚠" : ""}`, n: w.n, sub: gap ? "記録の抜けあり" : "" };
+  }), weekMax);
+
+  const perMonth = list.length / spanDays * 30;
+  const fewNote = list.length < 100 || spanDays < 180
+    ? `<p class="fire-trend-warn">⚠ まだ <strong>${list.length}件・約${Math.round(spanDays)}日分</strong> です。1つの町丁目の数件の差や、時間帯・曜日の偏りは偶然でも起こる大きさで、「起きやすい場所・時間」と言える量ではありません。半年〜1年分たまると比べやすくなります。</p>` : "";
+  const gapNote = gaps.length
+    ? `<p class="fire-trend-warn">⚠ 記録が3日以上まったく無い期間があります（${escapeHtml(gaps.map(([a, b]) => `${fireTrendDate(a)}〜${fireTrendDate(b)}`).join("、"))}・計約${Math.round(gapDays)}日）。救急支援も含めて1件も無いので、見張りが止まっていた可能性があります。その間の件数は少なく出ています。</p>` : "";
+
+  body.innerHTML =
+    `<p class="fire-trend-cond">${escapeHtml(cond)}</p>` +
+    `<div class="fire-trend-head"><div><strong>${list.length}</strong>件<small>${escapeHtml(kindParts)}</small></div>` +
+    `<div><strong>${perMonth.toFixed(1)}</strong>件/30日<small>${escapeHtml(fireTrendDate(rangeStart))}〜きょう（約${Math.round(spanDays)}日）</small></div>` +
+    `<div><strong>${areas.size}</strong>町丁目<small>2件以上は${repeatAreas}か所</small></div></div>` +
+    fewNote + gapNote +
+    `<section><h3>📍 町丁目別（多い順・上位10）</h3><p class="fire-trend-hint">押すと地図でそのあたりを見られます。印西市 ${cities["印西市"]}件・白井市 ${cities["白井市"]}件。</p>${areaHtml}</section>` +
+    `<section><h3>🕒 時間帯別（発生時刻・3時間ごと）</h3>${hourHtml}</section>` +
+    `<section><h3>📅 曜日別</h3>${wdHtml}</section>` +
+    `<section><h3>📈 週ごとの件数（月曜はじまり）</h3>${weekHtml}</section>` +
+    `<p class="fire-trend-foot">🚑救急支援活動は含めていません。住所は町丁目まで・地図の位置は丸めて出しています。CBIが受信・判定した記録で、消防の公式な統計ではありません。出典：印西地区消防組合 災害案内メール配信サービス（運営が受信した記録）。</p>`;
+}
+function openFireTrend() {
+  const dialog = document.getElementById("fire-trend-dialog");
+  if (!dialog) return;
+  renderFireTrend();
+  if (!dialog.open) dialog.showModal();
+  if (!fireMailData) refreshFireMail().then(renderFireTrend);
+}
+for (const el of document.querySelectorAll("#fire-history-range, #fire-history-panel [data-fh-kind], input[name=\"fire-history-mode\"]")) el.addEventListener("change", renderFireHistory);
+document.getElementById("fire-trend-open")?.addEventListener("click", openFireTrend);
+// 町丁目の行を押す／Enter で、傾向の画面を閉じて地図をそこへ寄せる（▦ 濃淡でも ● 場所ごとでも、その町丁目の記録が見える縮尺）
+function fireTrendFlyFromRow(event) {
+  const row = event.target.closest("[data-ft-lat]");
+  if (!row || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+  event.preventDefault();
+  document.getElementById("fire-trend-dialog")?.close();
+  map.setView([Number(row.dataset.ftLat), Number(row.dataset.ftLon)], 15);
+}
+document.getElementById("fire-trend-body")?.addEventListener("click", fireTrendFlyFromRow);
+document.getElementById("fire-trend-body")?.addEventListener("keydown", fireTrendFlyFromRow);
 // 消防の層（🔥消防情報・💥事故・🚑救急支援・🗂履歴）をONにするたびに、公開済みの最新の fire-incidents.json を読み直す
 // （2026-10-21・事業主指示「ボタンを押した時に最新の状態となるように」。以前は初回だけ読み、開きっぱなしだと古いままだった）。
 // 見張り（PC のタスク）が書き換えた最新の公開版を読むもので、押した瞬間にメールを確認するものではない。
