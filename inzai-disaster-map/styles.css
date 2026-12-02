@@ -4501,3 +4501,33 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
 .help-route p { margin: 0 0 6px; }
 .help-route ul { margin: 0 0 6px; padding-left: 1.2em; }
 .help-route-caution { padding: 6px 8px; border-radius: 6px; background: #fff4e5; color: #6b3d00 !important; }
+
+/* ▦ 消防の履歴の濃淡・📊 傾向（2026-12-02） */
+.fire-history-grid-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin: 2px 0; font-size: 11px; color: #6b5a45; }
+.fire-history-grid-legend span { display: inline-block; width: 16px; height: 10px; border-radius: 2px; }
+.fire-history-grid-legend span:first-of-type { margin-left: 4px; }
+.fire-history-grid-legend span:last-of-type { margin-right: 4px; }
+.fire-trend-open { margin-top: 4px; font-size: 12px; padding: 6px 10px; }
+.fire-trend-body { display: grid; gap: 12px; font-size: 13px; line-height: 1.6; color: #2b2118; }
+.fire-trend-body h3 { margin: 0 0 4px; font-size: 14px; }
+.fire-trend-cond, .fire-trend-hint, .fire-trend-foot { margin: 0; font-size: 12px; color: #6b5a45; }
+.fire-trend-warn { margin: 0; padding: 6px 10px; border-left: 4px solid #d97706; border-radius: 4px; background: #fff7e6; font-size: 12px; }
+.fire-trend-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fire-trend-head > div { padding: 8px; border: 1px solid #ead7c0; border-radius: 8px; background: #fffaf3; }
+.fire-trend-head strong { font-size: 22px; margin-right: 2px; }
+.fire-trend-head small { display: block; font-size: 11px; color: #6b5a45; }
+.fire-trend-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fire-trend-bars li { display: grid; grid-template-columns: 7.5em 1fr 5.5em; align-items: center; gap: 6px; min-height: 24px; padding: 0 4px; border-radius: 4px; }
+.fire-trend-bars.is-ranked li { cursor: pointer; }
+.fire-trend-bars.is-ranked li:hover, .fire-trend-bars.is-ranked li:focus-visible { background: #fdf0e1; outline: none; }
+.ft-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.ft-track { height: 12px; background: #f3ece3; border-radius: 0 4px 4px 0; }
+.ft-bar { display: block; height: 100%; min-width: 0; background: #f0a060; border-radius: 0 4px 4px 0; }
+.ft-bar.is-max { background: #c2410c; }
+.ft-n { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ft-n small { margin-left: 4px; font-size: 10px; color: #6b5a45; }
+@media (max-width: 520px) {
+  .fire-trend-head strong { font-size: 18px; }
+  .fire-trend-bars li { grid-template-columns: 6.5em 1fr 5em; }
+  .fire-trend-bars.is-ranked .ft-n small { display: block; margin-left: 0; line-height: 1.2; }
+}
