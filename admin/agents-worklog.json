@@ -16,6 +16,20 @@
   "agents": {
     "A1": {
       "actuals": [
+        {
+          "date": "2026-12-04",
+          "title": "CiDAO 所属申告キューに「最近30日の処理」（誰が承認・却下したか）を追加 0.2時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/admin/claims/page.tsx",
+            "cidao: src/app/orgs/actions.ts",
+            "cidao: src/lib/audit.ts",
+            "cidao commit 989c43e"
+          ],
+          "hours": 0.2,
+          "partnerApproved": false,
+          "note": "代表（らいさん）がLINEで「通知を見て行ったら何もなかった」と指摘。承認・却下を audit_logs に記録し、管理画面に処理者と日時を表示。session: 961594a8-8d16-40c0-bc47-eb6c102dfdfb / output: 15,891 / cost: $4.24"
+        },
           {
             "date": "2026-12-04",
             "title": "いんざい市民スクールの下書き7件（12/5〜3/7）を公開 0.05時間",
