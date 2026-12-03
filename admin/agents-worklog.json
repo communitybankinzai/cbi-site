@@ -16715,7 +16715,7 @@
           "title": "🆓 Vercel のオープンソース支援（Open Source Program）に CiDAO で応募する（12か月で3,600ドル分の利用枠）",
           "category": "事務",
           "priority": "高",
-          "note": "2026-12-03 事業主決定A。サーバー維持費（Vercel Pro 月3,486円）は助成金ではほぼ出せないため。募集は年4回、公式ページでは1月に再開（https://vercel.com/open-source-program ・ https://vercel.com/docs/open-source-program）。条件：全部をオープンソースで公開・開発が続いている・Vercel で運用・効果を示せること。非営利団体も可。準備済み：CiDAO に MIT ライセンス（communitybankinzai/cidao 08a291e・GitHub の判定は MIT）、画像・音声・動画・文書は NOTICE で対象外。1月に募集ページを開き、応募欄（登録者78名・機能・公開実績）を埋める。応募の送信は事業主の確認後"
+          "note": "2026-12-03 事業主決定A。サーバー維持費（Vercel Pro 月3,486円）は助成金ではほぼ出せないため。募集は年4回、公式ページでは1月に再開（https://vercel.com/open-source-program ・ https://vercel.com/docs/open-source-program）。条件：全部をオープンソースで公開・開発が続いている・Vercel で運用・効果を示せること。非営利団体も可。準備済み：CiDAO に MIT ライセンス（communitybankinzai/cidao 08a291e・GitHub の判定は MIT）、画像・音声・動画・文書は NOTICE で対象外。1月に募集ページを開き、応募欄（登録者78名・機能・公開実績）を埋める。応募の送信は事業主の確認後。12-03 追加の準備（事業主決定A）：行動規範（Contributor Covenant 2.1・英日・cidao 7efe22a）と README の英語の紹介を追加。効果の数字・英語の応募文・Vercel への問い合わせ文（Pro 料金に充てられるか・再開日）は agents/a5-bridge/knowledge/協働事業/2026-12-03_Vercelオープンソース支援_応募の準備.md。問い合わせの送信は事業主。募集の再開は予定作業「cbi-vercel-oss-watch」（毎週月曜9時・2027-04-30まで）が見張る。利用枠は案内ページでは3年で3,600ドル（12月3日の初報の12か月は誤り）"
         },
         {
           "due": "2026-12-15",
