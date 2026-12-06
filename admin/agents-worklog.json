@@ -18,6 +18,22 @@
       "actuals": [
         {
           "date": "2026-12-06",
+          "title": "BIG HOP のイベント自動取り込みを実装・本番で初回実行 0.4時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/lib/bighop/events.ts・sync.ts（＋テスト13件・カレンダー抜粋）",
+            "cidao: src/app/api/cron/bighop-sync/route.ts",
+            "cidao: vercel.json（毎週月曜 6:45 JST）",
+            "cidao: src/app/admin/events/import/page.tsx・actions.ts・_components/CosmosCandidates.tsx",
+            "cidao: src/lib/event-registrar.ts・organizer-groups.ts・event-name-groups.ts・child-place-evidence.ts",
+            "cidao commit 539c8b0"
+          ],
+          "hours": 0.4,
+          "partnerApproved": false,
+          "note": "inzai-navi が使っていて CiDAO が読んでいなかった情報元のうち BIG HOP を追加（事業主決定A）。calendar.jsp に埋め込まれた年つきの期間から年を取り、日付が期間から外れるものは入れない。本番で試し実行→実行（下書き9件）→2回目は0件（二重登録なし）を確認。この行の工数は同セッションの前の行（output 93,346）との差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 135,316 / cost: $29.14"
+        },
+        {
+          "date": "2026-12-06",
           "title": "inzai-navi との比較調査＋CiDAO に くらし・しせつ・てんき を追加＋Instagram 取り込みの年の読み違いの歯止め 0.9時間",
           "category": "実装",
           "outputs": [
