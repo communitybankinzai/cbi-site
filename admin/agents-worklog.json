@@ -17,6 +17,27 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-06",
+          "title": "inzai-navi との比較調査＋CiDAO に くらし・しせつ・てんき を追加＋Instagram 取り込みの年の読み違いの歯止め 0.9時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/kurashi/page.tsx",
+            "cidao: src/app/shisetsu/page.tsx",
+            "cidao: src/app/shisetsu/_components/ShisetsuMap.tsx",
+            "cidao: src/app/tenki/page.tsx",
+            "cidao: src/app/tenki/_components/TenkiView.tsx",
+            "cidao: src/lib/shisetsu.ts・shisetsu-city.ts・shisetsu-osm.ts",
+            "cidao: scripts/build-shisetsu.py",
+            "cidao: src/app/page.tsx",
+            "cidao: src/components/Tile.tsx",
+            "cidao: src/lib/instagram-events/sync.ts（＋テスト）",
+            "cidao commit c26948a・70f2475・b15c418"
+          ],
+          "hours": 0.9,
+          "partnerApproved": false,
+          "note": "事業主が見かけた個人サイト inzai-navi（GitHub Pages）が CiDAO の写しかを調査：コード・データ・フォークの跡なし（出典はすべて公式サイト、ライセンス無しの公開リポジトリ）。そのうえで inzai-navi にあって CiDAO に無い機能を、市の公式ページ・印西市オープンデータ・OSM・Open-Meteo から独自に作った（事業主決定C・アイコンで見た目を被らせない）。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 93,346 / cost: $20.99"
+        },
+        {
           "date": "2026-12-04",
           "title": "CiDAO 所属申告キューに「最近30日の処理」（誰が承認・却下したか）を追加 0.2時間",
           "category": "実装",
@@ -12207,6 +12228,20 @@
         }
       ],
       "plans": [
+        {
+          "due": "2026-12-13",
+          "title": "🗓 Instagram 取り込みで1年後の日付になって溜まった下書き8件を見送る（印西ミュージックデー・Baby Story Time など）",
+          "category": "保守",
+          "priority": "中",
+          "note": "12/6 の歯止め（cidao 70f2475）で新しくは溜まらない。既存の8件は管理画面のイベント下書きで start_at が 2027-11 のものを見送る。運営の判断で消す。"
+        },
+        {
+          "due": "2026-12-20",
+          "title": "🗺 しせつ・くらし・てんきの押された回数を見て、続けるか・並びを変えるかを決める",
+          "category": "分析",
+          "priority": "低",
+          "note": "管理画面のアクセス分析で /go/kurashi・/go/shisetsu・/go/tenki と /kurashi・/shisetsu・/tenki の閲覧数を見る。市のオープンデータは年1回（12/1時点）更新なので、次は 2027-12 に scripts/build-shisetsu.py で作り直す。"
+        },
         {
           "due": "2026-12-06",
           "title": "🎓 いんざい市民スクール取り込みの最初の自動巡回（12/5 06:40）の結果を見る（ok・件数・時刻の読み落とし）",
