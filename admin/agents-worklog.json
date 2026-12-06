@@ -18,6 +18,21 @@
       "actuals": [
         {
           "date": "2026-12-06",
+          "title": "くらし・しせつ・てんき の見た目を CBI 基調に作り直し 0.4時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/components/CbiBand.tsx・DailyTip.tsx（新規）",
+            "cidao: src/app/kurashi/page.tsx・_components/KurashiScenes.tsx（新規）",
+            "cidao: src/app/shisetsu/page.tsx・_components/ShisetsuMap.tsx",
+            "cidao: src/app/tenki/page.tsx・_components/TenkiView.tsx",
+            "cidao commit 607362e"
+          ],
+          "hours": 0.4,
+          "partnerApproved": false,
+          "note": "事業主指示「CBI基調・見ていて飽きない・inzai-navi と違う見せ方・使いやすいレイアウト」。対象は今日の3ページだけ（事業主決定B）。スマホ幅・暗い表示・PC幅で画面を確かめ、本番で3ページが新しい帯で返ることを確認。この行の工数は同セッションの前の行（output 135,316）との差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 177,832 / cost: $37.31"
+        },
+        {
+          "date": "2026-12-06",
           "title": "BIG HOP のイベント自動取り込みを実装・本番で初回実行 0.4時間",
           "category": "実装",
           "outputs": [
