@@ -18,6 +18,15 @@
       "actuals": [
         {
           "date": "2026-12-06",
+          "title": "団体ロゴの続き：Instagram のプロフィール画像から3団体（4件）に付与 0.2時間",
+          "category": "調査",
+          "outputs": ["Supabase Storage org-logos：4件（512px 正方形 PNG）", "organizations.logo_url：4件（ここのわ・Shake Hands Japan 2件・TeToTe Kitchen）", "site/admin/changelog.json"],
+          "hours": 0.2,
+          "partnerApproved": false,
+          "note": "事業主決定A（Instagram の鍵の使用を許可）。ロゴの無い公開団体252件と sns_monitor_accounts（Instagram 24件）を名前で突き合わせて3件、調べ係の結果から亀成川を愛する会を足し、計4アカウントを business_discovery の profile_picture_url で取得。ロゴと分かる3件を採用し、亀成川は写真のため見送り。Shake Hands Japan は団体が2件登録されていて両方に付与。本番 /orgs の HTML に4件の画像 URL を確認。この行の工数は同セッションの前の行（output 247,977）との差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 263,892 / cost: $55.06"
+        },
+        {
+          "date": "2026-12-06",
           "title": "団体ロゴの続き：未検索の30団体を再検索 0.2時間",
           "category": "調査",
           "outputs": ["作業ファイル C:\\Temp\\work\\org-logos\\（retry_1/2.json・refound_1/2.json・cand\\kamenari_*）"],
@@ -12283,12 +12292,12 @@
       "plans": [
         {
           "due": "未定",
-          "title": "団体ロゴの続き：検索で見つからない団体は、運営が代表者に聞き取ってロゴを入れる／Instagram のユーザー名が分かった団体は business_discovery でプロフィール画像を取る",
+          "title": "団体ロゴの続き：検索で見つからない団体は、運営が代表者に聞き取ってロゴを入れる",
           "category": "調査",
           "priority": "低",
-          "note": "2026-12-06 に残りの30団体も再検索したが、公開ページが見つかったのは亀成川を愛する会だけで、ロゴは無かった（写真のみ）。ネット検索で取れる分はここで出尽くした（確信度：中）。残る手は (1) 運営が代表者にロゴ画像か Instagram のユーザー名を聞き取って入れる、(2) Instagram のユーザー名が分かった団体は business_discovery の profile_picture_url を使う（鍵の使用は事業主に一言確認）。団体に作業を頼む形にはしない。",
+          "note": "2026-12-06 にネット検索（30団体の再検索を含む）と Instagram のプロフィール画像まで済ませ、ロゴの付いた団体は8団体。ネットで取れる分は出尽くした（確信度：中）。残る手は、運営が代表者にロゴ画像か Instagram のユーザー名を聞き取って入れること（団体に作業を頼む形にはしない）。また Shake Hands Japan は団体一覧に2件（3e5abe64…・bc98781e…）登録されており、まとめるかどうかは別に判断が要る。",
           "status": "保留",
-          "blockedBy": "事業主が、代表者への聞き取りか Instagram のプロフィール画像を使うかを決めること"
+          "blockedBy": "事業主が、代表者への聞き取りを行うかを決めること"
         },
         {
           "due": "2026-12-08",
