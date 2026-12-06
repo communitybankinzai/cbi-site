@@ -18,6 +18,15 @@
       "actuals": [
         {
           "date": "2026-12-06",
+          "title": "団体ページに検索で見つけたホームページ・SNS のリンクを掲載（10件） 0.2時間",
+          "category": "調査",
+          "outputs": ["organizations.website_url：6件", "organizations.sns_links：9件（instagram 6・facebook 4・x 1・youtube 1）", "site/admin/changelog.json", "作業ファイル C:\\Temp\\work\\org-logos\\links_plan.json"],
+          "hours": 0.2,
+          "partnerApproved": false,
+          "note": "事業主決定A＋指示「ネットで検索して見つけた団体のホームページ、SNSアカウントへのリンクは全て掲載する」。調べ係の結果（4団体）・Instagram の突き合わせ（3団体）・いんざい市民情報サイトの団体ページ30件の本文（トーストマスターズのみ HP と FB あり）から集めた。ケニアの未来は調べ係の確度が低かったが、公式サイトの活動内容が CiDAO の登録と一致したため含めた。ホームページ・YouTube は開けること（200）を確認、Facebook は規約上読みに行かず未確認。空の欄だけ書き、本番の団体ページ5件で href を確認。亀成川・ケニアの未来の Instagram は次の巡回でイベントの見張り先に加わる。この行の工数は同セッションの前の行（output 263,892）との差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 281,906 / cost: $57.34"
+        },
+        {
+          "date": "2026-12-06",
           "title": "団体ロゴの続き：Instagram のプロフィール画像から3団体（4件）に付与 0.2時間",
           "category": "調査",
           "outputs": ["Supabase Storage org-logos：4件（512px 正方形 PNG）", "organizations.logo_url：4件（ここのわ・Shake Hands Japan 2件・TeToTe Kitchen）", "site/admin/changelog.json"],

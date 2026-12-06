@@ -5,6 +5,14 @@
     {
       "date": "2026-12-06",
       "type": "content",
+      "target": "CiDAO 団体ページ",
+      "title": "🔗 10件の団体ページに、ホームページと SNS のリンクが出るようになった",
+      "detail": "団体ロゴを探したときに見つけた、団体自身のホームページ・Instagram・Facebook・X・YouTube を、団体ページの「ホームページ」「SNS」に載せた（いんざい子ども劇場・DUCK学童クラブ・DUCKインターナショナルスクール・亀成川を愛する会・ここのわ・Shake Hands Japan 2件・TeToTe Kitchen・印西トーストマスターズクラブ・ケニアの未来）。空いている欄だけに足し、入っていた内容は変えていない。Instagram を載せた団体は、CiDAO がイベントを探しに読むアカウントにも自動で加わる。",
+      "author": "Claude"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "content",
       "target": "CiDAO 団体一覧",
       "title": "🖼 団体一覧で、印西おやこカフェ ここのわ・Shake Hands Japan・TeToTe Kitchen にロゴが付いた",
       "detail": "団体が公開している Instagram のプロフィール画像のうち、ロゴと分かる3団体分を、Instagram の公式の仕組み（business_discovery）で取り出して付けた。Shake Hands Japan は団体一覧に2件登録があり、両方に付けた。写真のプロフィール画像（亀成川を愛する会）は使っていない。ロゴの付いた団体は、この日の分と合わせて8団体になった。",
