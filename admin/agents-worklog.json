@@ -18,6 +18,20 @@
       "actuals": [
         {
           "date": "2026-12-07",
+          "title": "紹介動画の文字のはみ出し：原因調査・字幕の改行修正・8本の作り直し 0.3時間",
+          "category": "保守",
+          "outputs": [
+            "cidao: scripts/talent-video/render.py（ab244f7）",
+            "talent_videos 8件を queued に戻して再生成（GitHub Actions talent-video）",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.3,
+          "partnerApproved": true,
+          "note": "2026-12-07 事業主「他己紹介動画の文字配置がおかしく、はみ出ています」（スマホの画面写し）。原因は render.py ではなく、動画 7cd0ca42 が 9/16 11:24 に、はみ出し修正 b580a27（9/16 13:01）より前の作り方で作られたままだったこと。同じ時間帯の未承認8本を特定。字幕の改行規則を直し、8本53場面で枠内・見苦しい改行0を確認。事業主決定A「8本とも作り直す」で status を queued に戻し、workflow_dispatch で再生成（本人8人に『紹介動画ができました』のベルが届く）。動画そのものを手元で作る確認は、声を作る道具がこのPCに無いため未実施。 session: 899f1dc4-4ef7-4b11-aac7-cd9a0bf168e7 / output: 695,094 / cost: $147.16（前回記録からの差 33,949）"
+        },
+        {
+          "date": "2026-12-07",
           "title": "ホーム画面のCiDAOへの引き継ぎの番号（LINEのパスワード不要）を実装・本番で通し確認 0.8時間",
           "category": "実装",
           "outputs": [
