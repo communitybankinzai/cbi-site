@@ -16,6 +16,7 @@
   "agents": {
     "A1": {
       "actuals": [
+        {"date": "2026-12-07", "title": "施設マップの数を INZAI NAVI 並みに（365→1,315か所・29種類）＋データのずれの調査 0.7時間", "category": "実装", "outputs": ["scripts/build-shisetsu.py", "scripts/shisetsu-geocode.json", "scripts/inzai-area.json", "src/lib/shisetsu.ts", "src/lib/shisetsu-city.ts", "src/lib/shisetsu-osm.ts", "src/lib/shisetsu-poi.ts", "src/lib/shisetsu-food.ts", "src/lib/__tests__/shisetsu.test.ts", "src/app/shisetsu/page.tsx", "src/app/shisetsu/_components/ShisetsuMap.tsx"], "hours": 0.7, "partnerApproved": false, "note": "事業主指示「施設の数の差は埋めておきたい」→決定A「公式とOSMで広げる」。INZAI NAVI の市内は約1,330件（約3割は民間の検索サイト由来なので使わない）。OpenPOI の CC0 の店舗ブランドのデータ（2026-09-09 更新）が約460mずれている（古い日本測地系とみられる）ことを見つけ、施設マップでは使わない。vitest 1214件通過・tsc 0・手元と本番の画面で確認。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 394,105 / cost: $80.29"},
         {
           "date": "2026-12-07",
           "title": "ホームのアイコン表記を「グルメ・施設・天気」に変更＋本番確認 0.1時間",
@@ -12327,6 +12328,8 @@
         }
       ],
       "plans": [
+        {"due": "未定", "title": "防犯マップの案を事業主に出す（県警の町丁目別の犯罪件数・警察庁の交通事故の地点）", "category": "調査", "priority": "中", "note": "2026-12-07 事業主：小さな子のいる世帯から「過去の不審者情報や車の事故の防犯MAPが欲しい」という声が以前あった。調べかけ：千葉県警は7罪種（ひったくり・自転車盗など）の町丁別件数をオープンデータ（CC BY 4.0）で出している（千葉市の案内より）。警察庁の交通事故統計オープンデータは発生地点の緯度経度つき。不審者情報は県警『ちば安全・安心メール』の配信で、地図に使えるデータは見つかっていない（確信度：中）。会員が不審者を投稿する形はデマ・名誉の害が大きいので避ける方向。"},
+        {"due": "未定", "title": "食レポマップの約460mずれたお店10件（OpenPOI の CC0 の店舗ブランドのデータ）を外すか位置を直す", "category": "保守", "priority": "中", "note": "2026-12-07 施設マップの作業中に発見。OpenPOI の Overture のうちライセンスが CC0-1.0 だけの店舗ブランドのデータ（2026-09-09 更新）は、同じ施設の OSM などより北西に約460m（緯度 -0.0032・経度 +0.0033）ずれていた（古い日本測地系とみられる）。食レポマップ（site/gourmet-map/osm-shops.json）には10件（印西1・周辺9）入っている。直し方は build_shops.py で CC0 だけの件を除くのが簡単。"},
         {
           "due": "未定",
           "title": "団体ロゴの続き：検索で見つからない団体は、運営が代表者に聞き取ってロゴを入れる",
