@@ -16,6 +16,19 @@
   "agents": {
     "A1": {
       "actuals": [
+        {
+          "date": "2026-12-07",
+          "title": "ごみの日のお知らせのチェック欄の見え方を修正＋今夜18時の配信の事前確認 0.5時間",
+          "category": "保守",
+          "outputs": [
+            "cidao: src/app/me/_components/GomiNotifySettings.tsx（6b72cd4）",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.5,
+          "partnerApproved": true,
+          "note": "2026-12-07 事業主「前の日の18時に～のチェックボックスにレを入れても入ったかわからない。突然保存されましたと表示される」。保存中に disabled で灰色になっていたのが原因。tsc・eslint 通過。事前確認：登録1件（高花・お知らせオン）、12/8（火）は高花の燃やすごみの日、本番 cron の dryRun で送り先1人。18時の実配信は見張り中。 session: 899f1dc4-4ef7-4b11-aac7-cd9a0bf168e7 / output: 579,945 / cost: $122.66（前回記録からの差 47,362）"
+        },
         {"date": "2026-12-07", "title": "防災MAPの雨・冠水カードに「CBI独自を含む」の印＋県警メールの振り分け規則 0.2時間", "category": "実装", "outputs": ["inzai-disaster-map/index.html", "inzai-disaster-map/styles.css", "admin/changelog.json", "gas-mail-share/MailTriage.gs（SORT_ROUTES に「県警メール」を追加・非公開リポ 4251bb4）", ".claude/launch.json（cbi-site-rec の確認用サーバー 127.0.0.1:8772）"], "hours": 0.2, "partnerApproved": true, "note": "2026-12-07 事業主「冠水マップ機能は、CBI独自を含み、公式オープンデータの表示のみではないので、それがわかるマークを付けて」。スマホ幅（375px）で印が絵文字・見出しと重ならないことを位置の数値と画面で確認。県警メールは事業主「振り分け機能で受信箱の邪魔にならないように」。差出人 magazine.police.pref.chiba.jp で今の2通が当たることを確認し、MailTriage.gs に1行追加（文法チェック通過）。GASへの貼り付けは事業主待ち（scriptId 未記録・クリップボードに全文）。 session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 607,420 / cost: $140.28（前回記録からの差 19,305）"},
         {"date": "2026-12-07", "title": "ちば安全・安心メール（印西警察署）をCBI公式メールで登録＋病院マップの「縮小できない」の再現調査 0.2時間", "category": "調査", "outputs": ["CBI公式メール：ちば安全・安心メールに登録（印西警察署・24時間・犯罪情報＋防犯情報・アンケートは空欄）", "admin/agents-worklog.json（防犯の予定に登録済みを追記・病院マップの縮小の予定を追加）"], "hours": 0.2, "partnerApproved": true, "note": "2026-12-07 事業主「Ａ」で登録。空メール→仮登録の返信→本登録の画面で印西警察署を選び「登録が完了しました」を確認。転載承諾書はまだなので、受けたメールはCiDAOに載せない。病院マップは事業主「スマホ・指で拡大すると縮小できない」。本番をスマホ幅で開き、＋−ボタンと2本指のつまみ（指を模した操作）で拡大・縮小ともに動くことを確認（13→15→13→11）。再現できず。仮説：地図ではなくページ全体を指で拡大し、地図が画面いっぱいになって戻せない（確信度：中）。直し方は事業主の選択待ち。 session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 588,115 / cost: $136.02（前回記録からの差 22,483）"},
         {"date": "2026-12-07", "title": "病院マップに診療科の名前検索と診療時間を追加 0.5時間", "category": "実装", "outputs": ["cidao scripts/build-hospital-hours.py", "cidao src/lib/hospital-hours.ts", "cidao src/lib/hospitals.ts", "cidao src/app/hospitals/_components/HospitalMap.tsx", "cidao src/app/hospitals/page.tsx", "cidao src/lib/__tests__/hospital-hours.test.ts"], "hours": 0.5, "partnerApproved": true, "note": "事業主「形成外科で調べられない」「開院時間」→決定A（名前で探す入力欄）・決定A（国のデータの時間を注意つきで載せる。11/23 の『診療時間は載せない』を見直し）。医療情報ネットの診療科・診療時間（2026-06-01）を名前で対応づけ74件・時間あり71件（住所だけの対応づけは同じ建物の別医院を拾うのでやめた）。検証：vitest 12件通過（新しい試験6件）・tsc 0・eslint 0、手元の幅375pxで「形成外科」3件・時間の表示・ボタンで入力が空に戻ること・コンソールのエラーなし、本番の HTML に入力欄と時間が出ることを確認。工数は前回記録（515,430）からの増分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 565,632 / cost: $128.31"},
