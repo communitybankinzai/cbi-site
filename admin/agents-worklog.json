@@ -17,6 +17,22 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-08",
+          "title": "近くの不審者情報のお知らせ（県警の地図の新着をリンクで通知）を実装・本番反映 0.36時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: supabase/migrations/20261208090000_member_residence_bouhan_notify.sql（本番に適用）",
+            "cidao: src/lib/bouhan-notify.ts・src/lib/__tests__/bouhan-notify.test.ts",
+            "cidao: src/app/api/cron/bouhan-notify/route.ts・vercel.json（毎朝9:30）",
+            "cidao: src/app/me/actions.ts・page.tsx・_components/GomiNotifySettings.tsx（9165a7f）",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.36,
+          "partnerApproved": true,
+          "note": "2026-12-08 事業主「防犯もすぐに実装する」→ 3案のうち決定A「公式の新着を見張って、リンクだけを知らせる」。ちば安全・安心メールはメール配信だけで Web の新着が無い。県警「くらしの安全マップ」の部品から、不審者情報の一覧（susp.tsv・県全体2,520件・印西市23件・2025年から）を読めることを確認。地図に載るのは発生から2〜5週後。メールの一覧（mail.json）はいま詐欺の電話の注意だけで印西の分なし（今回は使わない）。テスト6件追加・関係3ファイル15件通過、tsc・eslint エラー0。本番の試し実行（dryRun）で印西市23件を読み、新着0件（いちばん新しい掲載は11/11）。実際の住所4件で近くの町が出ることを手元で確認。マイページは運営のログインが要るため画面では見ていない。 session: 899f1dc4-4ef7-4b11-aac7-cd9a0bf168e7 / output: 755,443 / cost: $162.50（前回記録からの差 36,048）"
+        },
+        {
           "date": "2026-12-07",
           "title": "theGreen（@thegreen.inzai）をイベント収集の巡回先に追加 0.12時間",
           "category": "保守",
