@@ -18,6 +18,25 @@
       "actuals": [
         {
           "date": "2026-12-07",
+          "title": "ホームのアイコン表記を「グルメ・施設・天気」に変更＋本番確認 0.1時間",
+          "category": "保守",
+          "outputs": [
+            "src/app/page.tsx",
+            "src/components/BottomNav.tsx",
+            "src/app/shisetsu/page.tsx",
+            "src/app/tenki/page.tsx",
+            "src/lib/sns-template.ts",
+            "src/lib/__tests__/sns-gourmet.test.ts",
+            "src/lib/help-guide.ts",
+            "src/lib/cbi-site-urls.ts",
+            "scripts/gourmet-address-auto.ts"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "代表（新井氏）の LINE の案「ぐるめはカタカナ、しせつ・てんきは漢字に」を事業主が採用（決定A：全部そろえる）。vitest 1209件通過・tsc 0。本番のホームでアイコン表記を画面で確認。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 321,099 / cost: $67.92"
+        },
+        {
+          "date": "2026-12-07",
           "title": "市民活動団体紹介冊子からホームページ・SNS・ロゴを団体ページへ反映（43団体） 0.3時間",
           "category": "調査",
           "outputs": ["organizations.website_url：34件", "organizations.sns_links：10件（instagram 6・facebook 3・line 1）", "organizations.logo_url：1件（コスモスリボンプロジェクト）", "sns_monitor_accounts：2件（foodbankiss・omusubi_inzai を enabled=false で先に登録）", "site/admin/changelog.json", "作業ファイル C:\\Temp\\work\\org-logos\\pamph\\（booklet.pdf・booklet_links.json・write_log.json）"],
