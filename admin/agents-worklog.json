@@ -16,6 +16,31 @@
   "agents": {
     "A1": {
       "actuals": [
+        {
+          "date": "2026-12-07",
+          "title": "ホーム画面のCiDAOへの引き継ぎの番号（LINEのパスワード不要）を実装・本番で通し確認 0.8時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: supabase/migrations/20261207200000_login_handoff.sql",
+            "cidao: src/lib/login-handoff.ts",
+            "cidao: src/lib/login-handoff-format.ts",
+            "cidao: src/lib/__tests__/login-handoff.test.ts",
+            "cidao: src/app/login/handoff-actions.ts",
+            "cidao: src/app/login/_components/HandoffCodeForm.tsx",
+            "cidao: src/app/login/page.tsx",
+            "cidao: src/components/LoginHandoffPanel.tsx",
+            "cidao: src/components/PushToggle.tsx",
+            "cidao: src/app/me/page.tsx",
+            "cidao: src/app/me/_components/GomiNotifySettings.tsx",
+            "cidao: src/app/gomi/_components/GomiHomeTown.tsx",
+            "cidao: src/app/install/page.tsx（fe53cd1）",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.8,
+          "partnerApproved": true,
+          "note": "2026-12-07 事業主「LINEのパスワードをど忘れしている人が多くて、ホーム画面に移行する手続きがなかなか進まない不具合への対応」「是正すべき」（方式A）。発端：18時のごみの日のお知らせで2人目のiPhoneが鳴らなかった（プッシュ設定が18:03で送信18:00:25に間に合わず）。LINE会員83人中80人はメールアドレスが無く、Supabaseでサーバーからログインを作れないため、作る間だけ内部用アドレスをSQLで付けてすぐ外す方式にした（使い捨てアカウントで識別情報・app_metadata・確認済みの印が元に戻ることを2回確認）。tsc通過・vitest 1242件通過。本番で使い捨てアカウントを使い、違う番号→断る／正しい番号→/me?handoff=1#push に案内つきでログイン／/install で番号を出す→その番号でログイン／使った番号の再使用→断る、を確認し、アカウント・番号・入れ間違いの記録を削除（残り0件）。同日、マイページのごみの日のチェック欄の見え方も別に修正済み（6b72cd4）。 session: 899f1dc4-4ef7-4b11-aac7-cd9a0bf168e7 / output: 661,145 / cost: $138.62（前回記録からの差 81,200）"
+        },
         {"date": "2026-12-07", "title": "冠水道路の通知を住んでいる町の近く（約1.5km）だけに送る機能＋県警メールの振り分け確認 0.4時間", "category": "実装", "outputs": ["cidao scripts/build-town-centers.py", "cidao scripts/town-centers-geocode.json", "cidao src/lib/town-centers.ts", "cidao src/lib/flood-near.ts", "cidao src/lib/__tests__/flood-near.test.ts", "cidao src/lib/notify.ts", "cidao src/lib/disaster-notify.ts", "cidao src/lib/disaster-sns-road-ai.ts", "cidao src/app/api/disaster/passed-roads/route.ts", "cidao src/app/me/actions.ts", "cidao src/app/me/page.tsx", "cidao src/app/me/_components/GomiNotifySettings.tsx", "cidao supabase/migrations/20261207180000_member_residence_flood_notify.sql（本番に適用）", "admin/changelog.json"], "hours": 0.4, "partnerApproved": true, "note": "2026-12-07 事業主「冠水道路情報も住んでいる地域にプロットされたらその地域の人にだけ通知がいくようにできる？」→3案から「Aで作って」（町と周り約1.5km・市全体の設定も残す）。町120件中97件は地理院の住所検索、22件は集落名のため大字または同じ収集区域の平均で代用（確信度：中）、草深の「原」は草深で代用。tsc 0・変更ファイルの eslint 0・vitest 1243件通過。本番 dpl_4f6N2by READY（b4fc1c2）。本番の過去の通れない記録40件で送らずに試し、近くの町が付くもの23件・どの町からも1.5kmより遠いもの17件（市外の記録を含む）。マイページの画面は LINE ログインが要るため本番では目視していない。県警メールは 17:37 に受信箱0件・「県警メール」2件を確認（振り分けが効いた）。 session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 649,333 / cost: $150.82（前回記録からの差 41,913）"},
         {
           "date": "2026-12-07",
@@ -12350,6 +12375,20 @@
         }
       ],
       "plans": [
+        {
+          "due": "未定",
+          "title": "🗑 /gomi のごみの日のチェック欄も、保存中に灰色になってレ点が見えにくい（マイページ側は 6b72cd4 で修正済み）",
+          "category": "保守",
+          "priority": "中",
+          "note": "2026-12-07 事業主の指摘はマイページ側。/gomi の GomiHomeTown も同じ作り（保存中 disabled）。直すかは事業主の判断待ち"
+        },
+        {
+          "due": "2026-12-09",
+          "title": "📲 iPhone実機で「引き継ぎの番号」を通しで確かめる（ホーム画面から開くと『番号でログイン』が上に大きく出るか・通知の許可まで進めるか）",
+          "category": "保守",
+          "priority": "高",
+          "note": "2026-12-07 実装（fe53cd1）。パソコンのブラウザでは番号の発行・ログイン・再使用の拒否まで確認済み。ホーム画面から開いたとき（standalone）の表示と、iPhoneでの通知の許可は未確認。会員に案内する前に確かめる"
+        },
         {"due": "2027-01-31", "title": "🏥 病院マップの診療時間を、医療情報ネットの新しい版で入れ替える", "category": "保守", "priority": "中", "note": "いまは 2026-06-01 時点。国のオープンデータの新しい版が出たら zip 6つを落とし、cidao の python scripts/build-hospital-hours.py <フォルダ> で作り直す（名前が変わった医院は ALIAS へ）。時点の表示は自動で変わる。"},
         {"due": "未定", "title": "🛡 防犯マップ：住んでいる町の近くで不審者の情報が出たらベルで知らせる（町名はマイページの居住地と共通）", "category": "実装", "priority": "中", "status": "待ち", "blockedBy": "千葉県警 生活安全総務課（043-201-0110）から「ちば安全・安心メール」の転載承諾書をもらえること（事業主が問い合わせる）", "note": "2026-12-07 事業主決定A：設定の置き場所はマイページの「ごみの日のお知らせ」の枠を「住んでいる町のお知らせ」に広げ、町名は1回だけ入れて「ごみの日（前日18時）」「近くの不審者情報」をそれぞれ選ぶ形（災害情報の通知の枠には入れない）。2026-12-07 CBI公式メールで印西警察署の配信を登録済み（転載承諾書が出るまでは受けるだけ）。2026-12-07 事業主決定A「県警のメールを自動で読む」・提案は「そのまま議論を見守る」（しょうさんの提案は変えない）。県警のオープンデータに不審者の表は無い。メールの利用規約に転載の定めは無いが、公式ページに「防犯CSR活動でWebに載せるなら転載承諾書を交付」とある。仕組みは消防メールの見張りと同じ形（CBI公式メールで受信→町名を読み→member_residence の町名と近い会員のベルへ）。"},
         {"due": "2026-12-14", "title": "🏥 病院マップ：スマホで指で拡大したあと縮小できない、の直し（再現できず・ページ全体の拡大が疑わしい）", "category": "保守", "priority": "中", "status": "保留", "blockedBy": "事業主が直し方を3択から選ぶこと（A：地図に「全体を見る」ボタン＋スマホでは地図を低くする）", "note": "2026-12-07 事業主「病院マップを拡大した後に縮小ができなくなる」「スマホ・指で」。本番のスマホ幅で＋−と2本指のつまみはどちらも動いた。"},
