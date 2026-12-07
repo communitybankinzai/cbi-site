@@ -17,6 +17,15 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-07",
+          "title": "市民活動団体紹介冊子からホームページ・SNS・ロゴを団体ページへ反映（43団体） 0.3時間",
+          "category": "調査",
+          "outputs": ["organizations.website_url：34件", "organizations.sns_links：10件（instagram 6・facebook 3・line 1）", "organizations.logo_url：1件（コスモスリボンプロジェクト）", "sns_monitor_accounts：2件（foodbankiss・omusubi_inzai を enabled=false で先に登録）", "site/admin/changelog.json", "作業ファイル C:\\Temp\\work\\org-logos\\pamph\\（booklet.pdf・booklet_links.json・write_log.json）"],
+          "hours": 0.3,
+          "partnerApproved": false,
+          "note": "事業主指示「街活性室のHPにある市民活動団体の紹介パンフレットから、ロゴ・HP・SNS があれば反映」。冊子は inzaici.machikatsu.co.jp/pdf/organization-Introduction.pdf（60ページ・120団体・2025-07-07 更新）。各ページを上下に分けて団体名とリンクを抜き出し、CiDAO の公開団体と名前で突き合わせ。サイトは開けること（200）と題名で団体のものかを確認し、404 の2件（北総中央剣友会・パン工房こだわりブーランジェ）は除外。CiDAO に無い・非公開の団体（MTねっとわーく・英語で異文化・だがしや あめちゃん）は対象外。冊子は定型の紙面で団体ロゴの欄は無く、ロゴは Instagram のプロフィール画像から1件だけ採用（ラグビーは市のマスコットの絵、TEAM YES AND は人物写真のため見送り）。business_discovery で読めない Instagram 2件は、見張りで毎回エラーにならないよう enabled=false で先に登録。おむすびの Instagram は見張りの重複判定が大文字小文字を区別するため小文字に統一。本番の団体ページ43件すべてで href を確認。この行の工数は同セッションの前の行（output 281,906）との差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 312,125 / cost: $65.33"
+        },
+        {
           "date": "2026-12-06",
           "title": "団体ページに検索で見つけたホームページ・SNS のリンクを掲載（10件） 0.2時間",
           "category": "調査",
