@@ -7,7 +7,7 @@
     <meta name="description" content="ハザードマップ、道路冠水想定、被害候補、写真確認を重ねて確認する印西市向け災害状況マップ">
     <link rel="icon" type="image/png" href="../assets/cbi-logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=20261202b">
+    <link rel="stylesheet" href="./styles.css?v=20261207a">
   </head>
   <body data-view="gate">
     <!-- 2026-10-24 事業主指示「スマホで使いにくい」：開いたら最初に「何を見るか」を選び、その情報だけの地図を画面いっぱいに出す。
@@ -46,7 +46,7 @@
         </section>
         <div class="view-tiles">
           <a class="view-tile is-shelter" href="?mode=shelter" data-view="shelter"><span class="view-tile-icon" aria-hidden="true">🏫</span><span class="view-tile-name">避難・避難所</span><span class="view-tile-note">避難所の場所を地図で見る。浸水の想定も重ねられます</span></a>
-          <a class="view-tile is-rain" href="?mode=rain" data-view="rain"><span class="view-tile-icon" aria-hidden="true">🌧</span><span class="view-tile-name">雨・冠水・<br>浸水・土砂</span><span class="view-tile-note">雨雲、冠水した道・通れた道（記録もここ）、浸水・土砂の想定</span></a>
+          <a class="view-tile is-rain" href="?mode=rain" data-view="rain"><span class="view-tile-badge" title="公式のオープンデータに加えて、CBIが集めた記録（通れた道のGPS記録・SNSの通行情報など）を載せています">CBI独自を含む</span><span class="view-tile-icon" aria-hidden="true">🌧</span><span class="view-tile-name">雨・冠水・<br>浸水・土砂</span><span class="view-tile-note">雨雲、冠水した道・通れた道（記録もここ）、浸水・土砂の想定</span></a>
           <a class="view-tile is-road" href="?mode=road" data-view="road"><span class="view-tile-icon" aria-hidden="true">🚧</span><span class="view-tile-name">通行止め</span><span class="view-tile-note">役所が発表した通行止め・規制</span></a>
           <a class="view-tile is-fire" href="?mode=fire" data-view="fire"><span class="view-tile-icon" aria-hidden="true">🔥</span><span class="view-tile-name">消防</span><span class="view-tile-note">火災・事故・救急の消防情報</span></a>
           <a class="view-tile is-quake" href="?mode=quake" data-view="quake"><span class="view-tile-icon" aria-hidden="true">🌍</span><span class="view-tile-name">地震</span><span class="view-tile-note">全国の最新の地震と、印西市の震度</span></a>
@@ -54,7 +54,7 @@
           <a class="view-tile is-cyber" href="?mode=cyber" data-view="cyber"><span class="view-tile-icon" aria-hidden="true">🛡</span><span class="view-tile-name">通信・金融・<br>サイバー</span><span class="view-tile-note">通信障害・金融システム・サイバー攻撃の公的な発表と、公式ページへのリンク</span></a>
           <a class="view-tile is-all" href="?mode=all" data-view="all"><span class="view-tile-icon" aria-hidden="true">🗺</span><span class="view-tile-name">まとめて見る</span><span class="view-tile-note">いろいろな情報を重ねて見る（これまでの画面）</span></a>
         </div>
-        <p class="view-gate-note">CBI（市民団体）が自主的に試作している画面で、公式の防災情報ではありません。避難などの判断は、市や気象庁などの公式情報を優先してください。救助・事件・事故は119・110へ。</p>
+        <p class="view-gate-note">「CBI独自を含む」の印がある画面は、公式のデータだけでなく、CBIが集めた記録（通れた道のGPS記録・SNSの通行情報など）も載せています。CBI（市民団体）が自主的に試作している画面で、公式の防災情報ではありません。避難などの判断は、市や気象庁などの公式情報を優先してください。救助・事件・事故は119・110へ。</p>
         <div class="view-gate-links">
           <button type="button" class="view-gate-link" data-gate-click="help-button">使い方</button>
           <button type="button" class="view-gate-link" data-gate-click="official-links-button">公式情報</button>
