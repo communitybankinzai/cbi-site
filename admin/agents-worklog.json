@@ -16,6 +16,7 @@
   "agents": {
     "A1": {
       "actuals": [
+        {"date": "2026-12-07", "title": "冠水道路の通知を住んでいる町の近く（約1.5km）だけに送る機能＋県警メールの振り分け確認 0.4時間", "category": "実装", "outputs": ["cidao scripts/build-town-centers.py", "cidao scripts/town-centers-geocode.json", "cidao src/lib/town-centers.ts", "cidao src/lib/flood-near.ts", "cidao src/lib/__tests__/flood-near.test.ts", "cidao src/lib/notify.ts", "cidao src/lib/disaster-notify.ts", "cidao src/lib/disaster-sns-road-ai.ts", "cidao src/app/api/disaster/passed-roads/route.ts", "cidao src/app/me/actions.ts", "cidao src/app/me/page.tsx", "cidao src/app/me/_components/GomiNotifySettings.tsx", "cidao supabase/migrations/20261207180000_member_residence_flood_notify.sql（本番に適用）", "admin/changelog.json"], "hours": 0.4, "partnerApproved": true, "note": "2026-12-07 事業主「冠水道路情報も住んでいる地域にプロットされたらその地域の人にだけ通知がいくようにできる？」→3案から「Aで作って」（町と周り約1.5km・市全体の設定も残す）。町120件中97件は地理院の住所検索、22件は集落名のため大字または同じ収集区域の平均で代用（確信度：中）、草深の「原」は草深で代用。tsc 0・変更ファイルの eslint 0・vitest 1243件通過。本番 dpl_4f6N2by READY（b4fc1c2）。本番の過去の通れない記録40件で送らずに試し、近くの町が付くもの23件・どの町からも1.5kmより遠いもの17件（市外の記録を含む）。マイページの画面は LINE ログインが要るため本番では目視していない。県警メールは 17:37 に受信箱0件・「県警メール」2件を確認（振り分けが効いた）。 session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 649,333 / cost: $150.82（前回記録からの差 41,913）"},
         {
           "date": "2026-12-07",
           "title": "ごみの日のお知らせのチェック欄の見え方を修正＋今夜18時の配信の事前確認 0.5時間",
