@@ -4,6 +4,14 @@
   "entries": [
     {
       "date": "2026-12-10",
+      "type": "feature",
+      "target": "CiDAO マイページ（/me）住んでいる町のお知らせ",
+      "title": "住んでいる町を、漢字かひらがなの読みで探せるようになり、一覧も50音順（あ行〜わ行の見出し付き）になった",
+      "detail": "運営メンバーの声「町が多くて探しにくい。50音順か検索で」に応えた。町名の欄の上に探す欄を足し、「たかはな」「こばやし」のような読みでも、「牧の」のような漢字の一部でも当たる（濁点はあってもなくてもよい）。読みは日本郵便の郵便番号簿（印西市）によるもの。郵便番号簿に無い字（あざ）27件は推定の読みで、違っても並ぶ位置が少しずれるだけ。src/lib/town-kana.ts・src/app/me/_components/GomiNotifySettings.tsx（cidao dec394c）。",
+      "author": "Claude Code（A1）"
+    },
+    {
+      "date": "2026-12-10",
       "type": "docs",
       "target": "防災MAP 引継ぎ（inzai-disaster-map/CLAUDE_HANDOFF.md）",
       "title": "Y!mobileの「通信接続率MAP」を防災MAPに重ねない理由を、見送り案件の表に書き残した",
