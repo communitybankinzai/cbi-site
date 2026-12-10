@@ -4,6 +4,14 @@
   "entries": [
     {
       "date": "2026-12-10",
+      "type": "docs",
+      "target": "防災MAP 引継ぎ（inzai-disaster-map/CLAUDE_HANDOFF.md）",
+      "title": "Y!mobileの「通信接続率MAP」を防災MAPに重ねない理由を、見送り案件の表に書き残した",
+      "detail": "1年平均の静的画像でいまの障害は分からないこと、ワイモバイルの規約が無断転載と下層ページへのリンクを断っていることを記録。通信・金融・サイバーの画面は変更なし（事業主決定B）。",
+      "author": "Claude Code"
+    },
+    {
+      "date": "2026-12-10",
       "type": "content",
       "target": "防災MAP 停電の欄／CiDAO マイページ（住んでいる町のお知らせ）",
       "title": "停電の通知はこのマップとCiDAOからは届かないことを書き、東京電力の公式アプリ「TEPCO速報」の登録へ案内するようにした",
