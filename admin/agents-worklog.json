@@ -17,6 +17,26 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-12",
+          "title": "CiDAO マイページの通知4欄とプロフィール編集を、画面下の常設「保存する」の帯に統一（実装・手元確認・本番反映） 0.40時間",
+          "category": "実装",
+          "outputs": [
+            "src/components/StickySaveBar.tsx（新規）",
+            "src/app/me/_components/SaveGroup.tsx（新規）",
+            "src/app/me/_components/DisasterNotifySettings.tsx",
+            "src/app/me/_components/GomiNotifySettings.tsx",
+            "src/app/me/_components/RegisterConfirmSettings.tsx",
+            "src/app/me/_components/BroadcastNotifySettings.tsx",
+            "src/app/me/page.tsx",
+            "src/app/me/edit/page.tsx",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.4,
+          "partnerApproved": true,
+          "note": "12/12 事業主「チェックを入れれば自動で保存？」→「それはわからないですよ…」→「保存のボタンは常時画面の下に見えるようにしたら？」→ 範囲の3択で A（マイページ4欄＋プロフィール編集）。cidao 5682727。tsc・eslint・vitest 124ファイル1265件通過。手元（127.0.0.1限定）のスマホ幅で、灰色→未保存（黄色）→保存中→保存しました、失敗理由の表示、他画面へ移るときの確認、同じページ内の移動は止めないことを確認。 session: 899f1dc4-4ef7-4b11-aac7-cd9a0bf168e7 / output: 893,888 / cost: $206.87（前回記録からの差 39,930）"
+        },
+        {
           "date": "2026-12-11",
           "title": "CiDAO 全員向けのお知らせ「住んでいる町の登録のお願い」を送信 0.10時間",
           "category": "広報",
