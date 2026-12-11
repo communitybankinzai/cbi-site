@@ -18,6 +18,23 @@
       "actuals": [
         {
           "date": "2026-12-11",
+          "title": "登録画面の居住区分を町名の選び欄（先頭に市外）に置き換え・Instagram用の1枚目の画像 0.32時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/me/edit/page.tsx",
+            "cidao: src/app/me/edit/_components/ResidencyTownField.tsx（新規）",
+            "cidao: src/lib/residence-choice.ts（新規）",
+            "cidao: src/lib/__tests__/residence-choice.test.ts（新規）",
+            "site/assets/sns/2026-12-11_town-register/cover.jpg（未投稿）",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.32,
+          "partnerApproved": true,
+          "note": "新井さん（らいさん）のLINEノートの返事（既存会員への呼びかけは了承・新規登録者は登録時に町名を選ばせる）→ 3択で事業主「はい」（A：選び欄1つ・先頭に市外・町名→市民／市外→関係人口・ごみの日の通知は初期オン）。テスト1,265件・型・ESLint（変更ファイル）通過、選び欄の描画を条件4通りで確認。本番の画面はログインが要るため未確認。全員向けのお知らせとSNS投稿は未送信（出す時期は事業主の回答待ち）。 session: 899f1dc4-4ef7-4b11-aac7-cd9a0bf168e7 / output: 844,281 / cost: $195.36（前回記録からの差 31,502）"
+        },
+        {
+          "date": "2026-12-11",
           "title": "だんごまつり参加団体アンケートを最終案で回答・送信、団体LINEへの報告文 0.17時間",
           "category": "事務",
           "outputs": [
