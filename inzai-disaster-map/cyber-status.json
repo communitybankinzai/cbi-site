@@ -1,13 +1,13 @@
 {
   "jpcert": {
-    "checkedAt": "2026-12-10T23:39:48+09:00",
+    "checkedAt": "2026-12-11T16:42:50+09:00",
     "items": [
       {
         "kind": "注意喚起",
         "title": ".NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起",
-        "state": "公開",
+        "state": "更新",
         "url": "https://www.jpcert.or.jp/at/2026/at260039.html",
-        "date": "2026-12-10T15:56+09:00"
+        "date": "2026-12-11T13:30+09:00"
       },
       {
         "kind": "注意喚起",
@@ -47,10 +47,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-10T23:39:48+09:00"
+    "lastSuccessAt": "2026-12-11T16:42:50+09:00"
   },
   "soumu": {
-    "checkedAt": "2026-12-10T23:39:50+09:00",
+    "checkedAt": "2026-12-11T16:42:51+09:00",
     "pageUrl": "https://www.soumu.go.jp/menu_seisaku/ictseisaku/net_anzen/jiko/result.html",
     "excelUrl": "https://www.soumu.go.jp/main_content/001089876.xlsx",
     "reports": [
@@ -72,7 +72,7 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-10T23:39:50+09:00",
+    "lastSuccessAt": "2026-12-11T16:42:51+09:00",
     "incidents": {
       "total": 91,
       "items": [
@@ -186,7 +186,7 @@
     "incidentsError": ""
   },
   "docomo": {
-    "checkedAt": "2026-12-10T23:39:52+09:00",
+    "checkedAt": "2026-12-11T16:42:53+09:00",
     "items": [
       {
         "title": "【お詫び/復旧】携帯電話サービス（5G SA（Standalone）の音声通話・データ通信・SMS）がご利用しづらい状況について（11月16日午後3時58分時点）",
@@ -221,10 +221,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-10T23:39:52+09:00"
+    "lastSuccessAt": "2026-12-11T16:42:53+09:00"
   },
   "fsa": {
-    "checkedAt": "2026-12-10T23:39:53+09:00",
+    "checkedAt": "2026-12-11T16:42:53+09:00",
     "items": [
       {
         "category": "採用",
@@ -248,7 +248,7 @@
     "scanned": 15,
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-10T23:39:53+09:00"
+    "lastSuccessAt": "2026-12-11T16:42:53+09:00"
   },
-  "generatedAt": "2026-12-10T23:39:53+09:00"
+  "generatedAt": "2026-12-11T16:42:54+09:00"
 }
