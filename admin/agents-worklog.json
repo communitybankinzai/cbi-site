@@ -18,6 +18,25 @@
       "actuals": [
         {
           "date": "2026-12-12",
+          "title": "施設マップを常に同じ位置で切り替え＋右上の丸いボタンをスクロール中に隠す（全ページ）＋手元確認＋本番反映 0.3時間",
+          "category": "保守",
+          "outputs": [
+            "src/app/shisetsu/_components/ShisetsuMap.tsx",
+            "src/components/FloatingButtonsAutoHide.tsx（新規）",
+            "src/app/layout.tsx",
+            "src/app/globals.css",
+            "src/components/ContactLink.tsx",
+            "src/components/AdminLink.tsx",
+            "src/components/NotificationBell.tsx",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.3,
+          "partnerApproved": true,
+          "note": "事業主「同じ位置で切り替えて見れるようにしたい」「Ａも直して」（A＝丸いボタンが文字に重なる件）。地図は全体に合わせるのを最初の1回だけにし、点が範囲外のときは「全体を見る」ボタンを出す（cidao cc81733）。丸いボタンは下へのスクロールで隠し、上へ戻すか先頭64px以内で出す（cidao 215038d・全ページ）。手元（スマホ幅）で、公園→スーパー→飲食→医療・介護で同じタイルのまま／範囲外でボタンが出て押すと10件すべてが入る／スクロール下で隠れ・上へ20pxで出る・先頭で出る、を確認。ボタンはログイン時のみ表示のため、同じ印を付けた試験用の丸で確認。tsc・eslint 0。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 30,000（この件の分・概算）"
+        },
+        {
+          "date": "2026-12-12",
           "title": "施設マップの種類切り替えで全体図に戻る件の修正＋手元で確認＋本番反映 0.13時間",
           "category": "保守",
           "outputs": [
