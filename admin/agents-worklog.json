@@ -18,6 +18,22 @@
       "actuals": [
         {
           "date": "2026-12-12",
+          "title": "バス停331か所の読みがな表を作成し、ひらがなでの絞りこみに対応＋手元確認＋本番反映 0.4時間",
+          "category": "実装",
+          "outputs": [
+            "public/bus/stop_yomi.json",
+            "scripts/bus/build_stop_yomi.py",
+            "scripts/bus/data/town_yomi.json",
+            "src/app/bus/_components/BusMap.tsx",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.4,
+          "partnerApproved": true,
+          "note": "事業主「ひらがなでも探せるように読みがなを付けて」。GTFS translations.txt（inzai 68件・rainbow 273件）で193か所、日本郵便の町域一覧（印西市95件・我孫子市）で町名を確かめて138か所を組み立て。推測とちがった地名：鹿黒＝かぐろ、戸神＝とかみ、木刈＝きかり、草深＝そうふけ、船穂＝ふなお。推定のまま：鳴沢・永治・葭立・中の口・六軒・上町・官堤・古新田・新井堀・桑の橋・二宮・天王脇など（候補2つまで併記）。手元確認：ほっさく→発作3件、とかみ→戸神3件、かぐろ→4件、しやくしょ→2件、ちばにゅーたうん→3件、ふさのかぜ→1件、マキノハラ→11か所。tsc・eslint 0。cidao 57b6f18。"
+        },
+        {
+          "date": "2026-12-12",
           "title": "バスマップのバス停選びに名前の絞りこみと「地図でえらぶ」を追加＋手元確認＋本番反映 0.35時間",
           "category": "実装",
           "outputs": [
