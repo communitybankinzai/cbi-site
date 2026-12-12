@@ -4,6 +4,14 @@
   "entries": [
     {
       "date": "2026-12-12",
+      "type": "fix",
+      "target": "CiDAO ログイン（新規登録）",
+      "title": "スマホでログインが途中で止まったとき、何をすればよいかが画面の一番上に出るようになり、運営は失敗の記録を見られるようになった",
+      "detail": "失敗の知らせを画面の一番下からカードの一番上へ移し、照合の失敗には「この画面のままもう一度押す → Safari で入れ直す → Cookie の設定」の順で案内する。Instagram・Facebook・Threads・TikTok・X の中や iPhone の Chrome で開いたときも、押す前に Safari（Chrome）で開き直す案内を出す。LINE 側から失敗で戻されたときの理由もログイン画面に出す。失敗の種類・ブラウザの種類・端末だけを記録し（名前・LINE の情報は残さない）、運営の「表示名の確認がまだの人」の画面に直近30日を出す。cidao de2fc8e。",
+      "author": "A1 Core（Claude Code）"
+    },
+    {
+      "date": "2026-12-12",
       "type": "feature",
       "target": "CiDAO イベント（外部AIからの候補の受け口）",
       "title": "ChatGPT など外部の AI が集めたイベントを、運営の確認待ちの候補として CiDAO に送れるようになった",

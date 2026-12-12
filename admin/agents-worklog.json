@@ -18,6 +18,24 @@
       "actuals": [
         {
           "date": "2026-12-12",
+          "title": "新規登録のログインがループする件の調査（本番で再現・失敗の知らせが画面外）→ 決定Aで案内の改善と失敗の記録を実装・本番反映・本番確認 0.41時間",
+          "category": "保守",
+          "outputs": [
+            "supabase/migrations/20261212170000_login_failures.sql（新規・本番適用済み）",
+            "src/lib/login-browser.ts（新規）",
+            "src/lib/__tests__/login-browser.test.ts（新規・14件）",
+            "src/app/auth/callback/route.ts",
+            "src/app/login/page.tsx",
+            "src/app/admin/members/light/page.tsx",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.41,
+          "partnerApproved": true,
+          "note": "12/12 事業主「登録時にログインできずループしている」（スマホ・iPhone）→ 15:48〜15:52 に新規の1人が LINE の確認を3回通ったのに一度もログインが完了していない（auth.users の last_sign_in_at が空）を確認。本番で照合の失敗をわざと起こし、失敗の知らせがスマホの幅では画面の外（ボタンの下）にあり、同じ画面に戻っただけに見えることを確認。事業主「その方にはもう会えない・初めての方でもスムーズに」→ 3択から A。tsc 0・vitest 1,306 件通過・本番 de2fc8e で失敗の知らせが最初の画面に出ること、login_failures に照合の失敗・取り消しが記録され anon では読めないことを確認し、試しの2件は消した。ESLint の react-hooks/set-state-in-effect 2件は元からの指摘で今回は触れていない。Supabase の認証ログを読む鍵（sbp_）は 9/28 から使えないまま。\nsession: e8ef2686-68dc-45ed-834a-92621aa0dba7（12/12 06:49Z 以降の分） / output: 40,974"
+        },
+        {
+          "date": "2026-12-12",
           "title": "外部AIからのイベント登録の調査・設計（3択）→ 決定Aで受け口 /api/events/candidates を実装・本番反映・本番で通し確認 2.01時間",
           "category": "実装",
           "outputs": [
