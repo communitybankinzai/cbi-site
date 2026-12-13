@@ -16949,6 +16949,17 @@
     "A5": {
       "actuals": [
         {
+          "date": "2026-12-14",
+          "title": "活動計画の資料「CiDAO 1万人から印西市全体へ」作成（12/15 まちづくりファンド相談会用・共有ページ） 0.5時間",
+          "category": "レポート",
+          "outputs": [
+            "Claude Docs「CiDAO 1万人から印西市全体へ（活動計画）」https://claude.ai/artifact/TDg39QNptbVFdS4QqpeHNm"
+          ],
+          "hours": 0.5,
+          "partnerApproved": false,
+          "note": "事業主の決定：見せる相手＝相談会の相談員（外向けの書き方）、協働事業は2029年4月開始（2028年6月提案）、形式＝共有ページ。12-11 の留意事項（取り下げの経緯・街活性室の業務の重なりは書かない／協働事業を成立したように書かない）に従った。\nsession: e8ef2686-68dc-45ed-834a-92621aa0dba7（12/14 06:58Z 以降の分） / output: 127,298（うち N's factory の Jarvis 一時停止 約0.2時間分を除いて按分）"
+        },
+        {
           "date": "2026-12-01",
           "title": "まちづくりファンド第21回の応募準備（要点・相談10点・経費表・応募用紙の下書きv1・サイト掲載） 1.0時間",
           "category": "事務",
@@ -17458,6 +17469,18 @@
     "A8": {
       "actuals": [
         {
+          "date": "2026-12-14",
+          "title": "Anthropic 残高警告の原因調査（キー別・時刻別の内訳）と、CiDAO 利用者10万人までの費用見積 0.6時間",
+          "category": "分析",
+          "outputs": [
+            "2026-12-14_CiDAO利用者10万人時の費用見積.md",
+            "MOC_CiDAO.md"
+          ],
+          "hours": 0.6,
+          "partnerApproved": false,
+          "note": "10/11 以降の消費 $27.76 の内訳：nsfactory-accounting $15.28／cidao-production-v3 $11.24／cidao-local-v3 $1.19。直近30日の最大は N's factory の Jarvis「本日の案件」（Sonnet 5・約$6/月）で、事業主の指示で一時停止（N's 側の作業）。CiDAO は朝6時33分の Instagram 読み取り（Sonnet 5）が約$3.8/月、手動の読み取り（Opus 4.7）が約$2.3/月。見積：1万人で月1.5万〜4万円、10万人で月7万〜23万円。\nsession: e8ef2686-68dc-45ed-834a-92621aa0dba7（12/14 06:58Z 以降の分） / output: 127,298（うち N's factory の Jarvis 一時停止 約0.2時間分を除いて按分）"
+        },
+        {
           "date": "2026-12-01",
           "title": "12月分会費4件の記帳＋新井さん・中司の立替6件（7,855円）の精算記録 0.3時間",
           "category": "事務",
@@ -17934,6 +17957,24 @@
         }
       ],
       "plans": [
+        {
+          "due": "未定",
+          "title": "CiDAO の AI 費用の見直し（手動の読み取り Opus 4.7→Sonnet 5、Instagram 読み取りの回数）を進めるか決める",
+          "category": "分析",
+          "priority": "中",
+          "status": "保留",
+          "blockedBy": "事業主の判断（12/14 は見直し案の1番＝Jarvis の一時停止だけを指示。CiDAO 側の案は未決定）",
+          "note": "見込み：Opus 4.7→Sonnet 5 で月約$1減、Instagram 読み取りを週3回にすると月約$2.7減。"
+        },
+        {
+          "due": "未定",
+          "title": "Anthropic クレジット補充後に CiDAO の CREDIT_BASELINE_USD／CREDIT_BASELINE_AT（Vercel 環境変数）を更新する",
+          "category": "保守",
+          "priority": "高",
+          "status": "待ち",
+          "blockedBy": "事業主が Claude Console でクレジットを補充すること（12/14 時点で CiDAO 分の推定残高 $4.27）",
+          "note": "更新しないと残高警告が誤って出続ける（9月に5日続いた例あり）。"
+        },
         {
           "due": "2026-12-15",
           "title": "💰 駐車場代2件（11/21・11/22 計800円）の承認と監事の確認を取り、精算済みにする",
