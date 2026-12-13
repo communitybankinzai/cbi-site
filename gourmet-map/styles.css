@@ -161,6 +161,7 @@ a { color: #1c64c2; }
 
 .gm-step-h { display: flex; align-items: center; gap: 6px; margin: 14px 0 4px; font-weight: bold; font-size: .95rem; }
 .gm-dialog h2 + .gm-step-h { margin-top: 6px; }
+.gm-step-h small { font-weight: normal; font-size: .8rem; color: #64748b; }
 .gm-url-row { display: flex; gap: 6px; }
 .gm-url-row input, .gm-shop-pick input { flex: 1; min-width: 0; font-size: 1rem; padding: 9px 10px; border: 2px solid var(--gm-accent); border-radius: 8px; width: 100%; }
 .gm-url-row .gm-btn-sub { flex: 0 0 auto; font-size: .85rem; padding: 8px 10px; }

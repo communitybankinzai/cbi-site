@@ -76,11 +76,12 @@
       <p id="gm-url-hint" class="gm-note">Instagram・X・Threads・TikTok・YouTube・Facebook・Bluesky・Lemon8・note・アメブロ・はてなブログの投稿を貼れます</p>
 
       <!-- ② お店を選ぶ（店名の候補をその場で出す。無ければ新しいお店を足す） -->
-      <p class="gm-step-h"><b>2</b>お店を選ぶ</p>
+      <p class="gm-step-h"><b>2</b>お店を選ぶ<small>（わからなければ空のままでOK）</small></p>
       <div id="gm-form-shop" class="gm-form-shop" hidden></div>
       <div id="gm-shop-pick" class="gm-shop-pick">
         <input id="gm-form-q" type="search" autocomplete="off" placeholder="店名を入れる（例：ラーメン、〇〇食堂）" aria-label="お店を店名で探す">
         <div id="gm-form-results" class="gm-form-results"></div>
+        <p class="gm-note">お店が分からないときは、空のまま「登録する」を押せます。運営がお店を確かめて、地図に出します（数時間〜1日）。</p>
       </div>
 
       <fieldset id="gm-new-shop" class="gm-new-shop" hidden>
@@ -116,7 +117,7 @@
       </div>
       <label class="gm-check"><input type="checkbox" id="gm-sns-ok"> CBIのSNS（Threads・Instagram・Facebook）で<strong>紹介してよい</strong>（自分の投稿なら @名前 を添えます。写真は使いません。運営が確認してから出します）</label>
 
-      <p class="gm-note">登録すると、すぐ地図に出ます（名前やメールは要りません）。30分以内なら取り消せます。運営が不適切と判断したものは伏せます。</p>
+      <p class="gm-note">登録すると、すぐ地図に出ます（名前やメールは要りません。お店を選ばずに送ったときは、運営が確かめてから出ます）。30分以内なら取り消せます。運営が不適切と判断したものは伏せます。</p>
       <p id="gm-form-error" class="gm-error" role="alert"></p>
       <div class="gm-form-actions">
         <button type="button" id="gm-cancel" class="gm-btn-sub">やめる</button>

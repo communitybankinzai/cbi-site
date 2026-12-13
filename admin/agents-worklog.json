@@ -18,6 +18,30 @@
       "actuals": [
         {
           "date": "2026-12-13",
+          "title": "食レポのURLだけ受付（承認待ち・管理画面でお店を付けて承認）＋DB変更＋本番DBでの通し試験＋本番反映 0.6時間",
+          "category": "実装",
+          "outputs": [
+            "src/app/api/gourmet/reports/route.ts",
+            "src/lib/gourmet-candidates.ts",
+            "src/lib/sns-announce.ts",
+            "src/lib/gourmet-crawl-run.ts",
+            "src/app/admin/gourmet/actions.ts",
+            "src/app/admin/gourmet/page.tsx",
+            "src/app/admin/gourmet/_components/CandidateCard.tsx",
+            "src/app/admin/gourmet/_components/CandidateList.tsx",
+            "supabase/migrations/20261213220000_gourmet_candidates_form.sql",
+            "gourmet-map/app.js",
+            "gourmet-map/index.html",
+            "gourmet-map/styles.css",
+            "admin/changelog.json",
+            "admin/agents-worklog.json"
+          ],
+          "hours": 0.6,
+          "partnerApproved": true,
+          "note": "事業主「URL貼るだけでピン留めできないのか？」→3択でA（URLだけ受け付け、運営がお店を付けて承認）。URL から投稿の本文・位置を取る手段が無いため、自動巡回と同じ承認待ち（gourmet_candidates）に source=form で入れる。migration は DATABASE_URL で本番適用（制約・form_meta 列・索引の3つを確認）。本番DBでの通し試験（通知は止めて実行・試験行は削除し0件を確認）：受付200 pending／同じ端末30秒以内429／別端末の同じURL 409 duplicate_pending／通知1回／承認でsource=user・ひとこと・SNS同意・端末の印を引き継ぎ、SNS下書きの処理を1回呼ぶ／候補はdoneへ／「ボーイ」の部分一致で3件。画面（375幅）：お店を選ばずに送るとnoShop=1・shopHintつきで送信し受付の案内、お店を選ぶと従来どおりshopRef、写真つきでお店なしは止める。既存テスト42件・tsc 0。管理画面の見た目は管理者ログインが要るため未確認。cidao 14f8b01。"
+        },
+        {
+          "date": "2026-12-13",
           "title": "下タブがキーボード上で候補に重なり別画面へ飛ぶ不具合の調査・修正＋スマホ幅確認＋本番反映 0.2時間",
           "category": "保守",
           "outputs": [

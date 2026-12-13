@@ -42,6 +42,8 @@ const ERRORS = {
   image_too_large: "写真が大きすぎます。別の写真を選んでください。",
   invalid_image: "写真を読めませんでした。別の写真を選んでください。",
   duplicate: "この投稿は、このお店にもう貼られています。",
+  duplicate_pending: "この投稿は、もう受け付けています。運営がお店を確かめて地図に出しますので、お待ちください。",
+  image_requires_shop: "写真をのせるときは、② でお店を選んでください。",
   unknown_shop: "お店が見つかりませんでした。地図を読み込み直してください。",
   invalid_shop: "新しいお店の名前を入れてください。",
   outside_area: "印西市と周辺のお店だけ登録できます。場所を確かめてください。",
@@ -557,9 +559,15 @@ async function submitForm(e) {
     fd.set("shopLat", String(formShop.lat));
     fd.set("shopLon", String(formShop.lon));
   } else if (!addingNewShop) {
-    err.textContent = "② でお店を選んでください（店名を入れると候補が出ます）";
-    document.getElementById("gm-form-q").focus();
-    return;
+    // お店を選ばずに URL だけ（2026-12-13）：CiDAO の承認待ちに入り、運営がお店を付けて地図に出す
+    if (own && document.getElementById("gm-photo").files?.[0]) {
+      err.textContent = ERRORS.image_requires_shop;
+      document.getElementById("gm-form-q").focus();
+      return;
+    }
+    fd.set("noShop", "1");
+    const hint = document.getElementById("gm-form-q").value.trim();
+    if (hint) fd.set("shopHint", hint);
   } else {
     const name = document.getElementById("gm-ns-name").value.trim();
     if (!name) { err.textContent = ERRORS.invalid_shop; return; }
@@ -584,6 +592,11 @@ async function submitForm(e) {
       err.textContent = res.status === 429
         ? `続けて登録するときは、あと${data.retryAfterSeconds || 30}秒お待ちください。`
         : ERRORS[data.error] || `登録できませんでした（${data.error || res.status}）。`;
+      return;
+    }
+    if (data.pending) {
+      document.getElementById("gm-dialog").close();
+      alert("受け付けました。ありがとうございます。\n運営がお店を確かめて、地図に出します（数時間〜1日）。");
       return;
     }
     const ownList = store(OWN_KEY, {});
