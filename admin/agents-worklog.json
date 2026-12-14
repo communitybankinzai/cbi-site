@@ -16,7 +16,7 @@
   "agents": {
     "A1": {
       "actuals": [
-        {"date": "2026-12-14", "title": "Instagram巡回を全団体へ広げる第1弾：公式サイトから9団体の公式アカウントを見つけて読めることを確かめ巡回へ登録・読み取り費用の月上限を500→1000円 0.4時間", "category": "保守", "outputs": ["sns_monitor_accounts（9行追加：serend_project・15house・duck_international_school・kaigo_lien・inzaimusic2016・yoshimi_sun・inzaishi_kokusai_kouryu・heartfulcom（条件語 印西/千葉ニュータウン）・child.life_semi）", "Vercel 環境変数 INSTAGRAM_EVENT_SCAN_BUDGET_JPY=1000（production・次の本番反映から有効）"], "hours": 0.4, "partnerApproved": false, "note": "事業主決定A（20団体ずつ広げ、1か月の費用と件数を見て続ける・最終250団体）。調査時点：全261団体のうちInstagram登録14・巡回中の団体13。直近30日の読み取り115枚・約393円・取り込み22件。残り233団体は公式アカウントを検索中。session: 99bb170b-87c8-46da-9503-375bba4e9955 / output: 220,273 / cost: $78.51"},
+        {"date": "2026-12-14", "title": "Instagram巡回を全団体へ広げる第1弾：公式サイトから10団体の公式アカウントを見つけて読めることを確かめ巡回へ登録・読み取り費用の月上限を500→1000円 0.4時間", "category": "保守", "outputs": ["sns_monitor_accounts（10行追加：inzaishikankoukyokai（検索で発見）・serend_project・15house・duck_international_school・kaigo_lien・inzaimusic2016・yoshimi_sun・inzaishi_kokusai_kouryu・heartfulcom（条件語 印西/千葉ニュータウン）・child.life_semi）", "Vercel 環境変数 INSTAGRAM_EVENT_SCAN_BUDGET_JPY=1000（production・次の本番反映から有効）"], "hours": 0.4, "partnerApproved": false, "note": "事業主決定A（20団体ずつ広げ、1か月の費用と件数を見て続ける・最終250団体）。調査時点：全261団体のうちInstagram登録14・巡回中の団体13。直近30日の読み取り115枚・約393円・取り込み22件。残り233団体は公式アカウントを検索中。session: 99bb170b-87c8-46da-9503-375bba4e9955 / output: 220,273 / cost: $78.51"},
         {
           "date": "2026-12-13",
           "title": "食レポのURLだけ受付（承認待ち・管理画面でお店を付けて承認）＋DB変更＋本番DBでの通し試験＋本番反映 0.6時間",
