@@ -17978,7 +17978,7 @@
         }
       ],
       "plans": [
-        {"due": "2026-12-31", "title": "CiDAOの有料サービスをCBI名義のアカウントへ移す（Anthropic→Google→Supabase、Vercelは請求書の宛名だけ）", "category": "事務", "priority": "高", "note": "2026-12-16 事業主決定：支払いは中司のカードのまま、アカウントと請求書の宛名をCBIにして仕分けを明確にする。Anthropicは団体アカウントで新しい組織を作り、本番キー（Vercel環境変数）を差し替えて動作確認。按分ノート参照"},
+        {"due": "2027-03-31", "status": "待ち", "blockedBy": "まちづくりファンド第21回の審査結果（公開審査会 2027-03-06）", "title": "CiDAOの有料サービスをCBI名義のアカウントへ移す（Anthropic→Google→Supabase、Vercelは請求書の宛名だけ）", "category": "事務", "priority": "高", "note": "12-16 進捗：Vercelの請求書の宛名をCommunity Bank Inzaiに設定済み（住所は中司宅）。Anthropicは団体アカウントで組織「Community Bank Inzai」（非営利・日本）を作成済み・残高$0。クレジット購入・カード登録・キー差し替えは、まちづくりファンドの審査が終わるまで保留（事業主指示）。それまで本番は今のキーのまま。2026-12-16 事業主決定：支払いは中司のカードのまま、アカウントと請求書の宛名をCBIにして仕分けを明確にする。Anthropicは団体アカウントで新しい組織を作り、本番キー（Vercel環境変数）を差し替えて動作確認。按分ノート参照"},
         {
           "due": "未定",
           "title": "CiDAO の AI 費用の見直し（手動の読み取り Opus 4.7→Sonnet 5、Instagram 読み取りの回数）を進めるか決める",
