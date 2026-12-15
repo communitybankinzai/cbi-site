@@ -16951,6 +16951,7 @@
     },
     "A5": {
       "actuals": [
+        {"date": "2026-12-15", "title": "ファンド事前相談資料：相談を9点に再構成（証憑・返還を追加、Bコース質問を削除）、数値整合と相談5の金額をB表にそろえ内訳表を追加、LINE共有用にPDF2つをサイトに配置 0.5時間", "category": "事務", "outputs": ["admin/proposals/machizukuri-fund-21-v1.html", "admin/proposals/machizukuri-fund-21-handout.pdf", "admin/proposals/machizukuri-fund-21-memo.pdf"], "hours": 0.5, "partnerApproved": false, "note": "相談5＝CiDAO 114,600円＋X 32,850円＝147,450円。C表の上限年額を約26〜27万円に再計算。session: 99bb170b-87c8-46da-9503-375bba4e9955"},
         {"date": "2026-12-15", "title": "ファンド事前相談：お渡し用2枚を作成（団体概要・相談1〜8、市民の声を行政に届ける役割、届ける情報の範囲）、相談番号を1〜8にそろえて応募メモ・経費3枚・持ち物PDFを作り直し 0.4時間", "category": "事務", "outputs": ["admin/proposals/machizukuri-fund-21-v1.html", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_お渡し用_20261215.pdf", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_経費2枚_20261215.pdf", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_聞くこと1枚_20261215.pdf", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_持ち物_手引きなし_20261215.pdf"], "hours": 0.4, "partnerApproved": false, "note": "CiDAOの提案11件・投票24票（12/15時点）。行政へ届けた実績はまだないため、お渡し用では役割として記載。session: 99bb170b-87c8-46da-9503-375bba4e9955"},
         {"date": "2026-12-15", "title": "ファンド事前相談の資料：相談⑪にGoogle地図API追加、写真ページにInstagram動画のQR、Xの検索費用（年32,850円）を経費A・Bに追加、聞くこと1枚・経費2枚のPDF作成 0.3時間", "category": "事務", "outputs": ["admin/proposals/machizukuri-fund-21-v1.html", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_聞くこと1枚_20261215.pdf", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_経費2枚_20261215.pdf", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_持ち物_手引きなし_20261215.pdf"], "hours": 0.3, "partnerApproved": false, "note": "Aコース対象経費の小計 225,310円（上限超過 125,310円）。X は pay-per-use $0.005/件・1日100件の試算。session: 99bb170b-87c8-46da-9503-375bba4e9955"},
         {"date": "2026-12-15", "title": "まちづくりファンド応募メモに相談⑪（個人カードの立て替え・精算）を追加、手引きなし版PDF作成 0.1時間", "category": "事務", "outputs": ["admin/proposals/machizukuri-fund-21-v1.html", "agents/a5-bridge/knowledge/協働事業/まちづくりファンド資料/事前相談_持ち物_手引きなし_20261215.pdf"], "hours": 0.1, "partnerApproved": false, "note": "Vercel・Anthropic APIは口座引き落とし不可の見込み。session: 99bb170b-87c8-46da-9503-375bba4e9955"},
@@ -17327,6 +17328,7 @@
         }
       ],
       "plans": [
+        {"due": "2026-12-16", "title": "まちづくりファンド事前相談（12/15）の答えを応募メモに反映し、LINE共有用に置いたPDF2つ（machizukuri-fund-21-handout.pdf・memo.pdf）をサイトから外すか決める", "category": "事務", "priority": "高", "note": "PDFはリンクを知れば誰でも開ける。memo.pdf には内部の財源事情を含む"},
         {
           "due": "2027-01-31",
           "title": "🆓 Vercel のオープンソース支援（Open Source Program）に CiDAO で応募する（12か月で3,600ドル分の利用枠）",
