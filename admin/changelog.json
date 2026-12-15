@@ -2,6 +2,7 @@
   "updatedAt": "2026-11-20T15:00:00+09:00",
   "note": "サイト・管理画面への変更履歴。サイトに変更を加えるたびに先頭へ1件追記する（新しい順）。type は feature / fix / content / docs / deploy のいずれか。",
   "entries": [
+    {"date": "2026-12-16", "type": "content", "target": "管理画面 API・クラウド", "title": "利用中のサービスと名義を、現状と審査後に分けて一覧で見られるようになった", "detail": "API・クラウドタブの先頭に、Vercel・Anthropic・Google・Supabase など9件の使い道・費用・名義の現状・審査後の予定を表で追加。方針は「CBI名義のアカウント・請求書の宛名CBI・支払いは会計のカードで立替」。", "author": "Claude Code（A8）"},
     {"date": "2026-12-15", "type": "content", "target": "admin/proposals/machizukuri-fund-21-v1.html", "title": "まちづくりファンド応募メモに事前相談の答えを載せ、「10万円を超えてよいか」と口座の補足を足した", "detail": "事前相談（12/15）の答えの表で、事務所・非公開・立て替え・口座・締切に加え、事業費が10万円を超えてよいこと（助成は10万円まで）と、口座名義についての事業主の補足が見られるようになった。", "author": "Claude Code（A5）"},
     {
       "date": "2026-12-13",

@@ -1432,6 +1432,34 @@ if (location.protocol === 'file:') {
     </div>
     <!-- ===== タブ: API・クラウド利用状況（2026-10-04） ===== -->
     <div class="tab-panel" id="tab-apiusage" role="tabpanel" hidden>
+      <!-- 2026-12-16 事業主指示：利用中のサービスと名義の現状・審査後（まちづくりファンド第21回）を一覧にする。カード番号・住所は書かない（このHTMLは公開されている） -->
+      <section class="panel" id="service-accounts">
+        <div class="panel-head-row">
+          <h2 class="panel-title">🧾 利用中のサービスと名義（現状と審査後）</h2>
+          <span class="meta-note">2026-12-16 時点</span>
+        </div>
+        <p class="panel-desc">
+          方針（2026-12-16 決定）：CiDAO の有料サービスは<strong>CBI 名義のアカウント</strong>にし、<strong>請求書の宛名を CBI</strong>にする。<strong>支払いは会計（中司）のカードで立替</strong>。N's factory と請求を分け、按分をやめて仕分けを明確にする。
+          支払いが伴う切り替えは、<strong>まちづくりファンド第21回の審査（公開審査会 2027-03-06）が終わってから</strong>行う。
+        </p>
+        <div style="overflow-x:auto">
+        <table class="ledger-table">
+          <thead><tr><th>サービス</th><th>使い道</th><th>費用（実績）</th><th>現状（名義・請求）</th><th>審査後</th></tr></thead>
+          <tbody>
+            <tr><td>Vercel（Pro）</td><td>CiDAO の本体</td><td>月 $20（約3,600円）</td><td>✅ CBI アカウント（チーム cidao）。請求書の宛名「Community Bank Inzai」設定済み。支払いは会計のカード</td><td>変更なし（移行済み）</td></tr>
+            <tr><td>Anthropic（Claude API）</td><td>CiDAO の AI 機能（催し情報の整理・提案の分類など）</td><td>月 約1,000〜2,000円</td><td>⚠ N's factory と同じ組織・残高を共有（毎月キー別に按分）。CBI の組織「Community Bank Inzai」は作成済み・残高 $0・カード未登録</td><td>CBI 組織にカード登録・クレジット購入 → 新しいキーで本番を差し替え・動作確認 → 共有キーを止める。按分は不要に</td></tr>
+            <tr><td>Google Cloud（Gemini）</td><td>画像の生成</td><td>月 約100〜300円</td><td>⚠ 他の用途と同じプロジェクト（creators-map）に同居</td><td>CBI 用のプロジェクトと請求先（宛名 CBI）を分ける</td></tr>
+            <tr><td>Google Map Tiles</td><td>3Dワールド・3Dマップ</td><td>0円（無料枠内・1日30回に制限）</td><td>⚠ 上と同じプロジェクト</td><td>Gemini と一緒に CBI 用プロジェクトへ</td></tr>
+            <tr><td>Supabase</td><td>データベース</td><td>0円（無料プラン）</td><td>持ち主の名義を要確認</td><td>持ち主を団体アカウントに移す（費用なし）</td></tr>
+            <tr><td>Resend</td><td>メール通知</td><td>0円（無料プラン）</td><td>—</td><td>変更なし</td></tr>
+            <tr><td>GitHub（Pages・Actions）</td><td>CBI サイト・ソースコード</td><td>0円</td><td>CBI アカウント（communitybankinzai）</td><td>変更なし</td></tr>
+            <tr><td>LINE ログイン・Meta（Instagram／Threads／Facebook）</td><td>ログイン・SNS 連携</td><td>0円</td><td>—</td><td>変更なし</td></tr>
+            <tr><td>X（旧ツイッター）投稿の検索</td><td>通行止め・災害・催しの情報集め（計画）</td><td>未契約（計画 年 約32,850円）</td><td>未契約</td><td>契約するときは最初から CBI 名義・宛名 CBI</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="meta-note">費用は収支台帳・各社の請求の実績（2026-09〜12）。為替・使用量で変わる。詳細は保管庫「CiDAO運営継続に必要な経費のまとめ」「Anthropic費用の按分と計上」。</p>
+      </section>
       <section class="panel">
         <div class="panel-head-row">
           <h2 class="panel-title">🤖 Anthropic API（CiDAOのAI機能）</h2>
