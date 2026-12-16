@@ -596,7 +596,9 @@ async function submitForm(e) {
     }
     if (data.pending) {
       document.getElementById("gm-dialog").close();
-      alert("受け付けました。ありがとうございます。\n運営がお店を確かめて、地図に出します（数時間〜1日）。");
+      alert(data.lookup
+        ? "受け付けました。ありがとうございます。\n投稿の文から店名を読み取り、運営が確かめて地図に出します（数時間〜1日）。"
+        : "受け付けました。ありがとうございます。\n運営がお店を確かめて、地図に出します（数時間〜1日）。");
       return;
     }
     const ownList = store(OWN_KEY, {});
