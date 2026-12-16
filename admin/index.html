@@ -1444,17 +1444,17 @@ if (location.protocol === 'file:') {
         </p>
         <div style="overflow-x:auto">
         <table class="ledger-table">
-          <thead><tr><th>サービス</th><th>使い道</th><th>費用（実績）</th><th>現状（名義・請求）</th><th>審査後</th></tr></thead>
+          <thead><tr><th>サービス</th><th>使い道</th><th>費用（実績）</th><th>支払いカード</th><th>現状（名義・請求）</th><th>審査後</th></tr></thead>
           <tbody>
-            <tr><td>Vercel（Pro）</td><td>CiDAO の本体</td><td>月 $20（約3,600円）</td><td>✅ CBI アカウント（チーム cidao）。請求書の宛名「Community Bank Inzai」設定済み。支払いは会計のカード</td><td>変更なし（移行済み）</td></tr>
-            <tr><td>Anthropic（Claude API）</td><td>CiDAO の AI 機能（催し情報の整理・提案の分類など）</td><td>月 約1,000〜2,000円</td><td>⚠ N's factory と同じ組織・残高を共有（毎月キー別に按分）。CBI の組織「Community Bank Inzai」は作成済み・残高 $0・カード未登録</td><td>CBI 組織にカード登録・クレジット購入 → 新しいキーで本番を差し替え・動作確認 → 共有キーを止める。按分は不要に</td></tr>
-            <tr><td>Google Cloud（Gemini）</td><td>画像の生成</td><td>月 約100〜300円</td><td>⚠ 他の用途と同じプロジェクト（creators-map）に同居</td><td>CBI 用のプロジェクトと請求先（宛名 CBI）を分ける</td></tr>
-            <tr><td>Google Map Tiles</td><td>3Dワールド・3Dマップ</td><td>0円（無料枠内・1日30回に制限）</td><td>⚠ 上と同じプロジェクト</td><td>Gemini と一緒に CBI 用プロジェクトへ</td></tr>
-            <tr><td>Supabase</td><td>データベース</td><td>0円（無料プラン）</td><td>持ち主の名義を要確認</td><td>持ち主を団体アカウントに移す（費用なし）</td></tr>
-            <tr><td>Resend</td><td>メール通知</td><td>0円（無料プラン）</td><td>—</td><td>変更なし</td></tr>
-            <tr><td>GitHub（Pages・Actions）</td><td>CBI サイト・ソースコード</td><td>0円</td><td>CBI アカウント（communitybankinzai）</td><td>変更なし</td></tr>
-            <tr><td>LINE ログイン・Meta（Instagram／Threads／Facebook）</td><td>ログイン・SNS 連携</td><td>0円</td><td>—</td><td>変更なし</td></tr>
-            <tr><td>X（旧ツイッター）投稿の検索</td><td>通行止め・災害・催しの情報集め（計画）</td><td>未契約（計画 年 約32,850円）</td><td>未契約</td><td>契約するときは最初から CBI 名義・宛名 CBI</td></tr>
+            <tr><td>Vercel（Pro）</td><td>CiDAO の本体</td><td>月 $20（約3,600円）</td><td>中司（会計）のカード</td><td>✅ CBI アカウント（チーム cidao）。請求書の宛名「Community Bank Inzai」設定済み</td><td>変更なし（移行済み）</td></tr>
+            <tr><td>Anthropic（Claude API）</td><td>CiDAO の AI 機能（催し情報の整理・提案の分類など）</td><td>月 約1,000〜2,000円</td><td>中司のカード（N's factory の組織で払い、CBI 分を按分して中司が立替）→ 審査後は同じカードを CBI の組織に登録</td><td>⚠ N's factory と同じ組織・残高を共有（毎月キー別に按分）。CBI の組織「Community Bank Inzai」は作成済み・残高 $0・カード未登録</td><td>CBI 組織にカード登録・クレジット購入 → 新しいキーで本番を差し替え・動作確認 → 共有キーを止める。按分は不要に</td></tr>
+            <tr><td>Google Cloud（Gemini）</td><td>画像の生成</td><td>月 約100〜300円</td><td>N's factory と共用の請求先アカウント（カードの持ち主は要確認）</td><td>⚠ 他の用途と同じプロジェクト（creators-map）に同居</td><td>CBI 用のプロジェクトと請求先（宛名 CBI）を分ける</td></tr>
+            <tr><td>Google Map Tiles</td><td>3Dワールド・3Dマップ</td><td>0円（無料枠内・1日30回に制限）</td><td>上と同じ請求先アカウント</td><td>⚠ 上と同じプロジェクト</td><td>Gemini と一緒に CBI 用プロジェクトへ</td></tr>
+            <tr><td>Supabase</td><td>データベース</td><td>0円（無料プラン）</td><td>なし（無料プラン）</td><td>✅ CBI 名義。CBI の GitHub アカウント（communitybankinzai）でログインする組織「communitybankinzai's Org」（無料プラン）。N's factory の Supabase とは別（12/16 確認）。⚠ 7月時点では GitHub の2段階認証の予備コードが分からず、管理画面に入れなかった</td><td>名義の移し替えは不要。管理画面に入れる状態に戻す（予備コードの確認）</td></tr>
+            <tr><td>Resend</td><td>メール通知</td><td>0円（無料プラン）</td><td>なし</td><td>—</td><td>変更なし</td></tr>
+            <tr><td>GitHub（Pages・Actions）</td><td>CBI サイト・ソースコード</td><td>0円</td><td>なし</td><td>CBI アカウント（communitybankinzai）</td><td>変更なし</td></tr>
+            <tr><td>LINE ログイン・Meta（Instagram／Threads／Facebook）</td><td>ログイン・SNS 連携</td><td>0円</td><td>なし</td><td>—</td><td>変更なし</td></tr>
+            <tr><td>X（旧ツイッター）投稿の検索</td><td>通行止め・災害・催しの情報集め（計画）</td><td>未契約（計画 年 約32,850円）</td><td>契約するときは中司のカード</td><td>未契約</td><td>契約するときは最初から CBI 名義・宛名 CBI</td></tr>
           </tbody>
         </table>
         </div>
