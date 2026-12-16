@@ -18,6 +18,21 @@
       "actuals": [
         {
           "date": "2026-12-16",
+          "title": "食レポの URL だけ投稿を、これまでの投稿者から探して読む改修＋CiDAO 1a6a9ce 公開 0.2時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/lib/gourmet-url-lookup.ts（knownInstagramPosters・searchPosters）",
+            "cidao: src/lib/__tests__/gourmet-url-lookup.test.ts",
+            "cidao: src/app/api/gourmet/reports/route.ts",
+            "cidao: src/app/admin/gourmet/_components/CandidateCard.tsx",
+            "cbi-site: gourmet-map/index.html・admin/changelog.json"
+          ],
+          "hours": 0.2,
+          "partnerApproved": false,
+          "note": "事業主「URLからアカウント名にするということ？」→ URL（共有リンク）には名前が入っていないと説明し、これまでの投稿者から自動で探す案 A を事業主決定。本番の投稿4件で確認（@inzaibase・@chiba_mogu・@rurban_navi は1〜2秒で見つかる・一覧に無い支援センターは見つからない 4.6秒）。全テスト 1316件・tsc・eslint 通過。前回記録 output 1,257,148 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,277,053"
+        },
+        {
+          "date": "2026-12-16",
           "title": "食レポのURLだけ投稿をアカウント名から自動で読む改修＋CiDAO 0d8f280・サイト 677ddc8 公開／イラスト協力の面談メモ・LINE共有文／Facebook・支援センターInstagramの巡回可否の調査 6.1時間",
           "category": "実装",
           "outputs": [
