@@ -1462,41 +1462,35 @@ if (location.protocol === 'file:') {
       </section>
       <section class="panel" id="cost-split">
         <div class="panel-head-row">
-          <h2 class="panel-title">📐 CiDAO の経費の分け方（維持基盤と、登録者が増えると増える分）</h2>
-          <span class="meta-note">2026-12-17 時点</span>
+          <h2 class="panel-title">📐 CiDAO の経費の分け方（団体の維持費と、利用に応じて増える経費）</h2>
+          <span class="meta-note">2026-12-17 時点（事業主決定）</span>
         </div>
         <p class="panel-desc">
-          <strong>維持基盤</strong>＝登録する人・団体の数に関係なく、団体として仕組みを動かし続けるために毎年かかる費用。
-          <strong>増える分</strong>＝登録する人・団体が増え、集める情報や使う回数が増えると増える費用。
-          まちづくりファンド第21回の応募では、両方を合わせた<strong>年 約114,600円</strong>を事業費に入れている（2026-12-16 決定）。
+          <strong>団体の維持費</strong>＝仕組みを作り・直す道具として、団体が会費で払う決まった費用。まちづくりファンドには申請しない。
+          <strong>利用に応じて増える経費</strong>＝使う人・団体・催しが増えるほど増える費用。まちづくりファンド第21回の応募に入れる（応募用紙 v14）。
         </p>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">① 維持基盤（年 約59,600円）</h3>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">① 団体の維持費（年 約36,000円・会費で払う）</h3>
         <div style="overflow-x:auto">
         <table class="ledger-table">
           <thead><tr><th>費目</th><th>年額</th><th>根拠</th></tr></thead>
           <tbody>
-            <tr><td>サーバー（Vercel Pro）</td><td>約41,800円</td><td>月 $20。11月分の支払い 3,486円 × 12か月。月額で決まっている</td></tr>
-            <tr><td>AI（催し情報の取り込み・提案の分類など、いまの規模）</td><td>約14,000円</td><td>Anthropic の6〜11月の実績 計5,270円（月291〜1,475円）を1年分に伸ばした上側の額</td></tr>
-            <tr><td>AI（画像の生成）</td><td>約3,800円</td><td>Gemini の3〜8月の実績 月98〜316円を1年分に伸ばした上側の額</td></tr>
-            <tr><td>データベース・メール通知・3D地図・GitHub・LINE ログイン</td><td>0円</td><td>どれも無料の範囲（いまの使用量で確認）</td></tr>
+            <tr><td>Claude（プラットフォーム）Pro・年払い</td><td>約36,000円</td><td>年 $200（1ドル180円）。いちばん安い有料プラン。審査のあと CBI 名義で契約</td></tr>
           </tbody>
         </table>
         </div>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② 登録者が増えると増える分</h3>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② 利用に応じて増える経費（応募に入れる額 年 約178,600円）</h3>
         <div style="overflow-x:auto">
         <table class="ledger-table">
-          <thead><tr><th>費目</th><th>増え方</th><th>応募に入れた額</th></tr></thead>
+          <thead><tr><th>費目</th><th>年額</th><th>増え方・根拠</th></tr></thead>
           <tbody>
-            <tr><td>AI（約250団体の投稿の巡回・整理）</td><td>いま月 約330円 → 250団体で月 約2,400〜4,900円（取り込む催し 月 約160〜320件）。確信度：低</td><td>年 約55,000円（上側の見込み）</td></tr>
-            <tr><td>AI（聞き取りで人・団体を登録）</td><td>1件 約40〜105円（試算）。新しく登録する数に比例</td><td>上の額の中でまかなう</td></tr>
-            <tr><td>データベース（Supabase）</td><td>無料の範囲（DB 500MB・いま 47MB）を超えたら月 約4,500円</td><td>入れていない（超える見込みは低い）</td></tr>
-            <tr><td>メール通知（Resend）</td><td>無料の範囲（月3,000通）を超えたら月 約3,600円</td><td>入れていない（超える見込みは低い）</td></tr>
-            <tr><td>3D地図（Map Tiles）</td><td>月1,000回を超えた分が1回 約1円（いまは1日30回に制限）</td><td>入れていない</td></tr>
-            <tr><td>LINE 公式アカウントの一斉配信</td><td>友だちの数 × 配信の回数が無料の通数を超えると有料（料金は要確認）</td><td>入れていない</td></tr>
+            <tr><td>サーバー（Vercel Pro）</td><td>約41,800円</td><td>利用が無料の範囲を超えたため Pro に（10/18 時点で CPU 273%・呼び出し 110%）。月 $20、11月分 3,486円 × 12</td></tr>
+            <tr><td>AI の機能（API・いまの規模）</td><td>約17,800円</td><td>催し情報の取り込み・提案の分類 約14,000円（6〜11月の実績 計5,270円を1年分に伸ばした上側）＋画像の生成 約3,800円</td></tr>
+            <tr><td>AI の機能（API・約250団体の巡回で増える分）</td><td>約55,000円</td><td>いま月 約330円 → 250団体で月 約2,400〜4,900円。確信度：低</td></tr>
+            <tr><td>Claude の追加の利用分（基本の契約で足りない月だけ）</td><td>約64,000円</td><td>体験会4回（6・9・11・2月 各9,000円）、立ち上げ 4月 9,000円、不具合・改善（8月 5,000・10月 7,000・1月 5,000円）、年度末 3月 2,000円。月ごとの上限を決めて買う</td></tr>
           </tbody>
         </table>
         </div>
-        <p class="meta-note">「入れていない」ものは、無料の範囲を超えたときに会費・寄付でまかなう。体験会の費用（会場・Wi-Fi のレンタル・印刷など）は CiDAO の経費ではなく、事業の費用として応募用紙に別に入れている。</p>
+        <p class="meta-note">応募用紙では、上の3行を「CiDAOの利用料 1年分 114,600円」、Claude の追加分を「64,000円」の2行で載せている。ほかに、無料の範囲を超えると増えるもの：データベース（DB 500MB 超で月 約4,500円）・メール通知（月3,000通超で月 約3,600円）・3D地図（月1,000回超で1回 約1円）・LINE の一斉配信（料金は要確認）。これらは応募に入れていない。体験会の費用（会場・Wi-Fi・印刷など）は応募用紙に別に入れている。</p>
       </section>
       <section class="panel">
         <div class="panel-head-row">
