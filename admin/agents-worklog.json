@@ -18399,6 +18399,23 @@
     "A5": {
       "actuals": [
         {
+          "date": "2026-12-17",
+          "title": "有料サービスの名義・支払いカードの整理（Supabase確認）＋経費を維持基盤と増える分に分割＋Wi-Fi計上で応募用紙v13・動画v9依頼 0.7時間",
+          "category": "事務",
+          "outputs": [
+            "admin/index.html（利用中のサービスと名義・支払いカード列・CiDAOの経費の分け方）",
+            "admin/changelog.json",
+            "まちづくりファンド資料/第21回_2027年度_応募用紙_下書きv13.docx/.pdf",
+            "Drive メンバー確認用PDF（同じリンクで差し替え）",
+            "video/script.md（10枚目）",
+            "2026-12-15_まちづくりファンド第21回_事前相談と当日の決定事項.md",
+            "2026-09-28_Anthropic費用の按分と計上.md"
+          ],
+          "hours": 0.68,
+          "partnerApproved": false,
+          "note": "Supabase は最初から CBI 名義（無料・カード未登録）と管理画面で確認。Google は中司のカードで N's factory の帳簿に計上中。Wi-Fi 4,000円×4回＝16,000円。前回記録からの差分 67,701 tokens。session: 99bb170b-87c8-46da-9503-375bba4e9955 / output: 773,739 / cost: $243.93"
+        },
+        {
           "date": "2026-12-16",
           "title": "まちづくりファンド第21回：応募用紙v10〜v12・審査動画v5〜v8・議事録（CiDAO利用料を全額計上に変更）2.2時間",
           "category": "事務",
