@@ -1460,6 +1460,44 @@ if (location.protocol === 'file:') {
         </div>
         <p class="meta-note">費用は収支台帳・各社の請求の実績（2026-09〜12）。為替・使用量で変わる。詳細は保管庫「CiDAO運営継続に必要な経費のまとめ」「Anthropic費用の按分と計上」。</p>
       </section>
+      <section class="panel" id="cost-split">
+        <div class="panel-head-row">
+          <h2 class="panel-title">📐 CiDAO の経費の分け方（維持基盤と、登録者が増えると増える分）</h2>
+          <span class="meta-note">2026-12-17 時点</span>
+        </div>
+        <p class="panel-desc">
+          <strong>維持基盤</strong>＝登録する人・団体の数に関係なく、団体として仕組みを動かし続けるために毎年かかる費用。
+          <strong>増える分</strong>＝登録する人・団体が増え、集める情報や使う回数が増えると増える費用。
+          まちづくりファンド第21回の応募では、両方を合わせた<strong>年 約114,600円</strong>を事業費に入れている（2026-12-16 決定）。
+        </p>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">① 維持基盤（年 約59,600円）</h3>
+        <div style="overflow-x:auto">
+        <table class="ledger-table">
+          <thead><tr><th>費目</th><th>年額</th><th>根拠</th></tr></thead>
+          <tbody>
+            <tr><td>サーバー（Vercel Pro）</td><td>約41,800円</td><td>月 $20。11月分の支払い 3,486円 × 12か月。月額で決まっている</td></tr>
+            <tr><td>AI（催し情報の取り込み・提案の分類など、いまの規模）</td><td>約14,000円</td><td>Anthropic の6〜11月の実績 計5,270円（月291〜1,475円）を1年分に伸ばした上側の額</td></tr>
+            <tr><td>AI（画像の生成）</td><td>約3,800円</td><td>Gemini の3〜8月の実績 月98〜316円を1年分に伸ばした上側の額</td></tr>
+            <tr><td>データベース・メール通知・3D地図・GitHub・LINE ログイン</td><td>0円</td><td>どれも無料の範囲（いまの使用量で確認）</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② 登録者が増えると増える分</h3>
+        <div style="overflow-x:auto">
+        <table class="ledger-table">
+          <thead><tr><th>費目</th><th>増え方</th><th>応募に入れた額</th></tr></thead>
+          <tbody>
+            <tr><td>AI（約250団体の投稿の巡回・整理）</td><td>いま月 約330円 → 250団体で月 約2,400〜4,900円（取り込む催し 月 約160〜320件）。確信度：低</td><td>年 約55,000円（上側の見込み）</td></tr>
+            <tr><td>AI（聞き取りで人・団体を登録）</td><td>1件 約40〜105円（試算）。新しく登録する数に比例</td><td>上の額の中でまかなう</td></tr>
+            <tr><td>データベース（Supabase）</td><td>無料の範囲（DB 500MB・いま 47MB）を超えたら月 約4,500円</td><td>入れていない（超える見込みは低い）</td></tr>
+            <tr><td>メール通知（Resend）</td><td>無料の範囲（月3,000通）を超えたら月 約3,600円</td><td>入れていない（超える見込みは低い）</td></tr>
+            <tr><td>3D地図（Map Tiles）</td><td>月1,000回を超えた分が1回 約1円（いまは1日30回に制限）</td><td>入れていない</td></tr>
+            <tr><td>LINE 公式アカウントの一斉配信</td><td>友だちの数 × 配信の回数が無料の通数を超えると有料（料金は要確認）</td><td>入れていない</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="meta-note">「入れていない」ものは、無料の範囲を超えたときに会費・寄付でまかなう。体験会の費用（会場・Wi-Fi のレンタル・印刷など）は CiDAO の経費ではなく、事業の費用として応募用紙に別に入れている。</p>
+      </section>
       <section class="panel">
         <div class="panel-head-row">
           <h2 class="panel-title">🤖 Anthropic API（CiDAOのAI機能）</h2>
