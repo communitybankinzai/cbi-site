@@ -1462,35 +1462,36 @@ if (location.protocol === 'file:') {
       </section>
       <section class="panel" id="cost-split">
         <div class="panel-head-row">
-          <h2 class="panel-title">📐 CiDAO の経費の分け方（団体の維持費と、利用に応じて増える経費）</h2>
-          <span class="meta-note">2026-12-17 時点（事業主決定）</span>
+          <h2 class="panel-title">📐 費用の分け方（助成金で払う分と、会費・寄付で払う分）</h2>
+          <span class="meta-note">2026-12-17 時点（事業主決定・応募用紙 v15）</span>
         </div>
         <p class="panel-desc">
-          <strong>団体の維持費</strong>＝仕組みを作り・直す道具として、団体が会費で払う決まった費用。まちづくりファンドには申請しない。
-          <strong>利用に応じて増える経費</strong>＝使う人・団体・催しが増えるほど増える費用。まちづくりファンド第21回の応募に入れる（応募用紙 v14）。
+          考え方：<strong>利用に応じて増える費用</strong>（サーバー・API）と体験会の費用の一部を<strong>助成金（10万円）</strong>で払う。
+          <strong>Claude（プラットフォーム）</strong>は仕組みを作り・直す道具なので、基本の契約も追加分も<strong>会費</strong>で払う。
         </p>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">① 団体の維持費（年 約36,000円・会費で払う）</h3>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">① 費目ごとの払い方（年額）</h3>
         <div style="overflow-x:auto">
         <table class="ledger-table">
-          <thead><tr><th>費目</th><th>年額</th><th>根拠</th></tr></thead>
+          <thead><tr><th>費目</th><th>年額</th><th>助成金</th><th>会費・寄付</th><th>区分</th></tr></thead>
           <tbody>
-            <tr><td>Claude（プラットフォーム）Pro・年払い</td><td>約36,000円</td><td>年 $200（1ドル180円）。いちばん安い有料プラン。審査のあと CBI 名義で契約</td></tr>
+            <tr><td>サーバー（Vercel Pro）</td><td>41,800円</td><td>41,800円</td><td>0円</td><td>利用に応じて増える</td></tr>
+            <tr><td>AI の機能（API）※内訳は③</td><td>72,800円</td><td>29,100円</td><td>43,700円</td><td>利用に応じて増える</td></tr>
+            <tr><td>体験会のチラシ</td><td>24,000円</td><td>24,000円</td><td>0円</td><td>体験会</td></tr>
+            <tr><td>Wi-Fi のレンタル（4,000円×4回）</td><td>16,000円</td><td>5,100円</td><td>10,900円</td><td>体験会</td></tr>
+            <tr><td>フリーペーパーの告知（印刷・ポスティングの按分）</td><td>50,000円</td><td>0円</td><td>50,000円</td><td>体験会</td></tr>
+            <tr><td>掲示パネル・駐車場</td><td>3,860円</td><td>0円</td><td>3,860円</td><td>体験会</td></tr>
+            <tr><td>会場</td><td>見積中</td><td>0円</td><td>全額</td><td>体験会</td></tr>
+            <tr><td>X の投稿の検索</td><td>32,850円</td><td>0円</td><td>32,850円</td><td>情報集め</td></tr>
+            <tr><td>Claude の追加の利用分（基本の契約で足りない月だけ）</td><td>64,000円</td><td>0円</td><td>64,000円</td><td>プラットフォーム</td></tr>
+            <tr><td><strong>応募用紙に載せる計</strong></td><td><strong>305,310円＋会場</strong></td><td><strong>100,000円</strong></td><td><strong>205,310円＋会場</strong></td><td></td></tr>
+            <tr><td>Claude の基本の契約（Pro・年払い $200）※応募用紙に載せない</td><td>36,000円</td><td>0円</td><td>36,000円</td><td>プラットフォーム（団体の維持費）</td></tr>
           </tbody>
         </table>
         </div>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② 利用に応じて増える経費（応募に入れる額 年 約178,600円）</h3>
-        <div style="overflow-x:auto">
-        <table class="ledger-table">
-          <thead><tr><th>費目</th><th>年額</th><th>増え方・根拠</th></tr></thead>
-          <tbody>
-            <tr><td>サーバー（Vercel Pro）</td><td>約41,800円</td><td>利用が無料の範囲を超えたため Pro に（10/18 時点で CPU 273%・呼び出し 110%）。月 $20、11月分 3,486円 × 12</td></tr>
-            <tr><td>AI の機能（API・いまの規模）</td><td>約17,800円</td><td>催し情報の取り込み・提案の分類 約14,000円（6〜11月の実績 計5,270円を1年分に伸ばした上側）＋画像の生成 約3,800円</td></tr>
-            <tr><td>AI の機能（API・約250団体の巡回で増える分）</td><td>約55,000円</td><td>いま月 約330円 → 250団体で月 約2,400〜4,900円。確信度：低</td></tr>
-            <tr><td>Claude の追加の利用分（基本の契約で足りない月だけ）</td><td>約64,000円</td><td>体験会4回（6・9・11・2月 各9,000円）、立ち上げ 4月 9,000円、不具合・改善（8月 5,000・10月 7,000・1月 5,000円）、年度末 3月 2,000円。月ごとの上限を決めて買う</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">③ AI の機能（API）の内訳（年 約72,800円）</h3>
+        <p class="meta-note">会費・寄付で払う分は、年 241,310円＋会場（応募分 205,310円＋Claude の基本の契約 36,000円）。会費は年 48,000円（月1,000円×4人）なので、足りない分は寄付・賛助会員で集める。</p>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② Claude の追加の利用分の月ごとの見込み（年 64,000円・会費）</h3>
+        <p class="meta-note">4月 9,000（立ち上げ）／6・9・11・2月 各9,000（体験会）／8月 5,000・10月 7,000・1月 5,000（不具合・改善）／3月 2,000（年度末のまとめ）。月ごとの上限を決めて、超えた月だけ買う。</p>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">③ AI の機能（API）の内訳（年 72,800円）</h3>
         <div style="overflow-x:auto">
         <table class="ledger-table">
           <thead><tr><th>API</th><th>使い道</th><th>実績（9/15〜12/16）</th><th>年額の見込み</th></tr></thead>
@@ -1502,12 +1503,11 @@ if (location.protocol === 'file:') {
             <tr><td>CBI の紹介文・投稿の点検</td><td>28回・$0.08（1%）</td><td>約200円</td></tr>
             <tr><td><strong>約250団体の巡回に広げて増える分</strong>（催しの取り込み）</td><td>いま月 約330円 → 250団体で月 約2,400〜4,900円（確信度：低）</td><td><strong>約55,000円</strong></td></tr>
             <tr><td>Gemini API（Google）</td><td>画像の生成</td><td>3〜8月 月98〜316円（台帳）</td><td>約3,800円</td></tr>
-            <tr><td colspan="3" style="text-align:right"><strong>計</strong></td><td><strong>約72,800円</strong></td></tr>
+            <tr><td colspan="3" style="text-align:right"><strong>計（うち助成金 29,100円・会費 43,700円）</strong></td><td><strong>約72,800円</strong></td></tr>
           </tbody>
         </table>
         </div>
-        <p class="meta-note">実績は CiDAO の利用の記録（api_usage・781回・計 $8.48）。月ごとでは 9月後半 $0.77 → 10月 $1.95 → 11月 $2.84 → 12月（16日まで）$2.92 と増えている。記録の付く機能の分だけで、実際の請求（按分の記録で月 291〜1,475円）より少ない。いまの規模の Claude API（約14,000円）は、この割合で割り振った。ほかの API：3D地図（Map Tiles）は無料の範囲で0円。X の投稿の検索（年 32,850円）は応募用紙で別の行。</p>
-        <p class="meta-note">応募用紙では、上の3行を「CiDAOの利用料 1年分 114,600円」、Claude の追加分を「64,000円」の2行で載せている。ほかに、無料の範囲を超えると増えるもの：データベース（DB 500MB 超で月 約4,500円）・メール通知（月3,000通超で月 約3,600円）・3D地図（月1,000回超で1回 約1円）・LINE の一斉配信（料金は要確認）。これらは応募に入れていない。体験会の費用（会場・Wi-Fi・印刷など）は応募用紙に別に入れている。</p>
+        <p class="meta-note">実績は CiDAO の利用の記録（api_usage・781回・計 $8.48）。月ごとでは 9月後半 $0.77 → 10月 $1.95 → 11月 $2.84 → 12月（16日まで）$2.92 と増えている。記録の付く機能の分だけで、実際の請求（按分の記録で月 291〜1,475円）より少ない。いまの規模の Claude API（約14,000円）はこの割合で割り振った。3D地図（Map Tiles）は無料の範囲で0円。無料の範囲を超えると増えるもの：データベース（DB 500MB 超で月 約4,500円）・メール通知（月3,000通超で月 約3,600円）・LINE の一斉配信（料金は要確認）。これらは応募に入れていない。</p>
       </section>
       <section class="panel">
         <div class="panel-head-row">
