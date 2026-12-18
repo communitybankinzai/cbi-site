@@ -1463,11 +1463,11 @@ if (location.protocol === 'file:') {
       <section class="panel" id="cost-split">
         <div class="panel-head-row">
           <h2 class="panel-title">📐 費用の分け方（助成金で払う分と、会費・寄付で払う分）</h2>
-          <span class="meta-note">2026-12-17 時点（事業主決定・応募用紙 v15）</span>
+          <span class="meta-note">2026-12-18 時点（事業主決定・応募用紙 v17）</span>
         </div>
         <p class="panel-desc">
-          考え方：<strong>利用に応じて増える費用</strong>（サーバー・API）と体験会の費用の一部を<strong>助成金（10万円）</strong>で払う。
-          <strong>Claude（プラットフォーム）</strong>は仕組みを作り・直す道具なので、基本の契約も追加分も<strong>会費</strong>で払う。
+          考え方：<strong>利用に応じて増える費用</strong>（サーバー・API・Claude の追加分）と体験会の費用の一部を<strong>助成金（10万円）</strong>で払う。
+          <strong>Claude の基本の契約</strong>は団体の維持費なので<strong>会費</strong>で払う。Claude の追加分のうち助成金を超える分は<strong>寄付・賛助会費</strong>で払う。
         </p>
         <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">① 費目ごとの払い方（年額）</h3>
         <div style="overflow-x:auto">
@@ -1475,35 +1475,34 @@ if (location.protocol === 'file:') {
           <thead><tr><th>費目</th><th>年額</th><th>助成金</th><th>会費・寄付</th><th>区分</th></tr></thead>
           <tbody>
             <tr><td>サーバー（Vercel Pro）</td><td>41,800円</td><td>41,800円</td><td>0円</td><td>利用に応じて増える</td></tr>
-            <tr><td>AI の機能（API）※内訳と CiDAO のどこで使うかは③</td><td>72,800円</td><td>29,100円</td><td>43,700円</td><td>利用に応じて増える</td></tr>
+            <tr><td>AI の機能（API）※内訳と CiDAO のどこで使うかは③</td><td>17,800円</td><td>17,800円</td><td>0円</td><td>利用に応じて増える</td></tr>
             <tr><td>体験会のチラシ</td><td>24,000円</td><td>24,000円</td><td>0円</td><td>体験会</td></tr>
             <tr><td>Wi-Fi のレンタル（4,000円×4回）</td><td>16,000円</td><td>5,100円</td><td>10,900円</td><td>体験会</td></tr>
             <tr><td>フリーペーパーの告知（印刷・ポスティングの按分）</td><td>50,000円</td><td>0円</td><td>50,000円</td><td>体験会</td></tr>
             <tr><td>掲示パネル・駐車場</td><td>3,860円</td><td>0円</td><td>3,860円</td><td>体験会</td></tr>
             <tr><td>会場</td><td>見積中</td><td>0円</td><td>全額</td><td>体験会</td></tr>
             <tr><td>X の投稿の検索</td><td>32,850円</td><td>0円</td><td>32,850円</td><td>情報集め</td></tr>
-            <tr><td>Claude の追加の利用分（基本の契約で足りない月だけ）</td><td>64,000円</td><td>0円</td><td>64,000円</td><td>プラットフォーム</td></tr>
-            <tr><td><strong>応募用紙に載せる計</strong></td><td><strong>305,310円＋会場</strong></td><td><strong>100,000円</strong></td><td><strong>205,310円＋会場</strong></td><td></td></tr>
+            <tr><td>Claude の追加の利用分（基本の契約で足りない月だけ）</td><td>64,000円</td><td>11,300円</td><td>52,700円（寄付・賛助会費）</td><td>利用に応じて増える</td></tr>
+            <tr><td><strong>応募用紙に載せる計</strong></td><td><strong>250,310円＋会場</strong></td><td><strong>100,000円</strong></td><td><strong>150,310円＋会場</strong></td><td></td></tr>
             <tr><td>Claude の基本の契約（Pro・年払い $200）※応募用紙に載せない</td><td>36,000円</td><td>0円</td><td>36,000円</td><td>プラットフォーム（団体の維持費）</td></tr>
           </tbody>
         </table>
         </div>
-        <p class="meta-note">会費・寄付で払う分は、年 241,310円＋会場（応募分 205,310円＋Claude の基本の契約 36,000円）。会費は年 48,000円（月1,000円×4人）なので、足りない分は寄付・賛助会員で集める。</p>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② Claude の追加の利用分の月ごとの見込み（年 64,000円・会費）</h3>
+        <p class="meta-note">会費・寄付で払う分は、年 186,310円＋会場（応募分 150,310円＋Claude の基本の契約 36,000円）。約250団体に広げるときの API（年 約55,000円）は、今年の計画に含めず④（約1,000人のとき）に載せた。会費は年 48,000円（月1,000円×4人）なので、足りない分は寄付・賛助会員で集める。</p>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">② Claude の追加の利用分の月ごとの見込み（年 64,000円・利用に応じて増える）</h3>
         <p class="meta-note">4月 9,000（立ち上げ）／6・9・11・2月 各9,000（体験会）／8月 5,000・10月 7,000・1月 5,000（不具合・改善）／3月 2,000（年度末のまとめ）。月ごとの上限を決めて、超えた月だけ買う。</p>
-        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">③ AI の機能（API）の内訳（年 72,800円）― CiDAO のどこで使っているか</h3>
+        <h3 style="margin:14px 0 6px; font-size:16px; color:#1e3a5f; font-family:'Noto Serif JP',serif;">③ AI の機能（API）の内訳（年 17,800円・いまは月 約1,000円）― CiDAO のどこで使っているか</h3>
         <div style="overflow-x:auto">
         <table class="ledger-table">
           <thead><tr><th>使い道</th><th>CiDAO のどの部分か</th><th>実績（9/15〜12/16）</th><th>年額の見込み</th></tr></thead>
           <tbody>
             <tr><td>催しの取り込み（Claude API）</td><td>「イベント」ページに載る催し。毎日、市内の団体の Instagram の投稿を AI が読んで催しの候補を作り、運営の「取り込み」画面で確かめて公開する</td><td>288回・$6.00（71%）</td><td>約9,900円</td></tr>
-            <tr><td><strong>約250団体に広げる分</strong>（Claude API）</td><td>同じ「イベント」ページ。巡回する団体の Instagram を約250に増やし、載る催しを増やす（いま月 約330円 → 月 約2,400〜4,900円・確信度：低）</td><td>―</td><td><strong>約55,000円</strong></td></tr>
             <tr><td>食レポ（Claude API）</td><td>食レポ。Instagram の食べ歩きの投稿を AI が読んで店と料理の候補を作り、運営の「食レポ」画面で確かめて載せる</td><td>408回・$1.33（16%）</td><td>約2,200円</td></tr>
             <tr><td>台本（Claude API）</td><td>「人材バンク」の紹介動画。登録した人・団体の紹介動画の台本を AI が書く</td><td>22回・$0.75（9%）</td><td>約1,200円</td></tr>
             <tr><td>人材バンク（Claude API）</td><td>「人材バンク」の AI の聞き取り（登録するときの質問）・プロフィールの整理・タグ付け</td><td>35回・$0.33（4%）</td><td>約500円</td></tr>
             <tr><td>紹介文・投稿の点検（Claude API）</td><td>人材バンクの CBI の紹介文／投稿の自動点検（催し・FreeFree・団体の紹介・提案・コメントを AI が読み、問題のありそうなものだけ運営の審査に回す）</td><td>28回・$0.08（1%）</td><td>約200円</td></tr>
             <tr><td>Gemini API（Google）</td><td>運営のチラシの取り込み（チラシの画像から催しを読み取る）と、観光ガイドの通訳（日本語⇔英語）</td><td>3〜8月 月98〜316円（台帳）</td><td>約3,800円</td></tr>
-            <tr><td colspan="3" style="text-align:right"><strong>計（うち助成金 29,100円・会費 43,700円）</strong></td><td><strong>約72,800円</strong></td></tr>
+            <tr><td colspan="3" style="text-align:right"><strong>計（全額 助成金）</strong></td><td><strong>約17,800円</strong></td></tr>
           </tbody>
         </table>
         </div>
@@ -1514,15 +1513,15 @@ if (location.protocol === 'file:') {
           <thead><tr><th>費目</th><th>いま（約100人）</th><th>約1,000人</th><th>増える理由・根拠</th></tr></thead>
           <tbody>
             <tr><td>サーバー（Vercel Pro）</td><td>41,800円</td><td>約65,000〜150,000円</td><td>11月の使用量は従量に直して $7.1（Pro の $20 の枠内・請求の記録で確認）。利用者の分が10倍になると月 $30〜71 になり、枠を超えた分が上乗せされる</td></tr>
-            <tr><td>AI の機能（API）</td><td>72,800円</td><td>約85,000〜96,000円</td><td>催しの取り込み・食レポは団体の数で決まるので変わらない。人材バンクの聞き取りと台本（1人 約11〜24円×新しく登録する約900人）と投稿の点検が増える</td></tr>
+            <tr><td>AI の機能（API）</td><td>17,800円</td><td>約85,000〜96,000円</td><td><strong>催しを集める団体を約250に広げる分 約55,000円</strong>（いま月 約330円 → 月 約2,400〜4,900円・確信度：低）。食レポは変わらない。人材バンクの聞き取りと台本（1人 約11〜24円×新しく登録する約900人）と投稿の点検が増える</td></tr>
             <tr><td>データベース（Supabase）</td><td>0円</td><td>0〜54,000円</td><td>容量は無料の範囲（500MB）に収まる見込み。利用者が増えたら、止まらない運用とバックアップのため Pro（月 $25）が望ましい</td></tr>
             <tr><td>メール通知（Resend）</td><td>0円</td><td>0〜43,200円</td><td>月3,000通を超えたら Pro（月 $20）。いまメールは提案の知らせだけ</td></tr>
             <tr><td>LINE の一斉配信</td><td>0円</td><td>0〜60,000円</td><td>友だちの数 × 配信の回数が無料の通数を超えると有料のプランが要る（料金・配信の回数は要確認）</td></tr>
             <tr><td>3D地図（Map Tiles）</td><td>0円</td><td>0〜12,000円</td><td>1日30回の上限を続ければ0円。上限を外すと月1,000回を超えた分が1回 約1円</td></tr>
             <tr><td>Claude の基本の契約（会費）</td><td>36,000円</td><td>36,000円</td><td>決まった額。変わらない</td></tr>
-            <tr><td>Claude の追加の利用分（会費）</td><td>64,000円</td><td>64,000〜100,000円</td><td>問い合わせ・不具合・改善の依頼が増えると、追加で買う月が増える</td></tr>
+            <tr><td>Claude の追加の利用分</td><td>64,000円</td><td>64,000〜100,000円</td><td>問い合わせ・不具合・改善の依頼が増えると、追加で買う月が増える</td></tr>
             <tr><td>X の投稿の検索</td><td>32,850円</td><td>32,850円</td><td>1日100件の決まった量。変わらない</td></tr>
-            <tr><td><strong>計</strong></td><td><strong>247,450円</strong></td><td><strong>約283,000〜584,000円</strong></td><td>利用者が10倍でも費用は約1.1〜2.4倍。多くは決まった額か、団体の数で決まる費用のため</td></tr>
+            <tr><td><strong>計</strong></td><td><strong>192,450円</strong></td><td><strong>約283,000〜584,000円</strong></td><td>利用者が10倍で費用は約1.5〜3.0倍。多くは決まった額か、団体の数で決まる費用のため</td></tr>
           </tbody>
         </table>
         </div>
