@@ -17,6 +17,18 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-18",
+          "title": "支援センターの Instagram をイベント巡回に下書きで追加 0.1時間",
+          "category": "保守",
+          "outputs": [
+            "CiDAO DB: sns_monitor_accounts に machikatsu_inzai_ を1行追加（kind 行政・use_events true・use_gourmet false・auto_publish false）",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主「支援センターのInstagramも巡回に足して」。business_discovery で読めることを確認（投稿46件・最新 12/16「12月・1月のイベント情報」）。市民スクールとの重複を見るため auto_publish=false。前回記録 output 1,277,053 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,283,817"
+        },
+        {
           "date": "2026-12-16",
           "title": "食レポの URL だけ投稿を、これまでの投稿者から探して読む改修＋CiDAO 1a6a9ce 公開 0.2時間",
           "category": "実装",
