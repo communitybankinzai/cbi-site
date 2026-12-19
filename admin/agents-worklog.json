@@ -18,6 +18,20 @@
       "actuals": [
         {
           "date": "2026-12-19",
+          "title": "サイトの取り込み4つの自動公開と、取り込み元ごとの停止スイッチ（CiDAO 6db2a89） 0.4時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/lib/event-sync/auto-publish.ts・notify-auto-published.ts・__tests__/auto-publish.test.ts",
+            "cidao: src/lib/{inzainet,bighop,inzai-city,inzai-shimin-school}/sync.ts と cron の route 4つ",
+            "cidao: src/app/admin/events/import/actions.ts・page.tsx（停止スイッチ）",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.4,
+          "partnerApproved": false,
+          "note": "事業主「確認待ちで止まっていることを今知った。なぜ自動公開にしていないのか？公開されないと意味がない。公開を止める仕組みを考えるべき」。いんざいネットを BIG HOP（12/6 下書き方針）にならって下書きにしたのは確認不足だったと報告。直近60日で下書きのまま開催日を過ぎた催し57件（市サイト26・ハッシュタグ23・巡回先4・BIG HOP 4）。事業主決定A：サイト4つを自動公開＋取り込み元ごとの停止。全テスト 1342件・tsc・eslint 通過。本番データで4つとも書き込まない試し読み（エラー0）。前回記録 output 1,340,459 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,380,266"
+        },
+        {
+          "date": "2026-12-19",
           "title": "いんざいネット.com のイベント取り込みを実装・公開（CiDAO 2820e54）＋支援センター巡回の確認タスク 0.6時間",
           "category": "実装",
           "outputs": [
