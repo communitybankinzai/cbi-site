@@ -18,6 +18,21 @@
       "actuals": [
         {
           "date": "2026-12-20",
+          "title": "団体の皆さまへ（プロアカウント・団体情報の更新・交流の場の入口）を3SNSへ投稿 0.1時間",
+          "category": "広報",
+          "outputs": [
+            "cbi-site: assets/sns/2026-12-20_org-proaccount/cover.jpg",
+            "cbi-site: assets/sns/2026-12-20_org-proaccount/card.jpg",
+            "Instagram: https://www.instagram.com/p/DhJcwqCjlTD/",
+            "Threads: https://www.threads.com/@communitybankinzai/post/DhJctNLo8SO",
+            "Facebook: https://www.facebook.com/122115837339453390/posts/122132405961453390"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主「プロアカウントにしてもらう理由をSNSで配信」「団体情報の更新もお願いしたい」「グルチャの入口もCIDAO団体ページに設置」→ 本文と画像2枚を見せて「A：今すぐ投稿」。予約キューに3行（utm_campaign=org_proaccount）、07:54〜07:55 に3媒体とも画像2枚で出たことを各媒体の一覧で確認。前回記録 output 1,524,427 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,538,527 / cost: $355.50"
+        },
+        {
+          "date": "2026-12-20",
           "title": "団体のInstagram巡回の確認＋止めた巡回先の週1回読み直しを実装・本番反映（CiDAO 0c06223）＋プロアカウント案内の投稿下書き 0.4時間",
           "category": "実装",
           "outputs": [
