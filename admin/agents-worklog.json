@@ -18,6 +18,21 @@
       "actuals": [
         {
           "date": "2026-12-20",
+          "title": "団体のInstagram巡回の確認＋止めた巡回先の週1回読み直しを実装・本番反映（CiDAO 0c06223）＋プロアカウント案内の投稿下書き 0.4時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/lib/instagram-events/accounts.ts",
+            "cidao: src/lib/instagram-events/sync.ts",
+            "cidao: src/lib/instagram-events/db-supabase.ts",
+            "cidao: src/lib/instagram-events/__tests__/accounts.test.ts",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.4,
+          "partnerApproved": false,
+          "note": "事業主「団体紹介にインスタのリンクを登録すると本当に巡回対象になっているか？」→ 本番DBで14団体中12団体が毎朝読めていること、2団体（Invalid user id）が12-07から止めたままで読み直されないことを確認。事業主決定A「週1回読み直し・読めたら自動で戻す」で実装。関連テスト77・全テスト1352通過、tsc・eslint 0、本番DBに同じ条件の問い合わせを送って2団体が対象に入ることを確認。続けて事業主「プロアカウントにしてもらう理由をSNSで配信・団体情報の更新もお願い・グルチャの入口も」で3媒体の本文と画像2枚を下書き（承認待ち）。前回記録 output 1,486,259 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,524,427 / cost: $352.13"
+        },
+        {
+          "date": "2026-12-20",
           "title": "団体一覧の並び替えを端末に保存・本番反映（CiDAO 9dcdcaa） 0.1時間",
           "category": "実装",
           "outputs": [
@@ -13897,6 +13912,13 @@
         }
       ],
       "plans": [
+        {
+          "due": "2026-12-21",
+          "title": "🔁 Instagram 巡回の読み直し（止めていた2団体）の初回結果を確かめる",
+          "category": "保守",
+          "priority": "低",
+          "note": "12-21 6:32 の巡回で foodbankiss・omusubi_inzai を読み直す。読めなければ止めたまま last_checked_at が入り、次は7日後。sns_monitor_accounts の last_checked_at・last_error・enabled を見る"
+        },
         {
           "due": "未定",
           "title": "☔ 雨の前のお知らせが、本番で実際の雨の前に届いたかを確かめる（Vercel の rain-notify のログ・rain_notify_towns・届いた時刻と降りだした時刻）",
