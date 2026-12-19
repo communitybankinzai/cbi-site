@@ -18,6 +18,21 @@
       "actuals": [
         {
           "date": "2026-12-19",
+          "title": "雨の前のお知らせ（気象庁ナウキャスト・町ごと）の実装と本番反映（CiDAO 29247e4） 0.4時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/lib/rain-nowcast.ts・src/lib/__tests__/rain-nowcast.test.ts",
+            "cidao: src/app/api/cron/rain-notify/route.ts・vercel.json（10分おき・日本時間6〜22時）",
+            "cidao: supabase/migrations/20261219120000_member_residence_rain_notify.sql（本番に適用）",
+            "cidao: src/app/me/actions.ts・page.tsx・_components/GomiNotifySettings.tsx・src/app/tenki/page.tsx",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.4,
+          "partnerApproved": false,
+          "note": "事業主「天気予報機能は、住んでいる地区に雨が降る前に通知機能つけられるか？」→ A（Open-Meteo）/B（気象庁ナウキャスト）/C（朝1回）を提示し事業主決定B。気象庁の targetTimes_N1/N2 とタイル（ズーム10まで・色8段階）を実測で確認。利用ルールは公共データ利用規約（出典：気象庁ホームページ・加工の旨を明記）。全120町でタイル7枚・約0.4秒。全テスト1350件・tsc・eslint（変更ファイル）通過。前回記録 output 1,380,266 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,421,339"
+        },
+        {
+          "date": "2026-12-19",
           "title": "サイトの取り込み4つの自動公開と、取り込み元ごとの停止スイッチ（CiDAO 6db2a89） 0.4時間",
           "category": "実装",
           "outputs": [
