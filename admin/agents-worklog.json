@@ -17,6 +17,21 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-19",
+          "title": "いんざいネット.com のイベント取り込みを実装・公開（CiDAO 2820e54）＋支援センター巡回の確認タスク 0.6時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/lib/inzainet/events.ts・sync.ts・__tests__（見本ページ6件・18テスト）",
+            "cidao: src/app/api/cron/inzainet-sync/route.ts・vercel.json（毎朝 6:50）",
+            "cidao: 管理画面「イベント一括取り込み」と出どころの表示名（7ファイル）",
+            "scheduled task: cbi-check-machikatsu-ig-drafts-20261219（12/19 7:15・支援センターIGの下書き確認）",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.6,
+          "partnerApproved": false,
+          "note": "12/18 事業主「明日の朝、下書きに上がったか確認して」→ 読み取りだけの確認タスクを登録。12/19「イベント巡回先に以下のアカウントを追加して（いんざいネットの Dog Marche の記事）」→ 主催 @wanderland.animal は個人アカウントで読めないと報告 →「アカウントではなく https://inzainet.com/event/ を巡回して」。robots.txt が /wp-json/ を禁じるので普通のページを読む作りに。本番のサイトと本番データで書き込まない試し読み：一覧21件・市内12件・新しい下書き4件（Dog Marche・個展・御祈祷2件）・重複2件（文化ホールの取り込み）を確認。全テスト 1334件・tsc・eslint 通過。前回記録 output 1,283,817 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,340,459"
+        },
+        {
           "date": "2026-12-18",
           "title": "支援センターの Instagram をイベント巡回に下書きで追加 0.1時間",
           "category": "保守",
