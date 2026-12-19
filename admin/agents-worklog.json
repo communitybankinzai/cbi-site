@@ -17,6 +17,18 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-20",
+          "title": "団体一覧の並び替えを端末に保存・本番反映（CiDAO 9dcdcaa） 0.1時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/orgs/_components/OrgsBrowser.tsx",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主「並び替え情報を記憶して次回もその設定を保存して欲しい」。並び替えだけを localStorage（cidao_orgs_sort）に保存、絞り込みは対象外。手元で 情報更新順→開き直し→同じ順・名前順に戻すと保存が消えることを確認、tsc・eslint 0、vitest 1350 通過、本番でも開き直して同じ順を確認。前回記録 output 1,472,143 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,486,259 / cost: $344.62"
+        },
+        {
           "date": "2026-12-19",
           "title": "団体一覧にオープンチャットの入り口を追加・本番反映（CiDAO 2f3815c） 0.2時間",
           "category": "実装",
