@@ -18,6 +18,19 @@
       "actuals": [
         {
           "date": "2026-12-19",
+          "title": "団体一覧にオープンチャットの入り口を追加・本番反映（CiDAO 2f3815c） 0.2時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/orgs/_components/OrgCollabChatCard.tsx（新規）",
+            "cidao: src/app/orgs/page.tsx",
+            "cbi-site: admin/changelog.json"
+          ],
+          "hours": 0.2,
+          "partnerApproved": false,
+          "note": "事業主「CIDAOにオプチャの入り口をおいても良いかも」→ 置き場所3案から「A：団体一覧の上」。SMILE Family 鶴岡さんの案（気軽な声かけはオプチャ、興味を持ったら CBI のアプリで詳細）に沿う。運営は SMILE Family さんのまま（事業主決定）。スマホ幅・PC幅とも画面で確認、tsc・eslint 0、vitest 1350 通過、本番 HTML に参加リンクを確認。前回記録 output 1,455,170 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,472,143"
+        },
+        {
+          "date": "2026-12-19",
           "title": "雨の前のお知らせ（気象庁ナウキャスト・町ごと）の実装と本番反映（CiDAO 29247e4） 0.4時間",
           "category": "実装",
           "outputs": [
