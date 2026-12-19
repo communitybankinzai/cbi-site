@@ -18052,6 +18052,19 @@
     "A4": {
       "actuals": [
         {
+          "date": "2026-12-19",
+          "title": "オープンチャット「印西市民活動団体コラボ」参加よびかけを3SNSへ投稿（画像2枚・本文2版） 0.3時間",
+          "category": "広報",
+          "outputs": [
+            "cbi-site: assets/sns/2026-12-19_openchat-collab/cover.jpg・qr.jpg",
+            "cbi-site: admin/changelog.json",
+            "SNS予約キュー: q1797681205881（Threads）・q1797681213589（Instagram）・q1797681221697（Facebook）"
+          ],
+          "hours": 0.3,
+          "partnerApproved": false,
+          "note": "事業主「本日、団体交流会に来ていない団体宛にSNSで告知したい」「グルチャの目的もしっかりと伝える」「CBIがやってるみたい」→運営は SMILE Family さん・CBI は呼びかけの手伝いと明記。「Smile familyさんの提案であることを加える」。オープンチャット内で SMILE Family さんが声かけに賛成。事業主「すぐに投稿して」で 20:54 に投稿し、3媒体とも実投稿を API で確認（Threads は500字制限のため481字の短縮版）。前回記録 output 1,421,339 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,455,170"
+        },
+        {
           "date": "2026-11-07",
           "title": "イベント通知3メリット（その場で通知・毎朝7時Threads・FreeFree3媒体）のSNS動画44秒・BGM付きの制作と3媒体の予約 0.9時間",
           "category": "広報",

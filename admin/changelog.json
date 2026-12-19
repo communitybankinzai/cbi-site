@@ -4,6 +4,14 @@
   "entries": [
     {
       "date": "2026-12-19",
+      "type": "content",
+      "target": "assets/sns/2026-12-19_openchat-collab",
+      "title": "LINEオープンチャット「印西市民活動団体コラボ」の参加よびかけ画像（見出しの帯つき1枚目・参加用QR）を公開した",
+      "detail": "団体交流会（12/19）に来られなかった団体向けの SNS 投稿（Threads・Instagram・Facebook）で使う画像2枚。運営は SMILE Family さんで、CBI は参加の呼びかけを手伝う立場。QR は参加リンクに読めることを確認済み。",
+      "author": "Claude Code（A4）"
+    },
+    {
+      "date": "2026-12-19",
       "type": "feature",
       "target": "CiDAO マイページ「住んでいる町のお知らせ」・印西の天気（/tenki）",
       "title": "住んでいる町に雨が降りだす前（30分以内の見込み）に、ベルとスマホでお知らせを受け取れるようになった",
