@@ -18,6 +18,19 @@
       "actuals": [
         {
           "date": "2026-12-20",
+          "title": "団体ページにマッチング相談の入口を追加＋本番反映 0.1時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/orgs/_components/OrgMatchLink.tsx",
+            "cidao: src/app/orgs/page.tsx",
+            "cidao commit f416ab1"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主「マッチング相談の入口をホームに戻して」→ 作り始めたところで「ホームではなく団体ページでは？」と訂正 → 団体ページに置いた。tsc・eslint exit 0、手元（スマホ幅）で表示と /match への移動を確認、本番の /orgs で表示を確認。前回記録 output 1,570,025 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,580,756 / cost: $366.24"
+        },
+        {
+          "date": "2026-12-20",
           "title": "団体AIマッチングの入口の経緯調査＋社協ボランティア団体49件の照合・未掲載31団体の登録 0.3時間",
           "category": "実装",
           "outputs": [
