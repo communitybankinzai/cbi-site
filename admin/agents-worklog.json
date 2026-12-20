@@ -18,6 +18,19 @@
       "actuals": [
         {
           "date": "2026-12-20",
+          "title": "人材ページにマッチング相談（メンバー）の入口を追加＋本番反映 0.1時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/talent/_components/TalentMatchLink.tsx",
+            "cidao: src/app/talent/page.tsx",
+            "cidao commit a49737e"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主決定「B：人材ページにも」→ 人材ページの検索欄の上に置いた。tsc・eslint exit 0、手元（スマホ幅）で表示と /match?mode=members への移動を確認、本番の /talent で表示を確認。気づいた点：a7-members は旧表 member_profiles_pr を読む（人材ページ6人中5人）。前回記録 output 1,580,756 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,593,142 / cost: $369.39"
+        },
+        {
+          "date": "2026-12-20",
           "title": "団体ページにマッチング相談の入口を追加＋本番反映 0.1時間",
           "category": "実装",
           "outputs": [
