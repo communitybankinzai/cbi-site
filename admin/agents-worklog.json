@@ -17,6 +17,19 @@
     "A1": {
       "actuals": [
         {
+          "date": "2026-12-21",
+          "title": "1ccプロジェクトを了承まで非公開（団体ページ・イベント・公開止め）＋本番確認 0.1時間",
+          "category": "保守",
+          "outputs": [
+            "本番 DB: organizations 2fcff043（public_flag=false・hidden_by_admin=true・理由）",
+            "本番 DB: events a2859aa6 → draft",
+            "本番 DB: event_publish_holds に「1ccプロジェクト」「1CCプロジェクト」"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主指示「1CCプロジェクトは代表の登録、了承がない限り、イベント巡回対象から外し、下書きにとどめること。活動記録も非公開とする」「だがしやあめちゃんと同じ対応」。巡回（sns_monitor_accounts）の登録は無し・sns_links も空。会員の代理登録イベント1件が公開中だった。公開に戻す更新を試してもトリガーで下書きのままを確認。本番で団体ページ・イベントページ 404、/orgs・/events に名前なし。前回 1,668,943 からの差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,679,609 / cost: $391.55"
+        },
+        {
           "date": "2026-12-20",
           "title": "代表者のいない団体への参加3件の調査＋マイページ推薦の札の出し分け 0.1時間",
           "category": "実装",
@@ -14016,6 +14029,15 @@
         }
       ],
       "plans": [
+        {
+          "due": "未定",
+          "title": "🔓 1ccプロジェクトの代表者が本登録し掲載を了承したら、非公開を戻す",
+          "category": "保守",
+          "priority": "低",
+          "status": "待ち",
+          "blockedBy": "1ccプロジェクトの代表者による CiDAO の本登録と掲載の了承",
+          "note": "戻し方：event_publish_holds の「1ccプロジェクト」「1CCプロジェクト」を delete → events a2859aa6 の status を open（行が残っていると draft に戻される）→ organizations 2fcff043 の hidden_by_admin=false・public_flag=true。2026-12-21 事業主指示（あめちゃんと同じ扱い）"
+        },
         {
           "due": "未定",
           "title": "📮 市民活動支援センター・社協ボランティアセンターに、CiDAO で相談窓口として載せてよいかの了承をもらう（文案2通あり）",
