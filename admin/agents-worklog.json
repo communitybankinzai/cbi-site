@@ -18,6 +18,20 @@
       "actuals": [
         {
           "date": "2026-12-20",
+          "title": "団体AIマッチングの入口の経緯調査＋社協ボランティア団体49件の照合・未掲載31団体の登録 0.3時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: scripts/seed-orgs-shakyo.mjs",
+            "cidao: scripts/seed-orgs-shakyo-2026-12-20.json",
+            "cidao commit fc7ce4b",
+            "本番 DB organizations ＋31・organization_categories"
+          ],
+          "hours": 0.3,
+          "partnerApproved": false,
+          "note": "事業主「団体AIマッチング機能いつのまにか消えている？」→ 11-06 の使用量削減（307ac95・B3①）で入口だけ外したと確認。本番 /api/agents/a7 にオープンチャットの高校生ボランティアの質問を1回投げて回答を確認。「社協のボランティアページから追加登録できる団体は？」→ PDF 49団体と CiDAO 261団体を照合（掲載17・未掲載32）。「A：31団体を載せる」で病院の窓口を除く31団体を dry-run→本番登録（再実行スキップ31）。/orgs に31件表示・団体ページの表示を確認。前回記録 output 1,538,527 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,570,025 / cost: $363.05"
+        },
+        {
+          "date": "2026-12-20",
           "title": "団体の皆さまへ（プロアカウント・団体情報の更新・交流の場の入口）を3SNSへ投稿 0.1時間",
           "category": "広報",
           "outputs": [
