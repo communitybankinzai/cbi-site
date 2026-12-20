@@ -18,6 +18,23 @@
       "actuals": [
         {
           "date": "2026-12-20",
+          "title": "メンバーマッチングのデータを新しい紹介へ切り替え＋団体ページの「募集しています」を届け先で出し分け 0.3時間",
+          "category": "実装",
+          "outputs": [
+            "cidao: src/app/api/agents/a7-members/route.ts",
+            "cidao: src/lib/talent-bank/match-members-block.ts（＋テスト）",
+            "cidao: src/lib/org-interest.ts（＋テスト）",
+            "cidao: src/app/orgs/[id]/_components/InterestForm.tsx",
+            "cidao: src/app/orgs/[id]/page.tsx",
+            "cidao: src/app/orgs/actions.ts",
+            "cidao commit 9c71227・9484fef"
+          ],
+          "hours": 0.3,
+          "partnerApproved": false,
+          "note": "事業主「切り替えて」→ a7-members を searchPublicProfiles に替え、本番で人数を聞いて「6」を確認（従来5）。続けて事業主「勝手に新規登録したが、募集はしていないと思う」→ 調査（未設定287団体に「募集しています」・申し出0件）→ 事業主決定「A：届け先で分ける」で実装。vitest 132ファイル1362件・tsc・eslint exit 0、手元で3種類の団体の表示を確認、本番でも確認。前回記録 output 1,593,142 からの差分で算出。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,620,239 / cost: $377.75"
+        },
+        {
+          "date": "2026-12-20",
           "title": "人材ページにマッチング相談（メンバー）の入口を追加＋本番反映 0.1時間",
           "category": "実装",
           "outputs": [
