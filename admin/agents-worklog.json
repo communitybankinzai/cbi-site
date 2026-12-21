@@ -18,6 +18,19 @@
       "actuals": [
         {
           "date": "2026-12-21",
+          "title": "お絵描きムービー（CiDAO紹介）の製作委託・確認・締めの作り直し・3媒体予約 1.3時間",
+          "category": "広報",
+          "outputs": [
+            "site/assets/sns/2026-12-21_oekaki-cidao/（video.mp4・cover.jpg・ナレーション原稿.txt・投稿文案.md）",
+            "scripts/promo/oekaki_cidao/（OneDrive・git管理外）",
+            "CBI予約投稿キュー 3行（12/22 9:00）"
+          ],
+          "hours": 1.3,
+          "partnerApproved": false,
+          "note": "事業主指示「CBIの活動をお絵描きムービー風に動画にまとめられますか？」→ 用途A（SNS市民向け縦1分）・中身A（CiDAO中心4〜5場面・団体名人名なし）・声A（圭太＋字幕）。製作は Fable のサブエージェント。締めの「CiDAO 印西で検索」は検索で出るか確かめられず、事業主決定Aでアドレスとプロフィールのリンクの案内に差し替え（59.07秒）。表紙検査・読みの検査は通過、声は耳では未確認。前回 1,684,703 からの差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,813,586 / cost: $432.53"
+        },
+        {
+          "date": "2026-12-21",
           "title": "1ccプロジェクトの団体ページの非公開を解除（イベントは非公開のまま）＋本番確認 0.1時間",
           "category": "保守",
           "outputs": [
