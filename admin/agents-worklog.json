@@ -18,6 +18,18 @@
       "actuals": [
         {
           "date": "2026-12-21",
+          "title": "1ccプロジェクトの団体ページの非公開を解除（イベントは非公開のまま）＋本番確認 0.1時間",
+          "category": "保守",
+          "outputs": [
+            "本番 DB: organizations 2fcff043（public_flag=true・hidden_by_admin=false・hidden_reason 空）",
+            "本番 DB: event_publish_holds 2件の理由を更新"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "事業主指示「団体名まで消す必要はない、活動実績を非公開にするだけ」。団体ページはイベントを status!=draft で引くため、下書きのイベントは出ない。本番で団体ページ 200・団体名あり・イベント題名なし、イベントページ 404、/orgs に団体名あり、/events にイベントなし。前回 1,679,609 からの差分。session: e8ef2686-68dc-45ed-834a-92621aa0dba7 / output: 1,684,703 / cost: $393.22"
+        },
+        {
+          "date": "2026-12-21",
           "title": "1ccプロジェクトを了承まで非公開（団体ページ・イベント・公開止め）＋本番確認 0.1時間",
           "category": "保守",
           "outputs": [
@@ -14031,12 +14043,12 @@
       "plans": [
         {
           "due": "未定",
-          "title": "🔓 1ccプロジェクトの代表者が本登録し掲載を了承したら、非公開を戻す",
+          "title": "🔓 1ccプロジェクトの代表者が本登録し掲載を了承したら、活動記録（イベント）の非公開を戻す",
           "category": "保守",
           "priority": "低",
           "status": "待ち",
           "blockedBy": "1ccプロジェクトの代表者による CiDAO の本登録と掲載の了承",
-          "note": "戻し方：event_publish_holds の「1ccプロジェクト」「1CCプロジェクト」を delete → events a2859aa6 の status を open（行が残っていると draft に戻される）→ organizations 2fcff043 の hidden_by_admin=false・public_flag=true。2026-12-21 事業主指示（あめちゃんと同じ扱い）"
+          "note": "戻し方：event_publish_holds の「1ccプロジェクト」「1CCプロジェクト」を delete → events a2859aa6 の status を open（行が残っていると draft に戻される）。団体ページは 2026-12-21 に公開へ戻し済み（事業主指示「団体名まで消す必要はない、活動実績を非公開にするだけ」）"
         },
         {
           "due": "未定",
