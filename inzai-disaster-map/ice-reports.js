@@ -5,6 +5,8 @@
 // いまの凍結は、見た時刻（無ければ投稿時刻）の後の15時まで（夕方以降に見たものは翌日の15時まで。最長24時間）。
 // 印には「○時間前」を出し、古いほど薄くする。15時を過ぎたものは「前に凍った場所」（点線・過去1年・同じ場所は回数でまとめる）に移す
 // （2026-12-22 事業主決定A「凍結道路は時間が経てば溶ける」。日陰の道は昼でも凍るので、昼12時で消さず15時にした）。
+// 「💧 溶けていた」の登録（kind=melted・2026-12-22 事業主「『溶けていた』と登録できるボタンも足して」）があると、
+// それより前に見た約100m以内の凍結は、15時を待たずに「前に凍った場所」へ移す。溶けていた印も見た後の15時まで出す。
 // 登録は匿名で、端末ごとの番号だけを送る。
 (function () {
   "use strict";
@@ -37,6 +39,24 @@
     return m < 60 ? `${m}分前` : `${Math.floor(m / 60)}時間前`;
   }
   function showHistory() { try { return localStorage.getItem(HISTORY_KEY) !== "0"; } catch { return true; } }
+  const MELT_NEAR_M = 100;                   // 溶けていた登録が、この距離までの凍結を打ち消す
+  function distM(aLat, aLng, bLat, bLng) {
+    const dy = (aLat - bLat) * 110540, dx = (aLng - bLng) * 111320 * Math.cos(aLat * Math.PI / 180);
+    return Math.hypot(dx, dy);
+  }
+  // 伏せていない「溶けていた」登録（いまの分と過去の分）
+  function meltedReports() {
+    const seen = new Set(), out = [];
+    [...citizen, ...citizenHistory].forEach((r) => {
+      if (r.kind !== "melted" || r.hidden || seen.has(r.id)) return;
+      seen.add(r.id);
+      out.push({ lat: Number(r.lat), lng: Number(r.lng), ms: Date.parse(r.observedAt) });
+    });
+    return out;
+  }
+  // この凍結の後に、近くで「溶けていた」と登録されたか
+  const meltedAfter = (melts, lat, lng, ms) => melts.some((m) => m.ms > ms && distM(m.lat, m.lng, lat, lng) <= MELT_NEAR_M);
+  const meltButton = (lat, lng) => `<button type="button" class="ice-btn" data-ice-melt="${Number(lat)},${Number(lng)}">💧 ここは溶けていた（登録する）</button>`;
   function fmtDay(ms) { const t = new Date(ms); return `${t.getFullYear()}/${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`; }
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -70,11 +90,11 @@
   }
 
   // 「前に凍った場所」：15時を過ぎた凍結の記録を、約100m四方ごとに回数でまとめる（凍結なしの ✅ は入れない）
-  function renderHistory(now) {
+  function renderHistory(now, melts) {
     const groups = new Map();
     const add = (lat, lng, ms, name) => {
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(ms)) return;
-      if (isCurrent(ms, now) || now - ms > HISTORY_MS) return;
+      if ((isCurrent(ms, now) && !meltedAfter(melts, lat, lng, ms)) || now - ms > HISTORY_MS) return;
       const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
       const g = groups.get(key) || { lat, lng, times: [], names: new Set() };
       g.times.push(ms);
@@ -83,7 +103,7 @@
     };
     const seen = new Set();
     [...citizen, ...citizenHistory].forEach((r) => {
-      if (seen.has(r.id) || r.hidden) return;
+      if (seen.has(r.id) || r.hidden || r.kind === "melted") return;
       seen.add(r.id);
       add(Number(r.lat), Number(r.lng), Date.parse(r.observedAt), "");
     });
@@ -108,28 +128,41 @@
     layer.clearLayers();
     const now = Date.now();
     const own = new Set(mine().map((r) => r.id));
-    let n = 0, nCitizen = 0, nSns = 0;
-    const places = renderHistory(now);
+    let n = 0, nCitizen = 0, nSns = 0, nMelted = 0;
+    const melts = meltedReports();
+    const places = renderHistory(now, melts);
     citizen.forEach((r) => {
       const ms = Date.parse(r.observedAt);
       if (!isCurrent(ms, now)) return;
-      n++; nCitizen++;
-      const snow = r.kind === "snow";
       const undo = own.has(r.id) ? `<button type="button" class="ice-btn" data-ice-undo="${esc(r.id)}">送った記録を取り消す</button>` : "";
       const mod = modKey() ? `<button type="button" class="ice-btn" data-ice-hide="${esc(r.id)}" data-hidden="${r.hidden ? 1 : 0}">${r.hidden ? "運営：表示に戻す" : "運営：伏せる"}</button>` : "";
+      if (r.kind === "melted") {
+        nMelted++;
+        L.marker([r.lat, r.lng], { icon: icon("💧", `is-melted${r.hidden ? " is-hidden" : ""} ${ageClass(ms, now)}`, shortAgo(ms, now)), zIndexOffset: 450 })
+          .bindPopup(`<div class="ice-pop"><strong>💧 溶けていた（凍っていなかった）</strong>${r.hidden ? "（伏せ中）" : ""}<br>`
+            + `見た時刻：${esc(ago(r.observedAt))}<br>`
+            + (r.note ? `メモ：${esc(r.note)}<br>` : "")
+            + `<small>防災MAPを見た人の登録です（匿名・未確認）。近く（約100m）にあったそれより前の凍結は「前に凍った場所」へ移しました。夜にまた凍ることがあります。</small>${undo}${mod}</div>`)
+          .addTo(layer);
+        return;
+      }
+      if (meltedAfter(melts, r.lat, r.lng, ms)) return;
+      n++; nCitizen++;
+      const snow = r.kind === "snow";
       L.marker([r.lat, r.lng], { icon: icon(snow ? "❄️" : "🧊", `${r.hidden ? "is-hidden" : "is-citizen"} ${ageClass(ms, now)}`, shortAgo(ms, now)), zIndexOffset: 500 })
         .bindPopup(`<div class="ice-pop"><strong>${snow ? "❄️ 積雪・圧雪" : "🧊 路面の凍結"}</strong>${r.hidden ? "（伏せ中）" : ""}<br>`
           + `見た時刻：${esc(ago(r.observedAt))}<br>`
           + (r.note ? `メモ：${esc(r.note)}<br>` : "")
-          + `<small>防災MAPを見た人の登録です（匿名・CBIや市は確認していません）。いまも凍っているとは限りません。${esc(fmtDay(meltAt(ms)))}に「前に凍った場所」へ移ります。</small>${undo}${mod}</div>`)
+          + `<small>防災MAPを見た人の登録です（匿名・CBIや市は確認していません）。いまも凍っているとは限りません。${esc(fmtDay(meltAt(ms)))}に「前に凍った場所」へ移ります。</small>${meltButton(r.lat, r.lng)}${undo}${mod}</div>`)
         .addTo(layer);
     });
     sns.forEach((r) => {
       if (r.unlocated || !Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return;
       const ms = Date.parse(r.observedAt || r.postedAt);
       if (!isCurrent(ms, now)) return;
-      n++; nSns++;
       const ok = r.kind === "passed";
+      if (!ok && meltedAfter(melts, r.lat, r.lng, ms)) return;
+      n++; nSns++;
       // sourceLabel は運営が管理画面に貼った情報の出どころ（X・ニュース など）
       const from = r.platform === "line_openchat" ? "地域の交通情報のLINEオープンチャット" : (r.sourceLabel || { threads: "Threads", instagram: "Instagram", bluesky: "Bluesky", web: "ネット" }[r.platform] || "SNS");
       const link = r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">元の投稿を見る${r.imageNote ? "（写真あり）" : ""}</a><br>` : "";
@@ -141,10 +174,10 @@
           + `${esc(r.locationName || r.sectionLabel || "")}<br>`
           + (r.summary ? `${esc(r.summary)}<br>` : "")
           + `書き込み：${esc(ago(r.postedAt))}<br>${link}`
-          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。${esc(fmtDay(meltAt(ms)))}に${ok ? "地図から外れます" : "「前に凍った場所」へ移ります"}。</small></div>`)
+          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。${esc(fmtDay(meltAt(ms)))}に${ok ? "地図から外れます" : "「前に凍った場所」へ移ります"}。</small>${ok ? "" : meltButton(r.lat, r.lng)}</div>`)
         .addTo(layer);
     });
-    status((n ? `いまの凍結 ${n}件（登録 ${nCitizen}・SNS ${nSns}）` : "いまの凍結の情報はありません") + (places ? `・前に凍った場所 ${places}か所` : ""));
+    status((n ? `いまの凍結 ${n}件（登録 ${nCitizen}・SNS ${nSns}）` : "いまの凍結の情報はありません") + (nMelted ? `・溶けていた ${nMelted}件` : "") + (places ? `・前に凍った場所 ${places}か所` : ""));
     const hs = document.getElementById("ice-history-toggle");
     if (hs) hs.checked = showHistory();
     updateCount(n);
@@ -195,7 +228,7 @@
   // ── 登録 ────────────────────────────────────────────────
   const bar = document.createElement("div");
   bar.className = "ice-bar";
-  bar.innerHTML = `<div class="ice-bar-row"><strong>🧊 凍った道を見たら登録</strong><span class="ice-count" id="ice-count"></span></div>`
+  bar.innerHTML = `<div class="ice-bar-row"><strong>🧊 凍った道・💧 溶けた道を見たら登録</strong><span class="ice-count" id="ice-count"></span></div>`
     + `<div class="ice-bar-row"><button type="button" class="ice-btn is-main" data-ice-act="here">📍 いる場所で登録</button>`
     + `<button type="button" class="ice-btn" data-ice-act="pick">🗺 地図で場所を選ぶ</button></div>`
     + `<p class="ice-msg" id="ice-msg" hidden></p>`;
@@ -208,9 +241,10 @@
   sheet.hidden = true;
   sheet.innerHTML = `<p class="ice-sheet-title">地図の ＋ の場所を登録します（地図を動かして合わせてください）</p>`
     + `<div class="ice-sheet-row"><label><input type="radio" name="ice-kind" value="ice" checked> 🧊 路面の凍結</label>`
-    + `<label><input type="radio" name="ice-kind" value="snow"> ❄️ 積雪・圧雪</label></div>`
+    + `<label><input type="radio" name="ice-kind" value="snow"> ❄️ 積雪・圧雪</label>`
+    + `<label><input type="radio" name="ice-kind" value="melted"> 💧 溶けていた（凍っていなかった）</label></div>`
     + `<div class="ice-sheet-row"><label>見た時刻 <select name="ice-when"><option value="0">いま</option><option value="30">30分前</option><option value="60">1時間前</option><option value="120">2時間前</option><option value="180">3時間前</option><option value="360">6時間前</option></select></label></div>`
-    + `<div class="ice-sheet-row"><input type="text" name="ice-note" maxlength="120" placeholder="メモ（任意）例：橋の上がツルツル・日陰の坂"></div>`
+    + `<div class="ice-sheet-row"><input type="text" name="ice-note" maxlength="120" placeholder="メモ（任意）例：橋の上がツルツル・日陰の坂・もう溶けていた"></div>`
     + `<p class="ice-sheet-note">匿名で登録され、見た後の15時（夕方以降に見たものは翌日の15時）まで地図に出ます。その後は「前に凍った場所」に残ります。お名前や家の場所は書かないでください。運転中は操作しないでください。</p>`
     + `<div class="ice-sheet-row"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
 
@@ -246,33 +280,43 @@
     const button = sheet.querySelector("button[type=submit]");
     button.disabled = true;
     try {
-      const res = await fetch(ICE_ENDPOINT, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          deviceId: deviceId(), kind: fd.get("ice-kind"), lat: c.lat, lng: c.lng,
-          observedAt: new Date(Date.now() - Number(fd.get("ice-when") || 0) * 60000).toISOString(), note: fd.get("ice-note") || "",
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const why = { out_of_area: "印西市とその周りの場所だけ登録できます。", too_frequent: "続けて登録するときは1分あけてください。", observed_too_old: "24時間より前のことは登録できません。" }[data.error] || "登録できませんでした。時間をおいてもう一度お試しください。";
-        endPick(); msg(why); return;
-      }
-      citizen.unshift(data.report);
-      saveMine([...mine(), { id: data.report.id, at: Date.now() }]);
-      sheet.reset();
+      const why = await send({ kind: fd.get("ice-kind"), lat: c.lat, lng: c.lng, observedAt: new Date(Date.now() - Number(fd.get("ice-when") || 0) * 60000).toISOString(), note: fd.get("ice-note") || "" });
+      if (!why) sheet.reset();
       endPick();
-      if (!map.hasLayer(layer)) document.querySelector('[data-overlay="iceReports"]')?.click();
-      render();
-      msg("登録しました。間違えたときは、地図の印を押して10分以内なら取り消せます。");
-    } catch {
-      endPick(); msg("通信できませんでした。電波のよい所でもう一度お試しください。");
+      msg(why || "登録しました。間違えたときは、地図の印を押して10分以内なら取り消せます。");
     } finally { button.disabled = false; }
   });
 
-  // 吹き出しの中のボタン（取り消し・運営の伏せる）
+  // 1件送る。うまくいけば空文字、だめなら理由の文を返す
+  async function send(fields) {
+    try {
+      const res = await fetch(ICE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: deviceId(), ...fields }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { out_of_area: "印西市とその周りの場所だけ登録できます。", too_frequent: "続けて登録するときは1分あけてください。", observed_too_old: "24時間より前のことは登録できません。" }[data.error] || "登録できませんでした。時間をおいてもう一度お試しください。";
+      }
+      citizen.unshift(data.report);
+      saveMine([...mine(), { id: data.report.id, at: Date.now() }]);
+      if (!map.hasLayer(layer)) document.querySelector('[data-overlay="iceReports"]')?.click();
+      render();
+      return "";
+    } catch {
+      return "通信できませんでした。電波のよい所でもう一度お試しください。";
+    }
+  }
+
+  // 吹き出しの中のボタン（溶けていた・取り消し・運営の伏せる）
   map.on("popupopen", (ev) => {
     const root = ev.popup.getElement();
+    root?.querySelector("[data-ice-melt]")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const [lat, lng] = btn.dataset.iceMelt.split(",").map(Number);
+      if (!confirm("この場所の道が溶けていた（凍っていなかった）と登録します。いまの地図から、この凍結の印が外れます。よろしいですか？")) return;
+      btn.disabled = true;
+      const why = await send({ kind: "melted", lat, lng, observedAt: new Date().toISOString(), note: "" });
+      map.closePopup();
+      msg(why || "「溶けていた」と登録しました。間違えたときは、💧 の印を押して10分以内なら取り消せます。");
+    });
     root?.querySelector("[data-ice-undo]")?.addEventListener("click", async (e) => {
       const id = e.currentTarget.dataset.iceUndo;
       const res = await fetch(`${ICE_ENDPOINT}?id=${encodeURIComponent(id)}&deviceId=${encodeURIComponent(deviceId())}`, { method: "DELETE" }).catch(() => null);

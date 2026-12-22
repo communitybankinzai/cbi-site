@@ -4555,6 +4555,8 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
 .ice-mark.is-history span { width: 22px; height: 22px; margin: 4px; font-size: 12px; opacity: .55; border: 2px dotted #5b8fbf; box-shadow: none; }
 .ice-mark.is-history em { top: 27px; color: #5c6b78; }
 .ice-history-label { font-size: 12px; }
+/* 💧 溶けていた（2026-12-22） */
+.ice-mark.is-melted span { border-color: #2f9e8f; }
 .ice-pop { font-size: 13px; line-height: 1.55; max-width: 260px; }
 .ice-pop small { color: #555; }
 .ice-btn { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid #1f78c8; background: #fff; color: #135a99; cursor: pointer; margin: 6px 6px 0 0; }
