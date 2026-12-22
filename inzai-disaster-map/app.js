@@ -8676,6 +8676,8 @@ function renderSnsRoads() {
   const groups = new Map();
   ordered.forEach(r => {
     if (!Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return;
+    // 路面の凍結の書き込みは「🧊 凍結道路」の画面（ice-reports.js）にだけ出す（2026-12-22 事業主「通行止めではない」・決定A）。運営の一覧には残る
+    if (r.cause === "ice") return;
     // 期間の外の投稿は代表にしない（古い代表が期間の外で消え、期間内の同じ投稿まで出なくなっていた。2026-09-28）
     if (!passesSnsWhenFilter(r.observedAt || r.postedAt)) return;
     const k = sameKey(r);
@@ -8765,7 +8767,7 @@ function renderSnsRoads() {
   // 件数は「いま地図に出ている数／全体」。SNSは既定で対象日の投稿だけなので、全体の数だけだと出ていない理由が分からない
   const status = document.getElementById("sns-roads-status");
   if (status) {
-    const total = snsRoadsData.filter(r => !r.hidden).length;
+    const total = snsRoadsData.filter(r => !r.hidden && r.cause !== "ice").length;
     const scope = recordWhenFilter.label || (recordWhenFilter.from !== null || recordWhenFilter.to !== null ? "期間内" : snsRecentMode() ? "直近24時間" : "対象日");
     status.textContent = `${scope} ${shown}件／全${total}件（AI読み取り・未確認）`;
   }
