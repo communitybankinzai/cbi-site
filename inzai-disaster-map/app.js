@@ -8688,6 +8688,7 @@ function renderSnsRoads() {
   const stackSeen = new Map();
   let shown = 0;
   ordered.forEach(report => {
+    if (report.cause === "ice") return;   // 凍結は「🧊 凍結道路」の画面だけ（上の groups と同じ。こちらは ordered を回すので別に外す）
     const group = groups.get(sameKey(report));
     if (group && group.rep !== report) {
       // 代表の印に相乗り（一覧から飛んだときは代表の吹き出しを開く）
