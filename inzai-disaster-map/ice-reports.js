@@ -244,25 +244,35 @@
   const sheet = document.createElement("form");
   sheet.className = "ice-sheet";
   sheet.hidden = true;
-  sheet.innerHTML = `<p class="ice-sheet-title">地図の ＋ の場所を登録します（地図を動かして合わせてください）</p>`
-    + `<div class="ice-sheet-row"><label><input type="radio" name="ice-kind" value="ice" checked> 🧊 路面の凍結</label>`
+  sheet.innerHTML = `<p class="ice-sheet-title">地図を動かして <b>＋</b> を見た場所に合わせてください</p>`
+    + `<div class="ice-sheet-row ice-sheet-kinds"><label><input type="radio" name="ice-kind" value="ice" checked> 🧊 凍結</label>`
     + `<label><input type="radio" name="ice-kind" value="snow"> ❄️ 積雪・圧雪</label>`
-    + `<label><input type="radio" name="ice-kind" value="melted"> 💧 溶けていた（凍っていなかった）</label></div>`
-    + `<div class="ice-sheet-row"><label>見た時刻 <select name="ice-when"><option value="0">いま</option><option value="30">30分前</option><option value="60">1時間前</option><option value="120">2時間前</option><option value="180">3時間前</option><option value="360">6時間前</option></select></label></div>`
-    + `<div class="ice-sheet-row"><input type="text" name="ice-note" maxlength="120" placeholder="メモ（任意）例：橋の上がツルツル・日陰の坂・もう溶けていた"></div>`
-    + `<p class="ice-sheet-note">匿名で登録され、見た後の15時（夕方以降に見たものは翌日の15時）まで地図に出ます。その後は「前に凍った場所」に残ります。お名前や家の場所は書かないでください。運転中は操作しないでください。</p>`
-    + `<div class="ice-sheet-row"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
+    + `<label><input type="radio" name="ice-kind" value="melted"> 💧 溶けていた</label></div>`
+    + `<div class="ice-sheet-row"><label class="ice-sheet-when">見た時刻 <select name="ice-when"><option value="0">いま</option><option value="30">30分前</option><option value="60">1時間前</option><option value="120">2時間前</option><option value="180">3時間前</option><option value="360">6時間前</option></select></label>`
+    + `<input type="text" name="ice-note" maxlength="120" placeholder="メモ（任意）例：橋の上がツルツル"></div>`
+    + `<details class="ice-sheet-note"><summary>匿名で登録されます。お名前や家の場所は書かないでください（くわしく）</summary>見た後の15時（夕方以降に見たものは翌日の15時）まで地図に出ます。その後は「前に凍った場所」に残ります。「溶けていた」は凍っていなかった所の登録です。運転中は操作しないでください。</details>`
+    + `<div class="ice-sheet-row ice-sheet-actions"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
 
   function msg(text) { const el = bar.querySelector("#ice-msg"); el.hidden = !text; el.innerHTML = text || ""; }
   function updateCount(n) { const el = bar.querySelector("#ice-count"); if (el) el.textContent = n ? `いま ${n}件` : ""; }
-  function startPick() {
+  // ＋ は登録シートの上に見えている地図の真ん中に置き、選んでいた場所がちょうど ＋ の下に来るよう地図をずらす
+  function startPick(at) {
+    const target = at || map.getCenter();
+    const zoom = Math.max(map.getZoom(), at ? 17 : 15);
     picking = true;
-    cross.hidden = false;
     sheet.hidden = false;
     bar.hidden = true;
-    if (map.getZoom() < 15) map.setZoom(15);
+    const gap = sheet.offsetHeight + 26;
+    cross.style.bottom = gap + "px";
+    cross.hidden = false;
+    const pt = map.project(target, zoom).add([0, gap / 2]);
+    map.setView(map.unproject(pt, zoom), zoom, { animate: false });
   }
-  function endPick() { picking = false; cross.hidden = true; sheet.hidden = true; syncBar(); }
+  function crossLatLng() {
+    const r = cross.getBoundingClientRect(), box = map.getContainer().getBoundingClientRect();
+    return map.containerPointToLatLng([r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]);
+  }
+  function endPick() { picking = false; cross.hidden = true; cross.style.bottom = ""; sheet.hidden = true; syncBar(); }
 
   bar.addEventListener("click", (e) => {
     const act = e.target.closest("[data-ice-act]")?.dataset.iceAct;
@@ -271,7 +281,7 @@
       msg("いる場所を調べています…");
       if (!navigator.geolocation) { msg("この端末では位置が取れません。「地図で場所を選ぶ」を使ってください。"); return; }
       navigator.geolocation.getCurrentPosition(
-        (pos) => { msg(""); map.setView([pos.coords.latitude, pos.coords.longitude], 17); startPick(); },
+        (pos) => { msg(""); startPick(L.latLng(pos.coords.latitude, pos.coords.longitude)); },
         () => { msg("位置が取れませんでした。「地図で場所を選ぶ」を使ってください。"); },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
       );
@@ -280,7 +290,7 @@
   sheet.addEventListener("click", (e) => { if (e.target.closest("[data-ice-act='cancel']")) endPick(); });
   sheet.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const c = map.getCenter();
+    const c = crossLatLng();
     const fd = new FormData(sheet);
     const button = sheet.querySelector("button[type=submit]");
     button.disabled = true;
