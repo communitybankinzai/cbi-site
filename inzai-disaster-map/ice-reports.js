@@ -183,9 +183,8 @@
         .addTo(layer);
     });
     status((n ? `いまの凍結 ${n}件（登録 ${nCitizen}・SNS ${nSns}）` : "いまの凍結の情報はありません") + (nMelted ? `・溶けていた ${nMelted}件` : "") + (places ? `・前に凍った場所 ${places}か所` : ""));
-    const hs = document.getElementById("ice-history-toggle");
-    if (hs) hs.checked = showHistory();
-    updateCount(n);
+    document.querySelectorAll("#ice-history-toggle, [data-ice-history]").forEach((el) => { el.checked = showHistory(); });
+    updateCount(n, nMelted, places);
   }
 
   async function load(force) {
@@ -212,7 +211,7 @@
   }
 
   document.addEventListener("change", (e) => {
-    if (e.target && e.target.id === "ice-history-toggle") {
+    if (e.target && (e.target.id === "ice-history-toggle" || e.target.matches("[data-ice-history]"))) {
       try { localStorage.setItem(HISTORY_KEY, e.target.checked ? "1" : "0"); } catch { /* 今回だけ効く */ }
       render();
     }
@@ -233,7 +232,10 @@
   // ── 登録 ────────────────────────────────────────────────
   const bar = document.createElement("div");
   bar.className = "ice-bar";
-  bar.innerHTML = `<div class="ice-bar-row"><strong>🧊 凍った道・💧 溶けた道を見たら登録</strong><span class="ice-count" id="ice-count"></span></div>`
+  // スマホでは左の一覧が出ないので、件数と「前に凍った場所」の切り替えも帯に出す（2026-12-22）
+  bar.innerHTML = `<div class="ice-bar-row ice-bar-sum"><span class="ice-count" id="ice-count">読み込み中…</span>`
+    + `<label class="ice-bar-history"><input type="checkbox" data-ice-history checked> 前に凍った場所も出す</label></div>`
+    + `<div class="ice-bar-row"><strong>🧊 凍った道・💧 溶けた道を見たら登録</strong></div>`
     + `<div class="ice-bar-row"><button type="button" class="ice-btn is-main" data-ice-act="here">📍 いる場所で登録</button>`
     + `<button type="button" class="ice-btn" data-ice-act="pick">🗺 地図で場所を選ぶ</button></div>`
     + `<p class="ice-msg" id="ice-msg" hidden></p>`;
@@ -254,7 +256,10 @@
     + `<div class="ice-sheet-row ice-sheet-actions"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
 
   function msg(text) { const el = bar.querySelector("#ice-msg"); el.hidden = !text; el.innerHTML = text || ""; }
-  function updateCount(n) { const el = bar.querySelector("#ice-count"); if (el) el.textContent = n ? `いま ${n}件` : ""; }
+  function updateCount(n, melted, places) {
+    const el = bar.querySelector("#ice-count");
+    if (el) el.textContent = (n ? `いまの凍結 ${n}件` : "いまの凍結なし") + (melted ? `・溶けていた ${melted}件` : "") + (places ? `・前に凍った場所 ${places}か所` : "");
+  }
   // ＋ は登録シートの上に見えている地図の真ん中に置き、選んでいた場所がちょうど ＋ の下に来るよう地図をずらす
   function startPick(at) {
     const target = at || map.getCenter();

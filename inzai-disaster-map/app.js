@@ -4162,10 +4162,19 @@ function initMapLegend() {
       .filter(node => node && !node.hidden && node.offsetParent !== null && getComputedStyle(node).display !== "none");
     return Math.max(0, ...covers.map(node => node.getBoundingClientRect().bottom - mapTop));
   };
+  // スマホ幅では、左上のズーム・現在地・道順のボタンの右へ吹き出しを逃がす（ボタンが吹き出しの文字に重なっていた・2026-12-22）
+  const leftControlsRightInMap = () => {
+    if (!window.matchMedia("(max-width: 820px)").matches) return 4;
+    const mapLeft = document.getElementById("map")?.getBoundingClientRect().left ?? 0;
+    const rights = [...document.querySelectorAll("#map .leaflet-top.leaflet-left .leaflet-control")]
+      .filter(node => node.offsetParent !== null)
+      .map(node => node.getBoundingClientRect().right - mapLeft);
+    return Math.round(Math.max(4, ...rights));
+  };
   map.on("popupopen", event => {
     const popup = event.popup;
     setTimeout(() => {
-      popup.options.autoPanPaddingTopLeft = L.point(10, Math.round(coverBottomInMap()) + 10);
+      popup.options.autoPanPaddingTopLeft = L.point(leftControlsRightInMap() + 6, Math.round(coverBottomInMap()) + 10);
       popup.options.autoPan = true;
       if (typeof popup._adjustPan === "function") popup._adjustPan();
     }, 30);
@@ -16772,6 +16781,7 @@ function locateMe() {
       button.id = "locate-button";
       button.innerHTML = '<span aria-hidden="true">📍</span><span class="locate-label">現在地</span>';
       button.title = "いまいる場所へ移動します（位置は端末の中だけで使い、送りません）";
+      button.setAttribute("aria-label", "現在地");
       L.DomEvent.disableClickPropagation(box);
       L.DomEvent.on(button, "click", locateMe);
       return box;

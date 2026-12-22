@@ -564,6 +564,7 @@
       const button = L.DomUtil.create("button", "locate-btn", box);
       button.type = "button";
       button.innerHTML = '<span aria-hidden="true">🧭</span><span class="locate-label">道順</span>';
+      button.setAttribute("aria-label", "道順");
       button.title = "通行止めと通れなかった記録のある道を避けた道順を調べる";
       L.DomEvent.disableClickPropagation(box);
       L.DomEvent.on(button, "click", () => openPanel(panel.hidden));
