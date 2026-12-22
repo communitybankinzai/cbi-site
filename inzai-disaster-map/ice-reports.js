@@ -7,6 +7,7 @@
 // （2026-12-22 事業主決定A「凍結道路は時間が経てば溶ける」。日陰の道は昼でも凍るので、昼12時で消さず15時にした）。
 // 「💧 溶けていた」の登録（kind=melted・2026-12-22 事業主「『溶けていた』と登録できるボタンも足して」）があると、
 // それより前に見た約100m以内の凍結は、15時を待たずに「前に凍った場所」へ移す。溶けていた印も見た後の15時まで出す。
+// SNS の「凍結なし」（✅・kind=passed）の書き込みも同じ扱いにする（2026-12-22 事業主「SNSの『凍結なし』でも凍結を外して」）。
 // 登録は匿名で、端末ごとの番号だけを送る。
 (function () {
   "use strict";
@@ -44,7 +45,7 @@
     const dy = (aLat - bLat) * 110540, dx = (aLng - bLng) * 111320 * Math.cos(aLat * Math.PI / 180);
     return Math.hypot(dx, dy);
   }
-  // 伏せていない「溶けていた」登録（いまの分と過去の分）
+  // 伏せていない「溶けていた」登録（いまの分と過去の分）と、SNS の「凍結なし」の書き込み
   function meltedReports() {
     const seen = new Set(), out = [];
     [...citizen, ...citizenHistory].forEach((r) => {
@@ -52,7 +53,11 @@
       seen.add(r.id);
       out.push({ lat: Number(r.lat), lng: Number(r.lng), ms: Date.parse(r.observedAt) });
     });
-    return out;
+    sns.forEach((r) => {
+      if (r.kind !== "passed" || r.unlocated) return;
+      out.push({ lat: Number(r.lat), lng: Number(r.lng), ms: Date.parse(r.observedAt || r.postedAt) });
+    });
+    return out.filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lng) && Number.isFinite(m.ms));
   }
   // この凍結の後に、近くで「溶けていた」と登録されたか
   const meltedAfter = (melts, lat, lng, ms) => melts.some((m) => m.ms > ms && distM(m.lat, m.lng, lat, lng) <= MELT_NEAR_M);
@@ -174,7 +179,7 @@
           + `${esc(r.locationName || r.sectionLabel || "")}<br>`
           + (r.summary ? `${esc(r.summary)}<br>` : "")
           + `書き込み：${esc(ago(r.postedAt))}<br>${link}`
-          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。${esc(fmtDay(meltAt(ms)))}に${ok ? "地図から外れます" : "「前に凍った場所」へ移ります"}。</small>${ok ? "" : meltButton(r.lat, r.lng)}</div>`)
+          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。${ok ? "近く（約100m）にあったそれより前の凍結は「前に凍った場所」へ移しました。" : ""}${esc(fmtDay(meltAt(ms)))}に${ok ? "地図から外れます" : "「前に凍った場所」へ移ります"}。</small>${ok ? "" : meltButton(r.lat, r.lng)}</div>`)
         .addTo(layer);
     });
     status((n ? `いまの凍結 ${n}件（登録 ${nCitizen}・SNS ${nSns}）` : "いまの凍結の情報はありません") + (nMelted ? `・溶けていた ${nMelted}件` : "") + (places ? `・前に凍った場所 ${places}か所` : ""));
