@@ -8303,6 +8303,8 @@ const SNS_ROAD_CAUSES = {
   fallen_tree: { label: "倒木・落下物", glyph: "🌳" },
   damage: { label: "道路の傷み（陥没・段差など）", glyph: "🕳" },
   congestion: { label: "渋滞", glyph: "🚗" },
+  // 2026-12-22 雪の日：路面の凍結（CiDAO の理由 ice）。?cause=ice で凍結だけを取り出せるので、あとで別の画面に分けられる
+  ice: { label: "路面の凍結・積雪", glyph: "🧊" },
   other: { label: "その他", glyph: "⚠️" },
 };
 function snsRoadCauseLabel(cause) { return SNS_ROAD_CAUSES[cause]?.label || ""; }
@@ -8312,7 +8314,7 @@ function snsRoadGlyph(kind, cause) {
   return kind === "passed" ? "🔵" : kind === "blocked" ? "🚫" : kind === "caution" ? "⚠️" : "✅";
 }
 function snsRoadPlatformLabel(platform) {
-  return platform === "threads" ? "Threads" : platform === "instagram" ? "Instagram" : platform === "bluesky" ? "Bluesky" : "SNS";
+  return platform === "threads" ? "Threads" : platform === "instagram" ? "Instagram" : platform === "bluesky" ? "Bluesky" : platform === "line_openchat" ? "LINEオープンチャット" : "SNS";
 }
 
 async function ensureSnsRoadsLayer(force) {
@@ -8718,7 +8720,8 @@ function renderSnsRoads() {
     const hasPath = Array.isArray(report.path) && report.path.length >= 2;
     const popupHtml =
       `<strong>📡 SNSの投稿：${snsRoadKindLabel(kind)}</strong><br>` +
-      (snsRoadCauseLabel(report.cause) ? `理由：${escapeHtml(snsRoadCauseLabel(report.cause))}<br>` : "") +
+      (kind === "passed" && report.cause === "ice" ? "路面：凍結していないとの書き込み<br>"
+        : snsRoadCauseLabel(report.cause) ? `理由：${escapeHtml(snsRoadCauseLabel(report.cause))}<br>` : "") +
       `<span class="sns-road-unverified">AIが投稿を読み取ったもの・CBIや市の確認はありません</span><br>` +
       (report.summary ? `${escapeHtml(report.summary)}<br>` : "") +
       // 元の投稿（写真）は上の方に置く。下に置くと吹き出しが地図の下へはみ出し、画面下の「通れない道を追加」の帯に隠れた（2026-09-25 事業主指摘）
@@ -8730,6 +8733,8 @@ function renderSnsRoads() {
       (report.quote ? `<span class="sns-road-quote">「${escapeHtml(report.quote)}」</span>` : "<br>") +
       (report.imageNote ? `<span class="sns-road-image-note">📷 写真から読み取った手掛かり：${escapeHtml(report.imageNote)}</span>` : "") +
       (sourceUrl ? `出典：<a href="${escapeAttribute(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(snsRoadPlatformLabel(report.platform))}の投稿を開く ↗</a>` : "") +
+      // LINEオープンチャットは API が無く、運営が読んだ書き込みを入れている。書いた人の名前は載せず、元の書き込みへのリンクも無い（2026-12-22）
+      (!sourceUrl && report.platform === "line_openchat" ? "出典：地域の交通情報のLINEオープンチャットの書き込み（書いた人の名前は載せていません・リンクはありません）<br>" : "") +
       (isModerator && report.confidence !== "high" ? `<br><span class="sns-road-unverified">確度：${report.confidence === "medium" ? "中" : "低"}（運営だけに表示・一般には出ていません）</span>` : "") +
       (isModerator && report.hidden ? `<br><span class="sns-road-unverified">伏せています（一般には出ていません）</span>` : "") +
       (isModerator
