@@ -3,6 +3,14 @@
   "note": "サイト・管理画面への変更履歴。サイトに変更を加えるたびに先頭へ1件追記する（新しい順）。type は feature / fix / content / docs / deploy のいずれか。",
   "entries": [
     {
+      "date": "2026-12-23",
+      "type": "content",
+      "target": "assets/sns/2026-12-23_ice-road-map",
+      "title": "凍結道路MAPの告知動画（縦型・約1分）を置き、SNSで紹介できるようにした",
+      "detail": "市民みんなで記録して作る凍結道路の地図（なぞって登録・ネットの書き込み・前に凍った場所）と、それを補う凍結の目安（アメダスの気温と予報・橋や陸橋142区間・日陰の坂302区間）を紹介する。Threads・Instagram・Facebook に投稿。",
+      "author": "Claude（広報）"
+    },
+    {
       "date": "2026-12-21",
       "type": "content",
       "target": "assets/sns/2026-12-21_oekaki-cidao",
