@@ -6762,7 +6762,7 @@ function renderRoadClosures() {
 }
 
 function toggleOverlay(name, checked) {
-  // 🧊 凍結・雪（2026-12-22）：層は ice-reports.js が持つ。app.js の読み込み中はまだ無いので、あちらが読み込み後に追いつく
+  // 🧊 凍結道路（2026-12-22・名前は事業主「凍結道路で良くないか」）：層は ice-reports.js が持つ。app.js の読み込み中はまだ無いので、あちらが読み込み後に追いつく
   if (name === "iceReports") {
     window.CbiIce?.setLayer(checked);
     return;
@@ -16307,7 +16307,7 @@ const VIEWS = {
   // SNSの通行情報（snsRoads）は 2026-10-24 事業主指示で通行止めの用途にも出す（通れた/通れない系だが、役所の発表を補う情報として）
   road: { label: "🚧 通行止め", layers: ["boundary", "roadClosures", "prefKisei", "snsRoads"] },
   // 2026-12-22 雪の日・事業主「通行止めではない」：凍結・積雪は通行止めと分けて専用の用途に。中身は ice-reports.js（あとで切り分けられるように）
-  ice: { label: "🧊 凍結・雪", layers: ["boundary", "iceReports"] },
+  ice: { label: "🧊 凍結道路", layers: ["boundary", "iceReports"] },
   fire: { label: "🔥 消防", layers: ["boundary", "fireMail", "fireAccident"] },
   quake: { label: "🌍 地震", layers: ["boundary", "quakes"], onEnter: () => focusQuakeOnPress() },
   infra: { label: "⚡ 停電・鉄道", layers: ["boundary", "teiden", "railStatus", "railway"] },

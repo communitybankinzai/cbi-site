@@ -1,4 +1,4 @@
-// 🧊 凍結・雪（?mode=ice）の層と、閲覧者が凍結・積雪の地点を登録する画面（2026-12-22 雪の日・事業主決定A「凍結専用の地点登録」）。
+// 🧊 凍結道路（?mode=ice・12-22 夜に「凍結・雪」から改名）の層と、閲覧者が凍結・積雪の地点を登録する画面（2026-12-22 雪の日・事業主決定A「凍結専用の地点登録」）。
 // あとで凍結の機能だけを別の画面に切り分けられるよう、このファイルにまとめてある。app.js とのつながりは3か所だけ：
 //   1. VIEWS.ice（用途の定義）  2. toggleOverlay の "iceReports"（window.CbiIce.setLayer を呼ぶ）  3. 読み込み順（app.js の後）
 // 出すもの：閲覧者の登録（CiDAO /api/disaster/ice-reports）＋SNS・LINEオープンチャットの凍結の書き込み（sns-road-reports?cause=ice）
@@ -123,7 +123,7 @@
   // ── 登録 ────────────────────────────────────────────────
   const bar = document.createElement("div");
   bar.className = "ice-bar";
-  bar.innerHTML = `<div class="ice-bar-row"><strong>🧊 凍結・雪を見たら登録</strong><span class="ice-count" id="ice-count"></span></div>`
+  bar.innerHTML = `<div class="ice-bar-row"><strong>🧊 凍った道を見たら登録</strong><span class="ice-count" id="ice-count"></span></div>`
     + `<div class="ice-bar-row"><button type="button" class="ice-btn is-main" data-ice-act="here">📍 いる場所で登録</button>`
     + `<button type="button" class="ice-btn" data-ice-act="pick">🗺 地図で場所を選ぶ</button></div>`
     + `<p class="ice-msg" id="ice-msg" hidden></p>`;
@@ -214,7 +214,7 @@
     });
   });
 
-  // 登録の帯は 🧊 凍結・雪 の用途のときだけ出す（用途は body の data-view。app.js の setView が書き換える）
+  // 登録の帯は 🧊 凍結道路 の用途のときだけ出す（用途は body の data-view。app.js の setView が書き換える）
   function syncBar() { bar.hidden = picking || document.body.dataset.view !== "ice"; if (document.body.dataset.view !== "ice" && picking) endPick(); }
   const container = map.getContainer();
   container.appendChild(cross);
