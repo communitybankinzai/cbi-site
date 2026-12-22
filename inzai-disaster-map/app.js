@@ -8318,8 +8318,10 @@ function snsRoadGlyph(kind, cause) {
   if (kind !== "passed" && kind !== "cleared" && SNS_ROAD_CAUSES[cause]) return SNS_ROAD_CAUSES[cause].glyph;
   return kind === "passed" ? "🔵" : kind === "blocked" ? "🚫" : kind === "caution" ? "⚠️" : "✅";
 }
-function snsRoadPlatformLabel(platform) {
-  return platform === "threads" ? "Threads" : platform === "instagram" ? "Instagram" : platform === "bluesky" ? "Bluesky" : platform === "line_openchat" ? "LINEオープンチャット" : "SNS";
+// sourceLabel：運営が管理画面に貼った、ネットで見かけた情報の出どころ（X・ニュース など。2026-12-22）
+function snsRoadPlatformLabel(platform, sourceLabel) {
+  if (sourceLabel) return sourceLabel;
+  return platform === "web" ? "ネット" : platform === "threads" ? "Threads" : platform === "instagram" ? "Instagram" : platform === "bluesky" ? "Bluesky" : platform === "line_openchat" ? "LINEオープンチャット" : "SNS";
 }
 
 async function ensureSnsRoadsLayer(force) {
@@ -8740,9 +8742,11 @@ function renderSnsRoads() {
       `${timeLabel} ${escapeHtml(formatDateTime(toDateTimeLocal(when)) || "不明")}（${escapeHtml(formatAgo(when))}）` +
       (report.quote ? `<span class="sns-road-quote">「${escapeHtml(report.quote)}」</span>` : "<br>") +
       (report.imageNote ? `<span class="sns-road-image-note">📷 写真から読み取った手掛かり：${escapeHtml(report.imageNote)}</span>` : "") +
-      (sourceUrl ? `出典：<a href="${escapeAttribute(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(snsRoadPlatformLabel(report.platform))}の投稿を開く ↗</a>` : "") +
+      (sourceUrl ? `出典：<a href="${escapeAttribute(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(snsRoadPlatformLabel(report.platform, report.sourceLabel))}の投稿を開く ↗</a>` : "") +
       // LINEオープンチャットは API が無く、運営が読んだ書き込みを入れている。書いた人の名前は載せず、元の書き込みへのリンクも無い（2026-12-22）
       (!sourceUrl && report.platform === "line_openchat" ? "出典：地域の交通情報のLINEオープンチャットの書き込み（書いた人の名前は載せていません・リンクはありません）<br>" : "") +
+      // ネットで見かけた情報を運営が管理画面に貼ったもの（X・ニュース など）。元の URL を入れなかったときはリンクなし
+      (!sourceUrl && report.platform === "web" ? `出典：${escapeHtml(snsRoadPlatformLabel(report.platform, report.sourceLabel))}で見かけた書き込み（運営が確かめて載せています・書いた人の名前は載せていません）<br>` : "") +
       (isModerator && report.confidence !== "high" ? `<br><span class="sns-road-unverified">確度：${report.confidence === "medium" ? "中" : "低"}（運営だけに表示・一般には出ていません）</span>` : "") +
       (isModerator && report.hidden ? `<br><span class="sns-road-unverified">伏せています（一般には出ていません）</span>` : "") +
       (isModerator

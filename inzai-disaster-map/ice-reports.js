@@ -1,7 +1,7 @@
 // 🧊 凍結道路（?mode=ice・12-22 夜に「凍結・雪」から改名）の層と、閲覧者が凍結・積雪の地点を登録する画面（2026-12-22 雪の日・事業主決定A「凍結専用の地点登録」）。
 // あとで凍結の機能だけを別の画面に切り分けられるよう、このファイルにまとめてある。app.js とのつながりは3か所だけ：
 //   1. VIEWS.ice（用途の定義）  2. toggleOverlay の "iceReports"（window.CbiIce.setLayer を呼ぶ）  3. 読み込み順（app.js の後）
-// 出すもの：閲覧者の登録（CiDAO /api/disaster/ice-reports）＋SNS・LINEオープンチャットの凍結の書き込み（sns-road-reports?cause=ice）
+// 出すもの：閲覧者の登録（CiDAO /api/disaster/ice-reports）＋SNS・LINEオープンチャット・運営が貼ったネットの情報の凍結の書き込み（sns-road-reports?cause=ice）
 // どちらも見た時刻（無ければ投稿時刻）から24時間だけ。登録は匿名で、端末ごとの番号だけを送る。
 (function () {
   "use strict";
@@ -70,7 +70,8 @@
       if (now - Date.parse(t) > SHOW_MS) return;
       n++;
       const ok = r.kind === "passed";
-      const from = r.platform === "line_openchat" ? "地域の交通情報のLINEオープンチャット" : ({ threads: "Threads", instagram: "Instagram", bluesky: "Bluesky" }[r.platform] || "SNS");
+      // sourceLabel は運営が管理画面に貼った情報の出どころ（X・ニュース など）
+      const from = r.platform === "line_openchat" ? "地域の交通情報のLINEオープンチャット" : (r.sourceLabel || { threads: "Threads", instagram: "Instagram", bluesky: "Bluesky", web: "ネット" }[r.platform] || "SNS");
       const link = r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">元の投稿を見る${r.imageNote ? "（写真あり）" : ""}</a><br>` : "";
       if (Array.isArray(r.path) && r.path.length > 1) {
         L.polyline(r.path, { color: ok ? "#2f7d32" : "#1f78c8", weight: 6, opacity: .7, dashArray: "8 6" }).addTo(layer);
