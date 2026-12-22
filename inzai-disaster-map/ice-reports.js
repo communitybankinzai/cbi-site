@@ -284,10 +284,48 @@
   function styleBridges() {
     const st = iceLevel >= 1 ? BRIDGE_STYLE.alert : BRIDGE_STYLE.normal;
     bridgeLines.forEach((l) => l.setStyle(st));
+    styleSlopes();
+  }
+
+  // ── ⛰ 日陰の坂（2026-12-23 事業主指示「市内の日陰の坂も凍結予想に出して」）：日が当たらず、凍りが昼まで残る ──
+  // slopes-inzai.json：OpenStreetMap の車道に国土地理院の標高（5mメッシュ）を重ね、30mで5%以上上り下りする区間を坂とし、
+  // 北向きの斜面・林のそば・切通し（道の両側が高い）のどれかに当たるものだけを残した推定。橋と同じく、目安が「注意」以上で紫を濃くする
+  const slopeLayer = L.layerGroup();
+  const SLOPE_STYLE = { normal: { color: "#6a4c93", weight: 6, opacity: 0.55 }, alert: { color: "#9c36b5", weight: 8, opacity: 0.9 } };
+  const SLOPE_WHY = { "北向き": "北向きの斜面", "林": "林のそば", "切通し": "切通し（道の両側が高い）" };
+  let slopeLines = [], slopeLoading = null;
+  function loadSlopes() {
+    if (slopeLoading) return slopeLoading;
+    slopeLoading = fetch("./slopes-inzai.json?v=20261223", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+      .then((doc) => {
+        slopeLines = (doc.slopes || []).filter((b) => Array.isArray(b.p) && b.p.length > 1).map((b) => {
+          const line = L.polyline(b.p, { ...(iceLevel >= 1 ? SLOPE_STYLE.alert : SLOPE_STYLE.normal), lineCap: "round" });
+          line.on("click", (e) => {
+            if (picking) return; // 登録中は地図のタップを登録に使う
+            const why = String(b.why || "").split("・").map((w) => SLOPE_WHY[w] || w).filter(Boolean).join("・");
+            L.popup({ maxWidth: 260 }).setLatLng(e.latlng).setContent(
+              "<b>⛰ 日陰の坂</b>" + (b.n ? "（" + esc(b.n) + "）" : "")
+              + "<br>勾配 約" + esc(String(b.g)) + "%" + (why ? "・" + esc(why) : "")
+              + "<br>日陰の坂は日が当たらず、昼まで凍りが残ります。冷え込んだ日はゆっくり上り下りしてください。"
+              + "<br><small>標高：国土地理院（5mメッシュ）／道：© OpenStreetMap contributors。標高から計算した推定で、実際の日当たりは確かめていません。</small>"
+            ).openOn(map);
+          });
+          return line.addTo(slopeLayer);
+        });
+      })
+      .catch((err) => { console.error("日陰の坂の読み込みに失敗:", err); slopeLoading = null; });
+    return slopeLoading;
+  }
+  function styleSlopes() {
+    const st = iceLevel >= 1 ? SLOPE_STYLE.alert : SLOPE_STYLE.normal;
+    slopeLines.forEach((l) => l.setStyle(st));
   }
 
   function setLayer(on) {
     if (on) {
+      slopeLayer.addTo(map);
+      loadSlopes();
       bridgeLayer.addTo(map);
       loadBridges();
       layer.addTo(map);
@@ -297,6 +335,7 @@
     } else {
       map.removeLayer(layer);
       map.removeLayer(bridgeLayer);
+      map.removeLayer(slopeLayer);
       clearInterval(timer);
     }
   }
@@ -610,8 +649,8 @@
     if (r.frostSpan) why.push("霜の出やすい時間：" + hm(r.frostSpan[0]) + "〜" + hm(r.frostSpan[1]) + "ごろ（晴れ・風が弱い・湿った冷え込み）");
     why.push("明け方までの予報：雨 " + (r.rainAhead >= 0.05 ? mm(r.rainAhead) + "ミリ" : "なし") + (r.snowAhead > 0 ? "・雪 " + mm(r.snowAhead) + "cm" : ""));
     text.innerHTML = "<p>" + why.map(esc).join("<br>") + "</p>"
-      + (r.level ? "<p><b>地図の橋・陸橋をオレンジの太い線に、「前に凍った場所」（点線の印）を赤く囲んでいます。</b>橋の上・日陰の坂・北向きの道は先に凍ります。</p>"
-        : "<p>地図の灰色の太い線は橋・陸橋です。橋の上は周りより先に凍ります。</p>")
+      + (r.level ? "<p><b>地図の橋・陸橋をオレンジの太い線に、日陰の坂を紫の線に、「前に凍った場所」（点線の印）を赤く囲んでいます。</b>橋の上・日陰の坂・北向きの道は先に凍ります。</p>"
+        : "<p>地図の灰色の太い線は橋・陸橋、紫の線は日陰の坂です。橋の上は周りより先に凍り、日陰の坂は凍りが昼まで残ります。</p>")
       + (r.frost ? "<p>雨はありませんが、0℃以下の予想です。橋の上や日陰は霜で滑ることがあります。</p>" : "")
       + "<p><small>決め方：濡れた道（前24時間か明け方までに雨・雪）で、明け方までの最低気温の予想が3℃以下なら「注意」、0℃以下なら「おそれ大」、雪の予報があれば「雪・凍結のおそれ」。雨がなくても、気温2℃以下・雲30%以下・風 秒速3m以下・湿度が高い時間が明け方までにあれば「霜に注意」。晴れた夜の路面は気温より2〜3℃低くなりやすいためです。気温の観測点は市の外（5〜25km）なので、市全体の目安です。場所ごとの予報ではありません。</small></p>"
       + weatherSources();
@@ -623,7 +662,7 @@
     setTimeout(() => map.invalidateSize(), 50);
   }
   function weatherSources() {
-    return "<p><small>出典：気象庁アメダス（いまの気温・前24時間の雨）／ Open-Meteo（気象庁の予報モデル・CC BY 4.0）／橋・陸橋の位置：© OpenStreetMap contributors（ODbL）。CBIの試作で、気象庁や市の発表ではありません。</small></p>";
+    return "<p><small>出典：気象庁アメダス（いまの気温・前24時間の雨）／ Open-Meteo（気象庁の予報モデル・CC BY 4.0）／橋・陸橋と道の位置：© OpenStreetMap contributors（ODbL）／日陰の坂：国土地理院の標高（5mメッシュ）から計算した推定（坂＝30mで5%以上の上り下り、日陰＝北向きの斜面・林のそば・切通し）。CBIの試作で、気象庁や市の発表ではありません。</small></p>";
   }
   // 目安が「注意」以上のときは、前に凍った場所の印を目立たせる
   function setIceLevel(level) {
