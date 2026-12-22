@@ -4593,3 +4593,10 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
 .ice-bar-sum { justify-content: space-between; gap: 2px 10px; margin-bottom: 2px; }
 .ice-bar-history { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: #16324f; white-space: nowrap; }
 .ice-bar-history input { width: 18px; height: 18px; margin: 0; }
+
+/* 2026-12-22 凍結・積雪・溶けていた を線でも登録（事業主「冠水マップと同様、線でも表記できるように」）
+   線をなぞっている間は、地図の上の印や線を押せなくして、タップが地図に届くようにする */
+.ice-sheet-shape { gap: 2px 14px; padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px dashed #c9d3e0; font-weight: 700; }
+.ice-drawing { cursor: crosshair; }
+.ice-drawing .leaflet-marker-icon, .ice-drawing .leaflet-interactive { pointer-events: none !important; }
+.ice-btn[disabled] { opacity: .5; cursor: default; }

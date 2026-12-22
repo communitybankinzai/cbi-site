@@ -8,6 +8,9 @@
 // 「💧 溶けていた」の登録（kind=melted・2026-12-22 事業主「『溶けていた』と登録できるボタンも足して」）があると、
 // それより前に見た約100m以内の凍結は、15時を待たずに「前に凍った場所」へ移す。溶けていた印も見た後の15時まで出す。
 // SNS の「凍結なし」（✅・kind=passed）の書き込みも同じ扱いにする（2026-12-22 事業主「SNSの『凍結なし』でも凍結を外して」）。
+// 地点だけでなく、道をなぞった線でも登録できる（path・2026-12-22 事業主「冠水マップと同様、線でも表記できるように。積雪はありうる」）。
+// 線は冠水の記録と同じく、送る前に app.js の snapPathToRoads で道なりに直す（直せなければなぞったまま）。
+// 溶けていた・凍結なしとの照合は、線の上の点（約25mごと）のどれかが約100m以内かで見る。
 // 登録は匿名で、端末ごとの番号だけを送る。
 (function () {
   "use strict";
@@ -45,23 +48,42 @@
     const dy = (aLat - bLat) * 110540, dx = (aLng - bLng) * 111320 * Math.cos(aLat * Math.PI / 180);
     return Math.hypot(dx, dy);
   }
+  const hasPath = (r) => Array.isArray(r.path) && r.path.length > 1;
+  // 照合に使う点の並び：線なら約25mごとに点を足した並び、地点ならその1点
+  function pointsOf(r) {
+    if (!hasPath(r)) return [[Number(r.lat), Number(r.lng)]];
+    const out = [];
+    r.path.forEach((p, i) => {
+      const b = [Number(p[0]), Number(p[1])];
+      if (i > 0) {
+        const a = out[out.length - 1], steps = Math.min(200, Math.floor(distM(a[0], a[1], b[0], b[1]) / 25));
+        for (let k = 1; k < steps; k++) out.push([a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps]);
+      }
+      out.push(b);
+    });
+    return out;
+  }
   // 伏せていない「溶けていた」登録（いまの分と過去の分）と、SNS の「凍結なし」の書き込み
   function meltedReports() {
     const seen = new Set(), out = [];
     [...citizen, ...citizenHistory].forEach((r) => {
       if (r.kind !== "melted" || r.hidden || seen.has(r.id)) return;
       seen.add(r.id);
-      out.push({ lat: Number(r.lat), lng: Number(r.lng), ms: Date.parse(r.observedAt) });
+      out.push({ pts: pointsOf(r), ms: Date.parse(r.observedAt) });
     });
     sns.forEach((r) => {
       if (r.kind !== "passed" || r.unlocated) return;
-      out.push({ lat: Number(r.lat), lng: Number(r.lng), ms: Date.parse(r.observedAt || r.postedAt) });
+      out.push({ pts: pointsOf(r), ms: Date.parse(r.observedAt || r.postedAt) });
     });
-    return out.filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lng) && Number.isFinite(m.ms));
+    return out.filter((m) => Number.isFinite(m.ms) && m.pts.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])));
   }
-  // この凍結の後に、近くで「溶けていた」と登録されたか
-  const meltedAfter = (melts, lat, lng, ms) => melts.some((m) => m.ms > ms && distM(m.lat, m.lng, lat, lng) <= MELT_NEAR_M);
-  const meltButton = (lat, lng) => `<button type="button" class="ice-btn" data-ice-melt="${Number(lat)},${Number(lng)}">💧 ここは溶けていた（登録する）</button>`;
+  // この凍結（地点または線）の後に、近くで「溶けていた」と登録されたか
+  const meltedAfter = (melts, pts, ms) => melts.some((m) => m.ms > ms
+    && m.pts.some((a) => pts.some((b) => distM(a[0], a[1], b[0], b[1]) <= MELT_NEAR_M)));
+  // 線の記録なら線ごと「溶けていた」と登録する
+  const meltButton = (r) => `<button type="button" class="ice-btn" data-ice-melt="${esc(JSON.stringify(hasPath(r) ? r.path : [[Number(r.lat), Number(r.lng)]]))}">💧 ここは溶けていた（登録する）</button>`;
+  const LINE_COLOR = { ice: "#1f78c8", snow: "#7b5fc4", melted: "#14897a" };
+  const lineOpacity = (cls) => (cls === "is-fresh" ? 0.85 : cls === "is-mid" ? 0.65 : 0.45);
   function fmtDay(ms) { const t = new Date(ms); return `${t.getFullYear()}/${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`; }
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -97,9 +119,12 @@
   // 「前に凍った場所」：15時を過ぎた凍結の記録を、約100m四方ごとに回数でまとめる（凍結なしの ✅ は入れない）
   function renderHistory(now, melts) {
     const groups = new Map();
-    const add = (lat, lng, ms, name) => {
+    const lines = [];
+    const add = (r, ms, name) => {
+      const lat = Number(r.lat), lng = Number(r.lng);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(ms)) return;
-      if ((isCurrent(ms, now) && !meltedAfter(melts, lat, lng, ms)) || now - ms > HISTORY_MS) return;
+      if ((isCurrent(ms, now) && !meltedAfter(melts, pointsOf(r), ms)) || now - ms > HISTORY_MS) return;
+      if (hasPath(r)) lines.push(r.path);
       const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
       const g = groups.get(key) || { lat, lng, times: [], names: new Set() };
       g.times.push(ms);
@@ -110,13 +135,14 @@
     [...citizen, ...citizenHistory].forEach((r) => {
       if (seen.has(r.id) || r.hidden || r.kind === "melted") return;
       seen.add(r.id);
-      add(Number(r.lat), Number(r.lng), Date.parse(r.observedAt), "");
+      add(r, Date.parse(r.observedAt), "");
     });
     sns.forEach((r) => {
       if (r.unlocated || r.kind === "passed") return;
-      add(Number(r.lat), Number(r.lng), Date.parse(r.observedAt || r.postedAt), r.locationName || r.sectionLabel || "");
+      add(r, Date.parse(r.observedAt || r.postedAt), r.locationName || r.sectionLabel || "");
     });
     if (!showHistory()) return groups.size;
+    lines.forEach((path) => L.polyline(path, { color: "#5b8fbf", weight: 4, opacity: .5, dashArray: "2 7", interactive: false }).addTo(layer));
     groups.forEach((g) => {
       const times = g.times.sort((a, b) => b - a);
       const names = [...g.names].slice(0, 2).join("・");
@@ -141,24 +167,34 @@
       if (!isCurrent(ms, now)) return;
       const undo = own.has(r.id) ? `<button type="button" class="ice-btn" data-ice-undo="${esc(r.id)}">送った記録を取り消す</button>` : "";
       const mod = modKey() ? `<button type="button" class="ice-btn" data-ice-hide="${esc(r.id)}" data-hidden="${r.hidden ? 1 : 0}">${r.hidden ? "運営：表示に戻す" : "運営：伏せる"}</button>` : "";
+      const cls = ageClass(ms, now);
+      const drawLine = (popupHtml) => {
+        if (!hasPath(r)) return;
+        L.polyline(r.path, { color: r.hidden ? "#888" : LINE_COLOR[r.kind] || LINE_COLOR.ice, weight: 7, opacity: lineOpacity(cls), lineCap: "round" })
+          .bindPopup(popupHtml).addTo(layer);
+      };
       if (r.kind === "melted") {
         nMelted++;
-        L.marker([r.lat, r.lng], { icon: icon("💧", `is-melted${r.hidden ? " is-hidden" : ""} ${ageClass(ms, now)}`, shortAgo(ms, now)), zIndexOffset: 450 })
-          .bindPopup(`<div class="ice-pop"><strong>💧 溶けていた（凍っていなかった）</strong>${r.hidden ? "（伏せ中）" : ""}<br>`
+        const popup = `<div class="ice-pop"><strong>💧 溶けていた（凍っていなかった）</strong>${hasPath(r) ? "（この道）" : ""}${r.hidden ? "（伏せ中）" : ""}<br>`
             + `見た時刻：${esc(ago(r.observedAt))}<br>`
             + (r.note ? `メモ：${esc(r.note)}<br>` : "")
-            + `<small>防災MAPを見た人の登録です（匿名・未確認）。近く（約100m）にあったそれより前の凍結は「前に凍った場所」へ移しました。夜にまた凍ることがあります。</small>${undo}${mod}</div>`)
+            + `<small>防災MAPを見た人の登録です（匿名・未確認）。近く（約100m）にあったそれより前の凍結は「前に凍った場所」へ移しました。夜にまた凍ることがあります。</small>${undo}${mod}</div>`;
+        drawLine(popup);
+        L.marker([r.lat, r.lng], { icon: icon("💧", `is-melted${r.hidden ? " is-hidden" : ""} ${ageClass(ms, now)}`, shortAgo(ms, now)), zIndexOffset: 450 })
+          .bindPopup(popup)
           .addTo(layer);
         return;
       }
-      if (meltedAfter(melts, r.lat, r.lng, ms)) return;
+      if (meltedAfter(melts, pointsOf(r), ms)) return;
       n++; nCitizen++;
       const snow = r.kind === "snow";
-      L.marker([r.lat, r.lng], { icon: icon(snow ? "❄️" : "🧊", `${r.hidden ? "is-hidden" : "is-citizen"} ${ageClass(ms, now)}`, shortAgo(ms, now)), zIndexOffset: 500 })
-        .bindPopup(`<div class="ice-pop"><strong>${snow ? "❄️ 積雪・圧雪" : "🧊 路面の凍結"}</strong>${r.hidden ? "（伏せ中）" : ""}<br>`
+      const popup = `<div class="ice-pop"><strong>${snow ? "❄️ 積雪・圧雪" : "🧊 路面の凍結"}</strong>${hasPath(r) ? "（この道）" : ""}${r.hidden ? "（伏せ中）" : ""}<br>`
           + `見た時刻：${esc(ago(r.observedAt))}<br>`
           + (r.note ? `メモ：${esc(r.note)}<br>` : "")
-          + `<small>防災MAPを見た人の登録です（匿名・CBIや市は確認していません）。いまも凍っているとは限りません。${esc(fmtDay(meltAt(ms)))}に「前に凍った場所」へ移ります。</small>${meltButton(r.lat, r.lng)}${undo}${mod}</div>`)
+          + `<small>防災MAPを見た人の登録です（匿名・CBIや市は確認していません）。いまも凍っているとは限りません。${esc(fmtDay(meltAt(ms)))}に「前に凍った場所」へ移ります。</small>${meltButton(r)}${undo}${mod}</div>`;
+      drawLine(popup);
+      L.marker([r.lat, r.lng], { icon: icon(snow ? "❄️" : "🧊", `${r.hidden ? "is-hidden" : "is-citizen"} ${cls}`, shortAgo(ms, now)), zIndexOffset: 500 })
+        .bindPopup(popup)
         .addTo(layer);
     });
     sns.forEach((r) => {
@@ -166,7 +202,7 @@
       const ms = Date.parse(r.observedAt || r.postedAt);
       if (!isCurrent(ms, now)) return;
       const ok = r.kind === "passed";
-      if (!ok && meltedAfter(melts, r.lat, r.lng, ms)) return;
+      if (!ok && meltedAfter(melts, pointsOf(r), ms)) return;
       n++; nSns++;
       // sourceLabel は運営が管理画面に貼った情報の出どころ（X・ニュース など）
       const from = r.platform === "line_openchat" ? "地域の交通情報のLINEオープンチャット" : (r.sourceLabel || { threads: "Threads", instagram: "Instagram", bluesky: "Bluesky", web: "ネット" }[r.platform] || "SNS");
@@ -179,7 +215,7 @@
           + `${esc(r.locationName || r.sectionLabel || "")}<br>`
           + (r.summary ? `${esc(r.summary)}<br>` : "")
           + `書き込み：${esc(ago(r.postedAt))}<br>${link}`
-          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。${ok ? "近く（約100m）にあったそれより前の凍結は「前に凍った場所」へ移しました。" : ""}${esc(fmtDay(meltAt(ms)))}に${ok ? "地図から外れます" : "「前に凍った場所」へ移ります"}。</small>${ok ? "" : meltButton(r.lat, r.lng)}</div>`)
+          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。${ok ? "近く（約100m）にあったそれより前の凍結は「前に凍った場所」へ移しました。" : ""}${esc(fmtDay(meltAt(ms)))}に${ok ? "地図から外れます" : "「前に凍った場所」へ移ります"}。</small>${ok ? "" : meltButton(r)}</div>`)
         .addTo(layer);
     });
     status((n ? `いまの凍結 ${n}件（登録 ${nCitizen}・SNS ${nSns}）` : "いまの凍結の情報はありません") + (nMelted ? `・溶けていた ${nMelted}件` : "") + (places ? `・前に凍った場所 ${places}か所` : ""));
@@ -246,14 +282,50 @@
   const sheet = document.createElement("form");
   sheet.className = "ice-sheet";
   sheet.hidden = true;
-  sheet.innerHTML = `<p class="ice-sheet-title">地図を動かして <b>＋</b> を見た場所に合わせてください</p>`
+  sheet.innerHTML = `<div class="ice-sheet-row ice-sheet-shape" role="radiogroup" aria-label="登録のしかた">`
+    + `<label><input type="radio" name="ice-shape" value="point" checked> 📍 点で</label>`
+    + `<label><input type="radio" name="ice-shape" value="line"> 〰 線で（道をなぞる）</label></div>`
+    + `<p class="ice-sheet-title" id="ice-sheet-title">地図を動かして <b>＋</b> を見た場所に合わせてください</p>`
     + `<div class="ice-sheet-row ice-sheet-kinds"><label><input type="radio" name="ice-kind" value="ice" checked> 🧊 凍結</label>`
     + `<label><input type="radio" name="ice-kind" value="snow"> ❄️ 積雪・圧雪</label>`
     + `<label><input type="radio" name="ice-kind" value="melted"> 💧 溶けていた</label></div>`
     + `<div class="ice-sheet-row"><label class="ice-sheet-when">見た時刻 <select name="ice-when"><option value="0">いま</option><option value="30">30分前</option><option value="60">1時間前</option><option value="120">2時間前</option><option value="180">3時間前</option><option value="360">6時間前</option></select></label>`
     + `<input type="text" name="ice-note" maxlength="120" placeholder="メモ（任意）例：橋の上がツルツル"></div>`
     + `<details class="ice-sheet-note"><summary>匿名で登録されます。お名前や家の場所は書かないでください（くわしく）</summary>見た後の15時（夕方以降に見たものは翌日の15時）まで地図に出ます。その後は「前に凍った場所」に残ります。「溶けていた」は凍っていなかった所の登録です。運転中は操作しないでください。</details>`
-    + `<div class="ice-sheet-row ice-sheet-actions"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
+    + `<div class="ice-sheet-row ice-sheet-actions"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="undo-point" hidden>1つ戻す</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
+
+  // 線で登録するとき：地図をタップした点を順につなぐ（冠水の「通れた道」と同じ操作）
+  const draftLayer = L.layerGroup();
+  let draft = [];
+  const lineMode = () => sheet.querySelector("input[name=ice-shape]:checked")?.value === "line";
+  function drawDraft() {
+    draftLayer.clearLayers();
+    const kind = sheet.querySelector("input[name=ice-kind]:checked")?.value || "ice";
+    if (draft.length > 1) L.polyline(draft, { color: LINE_COLOR[kind] || LINE_COLOR.ice, weight: 7, opacity: .8, dashArray: "10 6", interactive: false }).addTo(draftLayer);
+    draft.forEach((p) => L.circleMarker(p, { radius: 6, color: "#fff", weight: 2, fillColor: LINE_COLOR[kind] || LINE_COLOR.ice, fillOpacity: 1, interactive: false }).addTo(draftLayer));
+  }
+  function syncShape() {
+    const line = lineMode();
+    sheet.classList.toggle("is-line", line);
+    container.classList.toggle("ice-drawing", picking && line);
+    cross.hidden = !picking || line;
+    sheet.querySelector("#ice-sheet-title").innerHTML = line
+      ? (draft.length ? `いま ${draft.length}点。曲がり角と終わりも順にタップして「完了して登録」` : "道の始まりをタップ → 曲がり角 → 終わりの順に地図をタップしてください")
+      : "地図を動かして <b>＋</b> を見た場所に合わせてください";
+    const submit = sheet.querySelector("button[type=submit]");
+    submit.textContent = line ? "完了して登録" : "この場所で登録";
+    submit.disabled = line && draft.length < 2;
+    sheet.querySelector("[data-ice-act='undo-point']").hidden = !line || !draft.length;
+    drawDraft();
+  }
+  sheet.addEventListener("change", (e) => { if (e.target.name === "ice-shape" || e.target.name === "ice-kind") syncShape(); });
+  map.on("click", (e) => {
+    if (!picking || !lineMode()) return;
+    if (map.getZoom() < 15) { map.setView(e.latlng, 16, { animate: false }); return; }
+    if (draft.length >= 300) return;
+    draft.push([Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))]);
+    syncShape();
+  });
 
   function msg(text) { const el = bar.querySelector("#ice-msg"); el.hidden = !text; el.innerHTML = text || ""; }
   function updateCount(n, melted, places) {
@@ -272,12 +344,22 @@
     cross.hidden = false;
     const pt = map.project(target, zoom).add([0, gap / 2]);
     map.setView(map.unproject(pt, zoom), zoom, { animate: false });
+    draft = [];
+    map.closePopup();
+    draftLayer.addTo(map);
+    syncShape();
+    // 線を送る前に道なりへ直すための道路データ（冠水の記録と共用・app.js）を先に読み始める
+    try { if (typeof ensureRoadSnapData === "function") ensureRoadSnapData(); } catch { /* 読めなくても登録はできる */ }
   }
   function crossLatLng() {
     const r = cross.getBoundingClientRect(), box = map.getContainer().getBoundingClientRect();
     return map.containerPointToLatLng([r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]);
   }
-  function endPick() { picking = false; cross.hidden = true; cross.style.bottom = ""; sheet.hidden = true; syncBar(); }
+  function endPick() {
+    picking = false; cross.hidden = true; cross.style.bottom = ""; sheet.hidden = true;
+    draft = []; draftLayer.clearLayers(); map.removeLayer(draftLayer); container.classList.remove("ice-drawing");
+    syncBar();
+  }
 
   bar.addEventListener("click", (e) => {
     const act = e.target.closest("[data-ice-act]")?.dataset.iceAct;
@@ -292,19 +374,35 @@
       );
     }
   });
-  sheet.addEventListener("click", (e) => { if (e.target.closest("[data-ice-act='cancel']")) endPick(); });
+  sheet.addEventListener("click", (e) => {
+    if (e.target.closest("[data-ice-act='cancel']")) endPick();
+    if (e.target.closest("[data-ice-act='undo-point']")) { draft.pop(); syncShape(); }
+  });
   sheet.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const c = crossLatLng();
+    const line = lineMode();
+    if (line && draft.length < 2) return;
+    const c = line ? null : crossLatLng();
     const fd = new FormData(sheet);
     const button = sheet.querySelector("button[type=submit]");
     button.disabled = true;
     try {
-      const why = await send({ kind: fd.get("ice-kind"), lat: c.lat, lng: c.lng, observedAt: new Date(Date.now() - Number(fd.get("ice-when") || 0) * 60000).toISOString(), note: fd.get("ice-note") || "" });
+      let where = c ? { lat: c.lat, lng: c.lng } : null;
+      if (line) {
+        button.textContent = "道に合わせています…";
+        let path = draft.map((p) => [...p]);
+        try { if (typeof snapPathToRoads === "function") path = await snapPathToRoads(path); } catch { /* なぞったまま送る */ }
+        if (!Array.isArray(path) || path.length < 2) path = draft.map((p) => [...p]);
+        // 道なりに直すと点が増えるので、受け付けの上限（300点）に収まるよう間引く（両端は残す）
+        if (path.length > 300) { const step = (path.length - 1) / 299; path = Array.from({ length: 300 }, (_, i) => path[Math.round(i * step)]); }
+        where = { path };
+      }
+      const why = await send({ kind: fd.get("ice-kind"), ...where, observedAt: new Date(Date.now() - Number(fd.get("ice-when") || 0) * 60000).toISOString(), note: fd.get("ice-note") || "" });
+      if (why && line) { msg(why); syncShape(); return; }  // 線は描いたまま残して、もう一度送れるようにする
       if (!why) sheet.reset();
       endPick();
       msg(why || "登録しました。間違えたときは、地図の印を押して10分以内なら取り消せます。");
-    } finally { button.disabled = false; }
+    } finally { button.disabled = picking && lineMode() && draft.length < 2; }
   });
 
   // 1件送る。うまくいけば空文字、だめなら理由の文を返す
@@ -313,7 +411,7 @@
       const res = await fetch(ICE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: deviceId(), ...fields }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        return { out_of_area: "印西市とその周りの場所だけ登録できます。", too_frequent: "続けて登録するときは1分あけてください。", observed_too_old: "24時間より前のことは登録できません。" }[data.error] || "登録できませんでした。時間をおいてもう一度お試しください。";
+        return { out_of_area: "印西市とその周りの場所だけ登録できます。", too_frequent: "続けて登録するときは1分あけてください。", observed_too_old: "24時間より前のことは登録できません。", path_too_long: "1本の線は10kmまでです。短く分けて登録してください。", invalid_path: "線は2点以上タップしてください。" }[data.error] || "登録できませんでした。時間をおいてもう一度お試しください。";
       }
       citizen.unshift(data.report);
       saveMine([...mine(), { id: data.report.id, at: Date.now() }]);
@@ -330,10 +428,13 @@
     const root = ev.popup.getElement();
     root?.querySelector("[data-ice-melt]")?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
-      const [lat, lng] = btn.dataset.iceMelt.split(",").map(Number);
-      if (!confirm("この場所の道が溶けていた（凍っていなかった）と登録します。いまの地図から、この凍結の印が外れます。よろしいですか？")) return;
+      let pts = [];
+      try { pts = JSON.parse(btn.dataset.iceMelt); } catch { return; }
+      if (!Array.isArray(pts) || !pts.length) return;
+      const isLine = pts.length > 1;
+      if (!confirm(`${isLine ? "この道" : "この場所の道"}が溶けていた（凍っていなかった）と登録します。いまの地図から、この凍結の印が外れます。よろしいですか？`)) return;
       btn.disabled = true;
-      const why = await send({ kind: "melted", lat, lng, observedAt: new Date().toISOString(), note: "" });
+      const why = await send({ kind: "melted", ...(isLine ? { path: pts } : { lat: pts[0][0], lng: pts[0][1] }), observedAt: new Date().toISOString(), note: "" });
       map.closePopup();
       msg(why || "「溶けていた」と登録しました。間違えたときは、💧 の印を押して10分以内なら取り消せます。");
     });
