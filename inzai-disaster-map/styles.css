@@ -4600,3 +4600,18 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
 .ice-drawing { cursor: crosshair; }
 .ice-drawing .leaflet-marker-icon, .ice-drawing .leaflet-interactive { pointer-events: none !important; }
 .ice-btn[disabled] { opacity: .5; cursor: default; }
+
+/* 2026-12-23 🌡 いまの気温と今夜〜明朝の凍結の目安（凍結道路の用途・#ice-weather-bar・ice-reports.js の loadWeather）
+   見た目は冠水の雨量の帯（.rain-now-bar）にそろえ、目安の段階で色を変える（dry＝なし／warn＝注意／danger＝おそれ大・雪） */
+.ice-weather-bar[data-state="warn"] { background: #fff3e0; }
+.ice-weather-bar[data-state="danger"] { background: #fde8e6; }
+.ice-weather-main { flex: 1 1 auto; min-width: 0; }
+.ice-weather-verdict { margin: 1px 0 0; font-weight: 700; font-size: 13px; }
+.ice-weather-verdict:empty { display: none; }
+.ice-weather-bar[data-state="danger"] .ice-weather-verdict { color: #a3150f; }
+.ice-weather-bar[data-state="warn"] .ice-weather-verdict { color: #8a4b00; }
+.ice-weather-more { flex: 0 0 auto; align-self: flex-start; min-height: 30px; padding: 2px 10px; border: 1px solid #b9c4d3; border-radius: 15px; background: #fff; color: #16324f; font: inherit; font-size: 12px; cursor: pointer; }
+.ice-weather-text p { margin: 4px 0 0; }
+.ice-weather-bar.is-collapsed .ice-weather-text { display: none; }
+/* 目安が「注意」以上：前に凍った場所の点線の印を赤く囲んで濃くする */
+.ice-alert .ice-mark.is-history span { opacity: .95; border: 2px solid #d0021b; box-shadow: 0 0 0 3px rgba(208, 2, 27, .18); }

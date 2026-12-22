@@ -16530,9 +16530,14 @@ function writeViewUrl(name, replace) {
 }
 
 // 地図の高さ＝画面の高さ − 上の帯。スマホの用途別の画面で使う（styles.css の body.view-focus）
+// 雨量の帯（冠水）と気温の帯（凍結道路）も地図の上に並ぶので数える（数えていなかったため、帯の分だけ地図の下端が画面の外に出ていた・2026-12-23）
+// ⚠ 一覧は関数の中に置く（外の const にすると、この行より前に呼ばれたとき読めずに止まる）
+function viewChromeNodes() {
+  return [document.querySelector(".topbar"), ...["preset-bar", "status-strip", "ice-weather-bar", "rain-now-bar"].map(id => document.getElementById(id))];
+}
 function syncViewChrome() {
   let used = 0;
-  [document.querySelector(".topbar"), document.getElementById("preset-bar"), document.getElementById("status-strip")].forEach(node => {
+  viewChromeNodes().forEach(node => {
     if (node && node.offsetParent !== null) used += node.offsetHeight;
   });
   document.documentElement.style.setProperty("--view-chrome-h", `${used}px`);
@@ -16616,7 +16621,7 @@ function showViewGate(opts = {}) {
   });
   if (typeof ResizeObserver === "function") {
     const observer = new ResizeObserver(syncViewChrome);
-    [document.querySelector(".topbar"), document.getElementById("preset-bar"), document.getElementById("status-strip")].forEach(node => node && observer.observe(node));
+    viewChromeNodes().forEach(node => node && observer.observe(node));
   }
   window.addEventListener("resize", syncViewChrome);
   // index.html の先頭のスクリプトが決めた用途（?mode= や従来の埋め込み・運営・位置指定のURL）。無ければ入口

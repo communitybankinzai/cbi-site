@@ -462,7 +462,141 @@
   new MutationObserver(syncBar).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
   syncBar();
 
-  window.CbiIce = { setLayer, reload: () => load(true) };
+  // ── 🌡 いまの気温と今夜〜明朝の凍結の目安（2026-12-23 事業主決定A「気温情報を掲載・雨の情報と組み合わせて凍結予想」）──
+  // いまの気温・前24時間の雨：気象庁アメダス（我孫子・佐倉・龍ケ崎・成田。印西市内には気温の観測点が無い）
+  // 明け方までの気温・雨・雪の予報：Open-Meteo（気象庁の予報モデル jma_seamless・印西市役所の地点・出典表示で無料）
+  // 目安の決め方（濡れた道が0℃以下で凍る。晴れた夜の路面は気温より2〜3℃低くなりやすい）：
+  //   ・予報に雪がある → 雪・凍結のおそれ（2）
+  //   ・前24時間に雨か雪があった、または明け方までに降る予報 かつ 明け方までの最低気温の予報が0℃以下 → 凍結のおそれ大（2）
+  //   ・同じく濡れていて最低気温が3℃以下 → 凍結に注意（1）
+  //   ・それ以外 → 目安なし（0）。乾いていても0℃以下なら、橋の上や日陰の霜に気をつける一言を添える
+  // 気温の観測点は5〜25kmおきなので、目安は市全体で1つ（市内を細かく塗り分けない）。2以上・1以上のときは「前に凍った場所」の印を目立たせる
+  const TEMP_STATIONS = [{ code: "45061", name: "我孫子" }, { code: "45116", name: "佐倉" }, { code: "40426", name: "龍ケ崎" }, { code: "45121", name: "成田" }];
+  const FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude=35.8326&longitude=140.1456&hourly=temperature_2m,precipitation,snowfall&past_days=1&forecast_days=2&timezone=Asia%2FTokyo&models=jma_seamless";
+  const WET_MM = 0.5;
+  let weatherTimer = null, weatherAt = 0, iceLevel = 0;
+  const amedasNum = (entry, key) => (entry && Array.isArray(entry[key]) && entry[key][1] === 0 && Number.isFinite(entry[key][0]) ? entry[key][0] : null);
+
+  // 「明け方まで」の範囲：9時より前ならきょうの9時まで、9時以降なら翌朝9時まで（日本時間）
+  function untilMorning(now) {
+    const j = new Date(now + 9 * 3600 * 1000);
+    let end = Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate(), 0, 0, 0); // きょうの9時（日本時間）
+    if (end <= now) end += 24 * 3600 * 1000;
+    return end;
+  }
+  // 予報と観測から目安を決める（画面に出す前の計算だけ。試しやすいよう外にも出す）
+  function judgeIce({ now, hours, observed24h }) {
+    const end = untilMorning(now);
+    const ahead = hours.filter((h) => h.ms >= now - 3600 * 1000 && h.ms <= end);
+    const temps = ahead.map((h) => h.t).filter(Number.isFinite);
+    const minT = temps.length ? Math.min(...temps) : null;
+    const minAt = minT === null ? null : ahead.find((h) => h.t === minT)?.ms ?? null;
+    const rainAhead = ahead.reduce((a, h) => a + (Number(h.p) || 0), 0);
+    const snowAhead = ahead.reduce((a, h) => a + (Number(h.s) || 0), 0);
+    const past = hours.filter((h) => h.ms > now - 24 * 3600 * 1000 && h.ms <= now).reduce((a, h) => a + (Number(h.p) || 0), 0);
+    const rainPast = observed24h !== null && observed24h !== undefined ? observed24h : past;
+    const wet = rainPast >= WET_MM || rainAhead >= WET_MM || snowAhead > 0;
+    let level = 0, label = "凍結の目安なし";
+    if (minT !== null && snowAhead > 0) { level = 2; label = "雪・凍結のおそれ"; }
+    else if (minT !== null && wet && minT <= 0) { level = 2; label = "凍結のおそれ大"; }
+    else if (minT !== null && wet && minT <= 3) { level = 1; label = "凍結に注意"; }
+    return { level, label, minT, minAt, rainPast, rainAhead, snowAhead, wet, end, frost: level === 0 && minT !== null && minT <= 0 };
+  }
+  const hm = (ms) => { const t = new Date(ms + 9 * 3600 * 1000); return t.getUTCHours() + ":" + String(t.getUTCMinutes()).padStart(2, "0"); };
+  const mm = (v) => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
+
+  async function loadWeather(force) {
+    const bar = document.getElementById("ice-weather-bar");
+    if (!bar || document.body.dataset.view !== "ice") return;
+    if (!force && Date.now() - weatherAt < 9 * 60 * 1000) return;
+    weatherAt = Date.now();
+    const temps = document.getElementById("ice-weather-temps"), verdict = document.getElementById("ice-weather-verdict"), text = document.getElementById("ice-weather-text");
+    const [obs, fc] = await Promise.allSettled([
+      (async () => {
+        const time = (await (await fetch("https://www.jma.go.jp/bosai/amedas/data/latest_time.txt?_=" + Date.now(), { cache: "no-store" })).text()).trim();
+        const at = Date.parse(time);
+        const j = new Date(at + 9 * 3600 * 1000), p2 = (n) => String(n).padStart(2, "0");
+        const stamp = "" + j.getUTCFullYear() + p2(j.getUTCMonth() + 1) + p2(j.getUTCDate()) + p2(j.getUTCHours()) + p2(j.getUTCMinutes()) + "00";
+        const res = await fetch("https://www.jma.go.jp/bosai/amedas/data/map/" + stamp + ".json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return { at, data: await res.json() };
+      })(),
+      (async () => {
+        const res = await fetch(FORECAST_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })(),
+    ]);
+    const now = Date.now();
+    let observed24h = null, line = "🌡 いまの気温を取得できませんでした", allTemps = "";
+    if (obs.status === "fulfilled") {
+      const rows = TEMP_STATIONS.map((st) => ({ ...st, t: amedasNum(obs.value.data[st.code], "temp"), p24: amedasNum(obs.value.data[st.code], "precipitation24h") }));
+      const shown = rows.filter((r) => r.t !== null);
+      const p24 = rows.map((r) => r.p24).filter((v) => v !== null);
+      observed24h = p24.length ? Math.max(...p24) : null;
+      // 帯には近い2か所（我孫子・佐倉）だけ。4か所すべては「くわしく」に出す（スマホで1行に収めるため）
+      if (shown.length) line = "🌡 いま " + shown.slice(0, 2).map((r) => r.name + " " + r.t.toFixed(1) + "℃").join("・") + "（" + hm(obs.value.at) + "）";
+      allTemps = "いまの気温（" + hm(obs.value.at) + "・アメダス）：" + rows.map((r) => r.name + " " + (r.t === null ? "－" : r.t.toFixed(1) + "℃")).join("・");
+    }
+    temps.textContent = line;
+    refitMap();
+    if (fc.status !== "fulfilled" || !fc.value.hourly) {
+      verdict.textContent = "明け方の予報を取得できませんでした（凍結の目安は出せません）";
+      bar.dataset.state = "error";
+      setIceLevel(0);
+      text.innerHTML = weatherSources();
+      refitMap();
+      return;
+    }
+    const h = fc.value.hourly;
+    // Open-Meteo の時刻は日本時間の「YYYY-MM-DDTHH:MM」（タイムゾーンの印なし）
+    const hours = h.time.map((t, i) => ({ ms: Date.parse(t + ":00+09:00"), t: h.temperature_2m[i], p: h.precipitation[i], s: h.snowfall[i] }));
+    const r = judgeIce({ now, hours, observed24h });
+    const span = new Date(now + 9 * 3600 * 1000).getUTCHours() < 9 ? "けさ9時まで" : "今夜〜明朝";
+    verdict.textContent = "🧊 " + span + "：" + r.label
+      + (r.minT !== null ? "（最低 " + r.minT.toFixed(1) + "℃ の予想" + (r.minAt ? "・" + hm(r.minAt) + "ごろ" : "") + "）" : "");
+    bar.dataset.state = r.level >= 2 ? "danger" : r.level === 1 ? "warn" : "dry";
+    setIceLevel(r.level);
+    const why = allTemps ? [allTemps] : [];
+    why.push("前24時間の雨：" + (r.rainPast >= 0.05 ? mm(r.rainPast) + "ミリ" : "なし") + (observed24h !== null ? "（アメダスの観測）" : "（予報モデル）"));
+    why.push("明け方までの予報：雨 " + (r.rainAhead >= 0.05 ? mm(r.rainAhead) + "ミリ" : "なし") + (r.snowAhead > 0 ? "・雪 " + mm(r.snowAhead) + "cm" : ""));
+    text.innerHTML = "<p>" + why.map(esc).join("<br>") + "</p>"
+      + (r.level ? "<p><b>地図の「前に凍った場所」（点線の印）を赤く囲んでいます。</b>橋の上・日陰の坂・北向きの道は先に凍ります。</p>" : "")
+      + (r.frost ? "<p>雨はありませんが、0℃以下の予想です。橋の上や日陰は霜で滑ることがあります。</p>" : "")
+      + "<p><small>決め方：濡れた道（前24時間か明け方までに雨・雪）で、明け方までの最低気温の予想が3℃以下なら「注意」、0℃以下なら「おそれ大」、雪の予報があれば「雪・凍結のおそれ」。晴れた夜の路面は気温より2〜3℃低くなりやすいためです。気温の観測点は市の外（5〜25km）なので、市全体の目安です。場所ごとの予報ではありません。</small></p>"
+      + weatherSources();
+    refitMap();
+  }
+  // 帯の高さが変わったら、地図の高さを測り直す（app.js の syncViewChrome。スマホで地図の下端が画面の外に出ないように）
+  function refitMap() {
+    try { if (typeof syncViewChrome === "function") syncViewChrome(); } catch { /* 測れなくても表示は続ける */ }
+    setTimeout(() => map.invalidateSize(), 50);
+  }
+  function weatherSources() {
+    return "<p><small>出典：気象庁アメダス（いまの気温・前24時間の雨）／ Open-Meteo（気象庁の予報モデル・CC BY 4.0）。CBIの試作で、気象庁や市の発表ではありません。</small></p>";
+  }
+  // 目安が「注意」以上のときは、前に凍った場所の印を目立たせる
+  function setIceLevel(level) {
+    iceLevel = level;
+    map.getContainer().classList.toggle("ice-alert", level >= 1);
+  }
+  function syncWeather() {
+    clearInterval(weatherTimer);
+    if (document.body.dataset.view !== "ice") { setIceLevel(0); return; }
+    loadWeather(false);
+    weatherTimer = setInterval(() => loadWeather(true), 10 * 60 * 1000);
+  }
+  document.getElementById("ice-weather-more")?.addEventListener("click", (e) => {
+    const bar = document.getElementById("ice-weather-bar");
+    const open = bar.classList.toggle("is-collapsed") === false;
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+    e.currentTarget.textContent = open ? "▴ 閉じる" : "▾ くわしく";
+    refitMap();
+  });
+  new MutationObserver(syncWeather).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+  syncWeather();
+
+  window.CbiIce = { setLayer, reload: () => load(true), reloadWeather: () => loadWeather(true), judgeIce, level: () => iceLevel };
   // app.js の読み込み中に用途が決まってチェックが入っていた場合（このファイルはまだ無かった）に追いつく
   if (document.querySelector('[data-overlay="iceReports"]')?.checked) setLayer(true);
 })();
