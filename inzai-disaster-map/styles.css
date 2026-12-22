@@ -4545,6 +4545,16 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
 .ice-mark span { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid #1f78c8; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); font-size: 17px; line-height: 1; }
 .ice-mark.is-sns span { border-style: dashed; }
 .ice-mark.is-hidden span { opacity: .4; border-color: #888; }
+/* 時間がたつほど薄く（3時間まで濃く・6時間まで中くらい・それより前は薄く）と「○時間前」の札（2026-12-22 事業主決定A） */
+.ice-mark { position: relative; }
+.ice-mark.is-mid span { opacity: .75; }
+.ice-mark.is-aged span { opacity: .5; }
+.ice-mark em { position: absolute; left: 50%; top: 31px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 10px; line-height: 1.3; padding: 0 4px; border-radius: 6px; background: rgba(255, 255, 255, .9); color: #1d3b57; box-shadow: 0 0 2px rgba(0, 0, 0, .3); }
+.ice-mark.is-aged em { color: #5c6b78; }
+/* 前に凍った場所：点線の薄い印 */
+.ice-mark.is-history span { width: 22px; height: 22px; margin: 4px; font-size: 12px; opacity: .55; border: 2px dotted #5b8fbf; box-shadow: none; }
+.ice-mark.is-history em { top: 27px; color: #5c6b78; }
+.ice-history-label { font-size: 12px; }
 .ice-pop { font-size: 13px; line-height: 1.55; max-width: 260px; }
 .ice-pop small { color: #555; }
 .ice-btn { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid #1f78c8; background: #fff; color: #135a99; cursor: pointer; margin: 6px 6px 0 0; }

@@ -7,7 +7,7 @@
     <meta name="description" content="ハザードマップ、道路冠水想定、被害候補、写真確認を重ねて確認する印西市向け災害状況マップ">
     <link rel="icon" type="image/png" href="../assets/cbi-logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=20261222ice">
+    <link rel="stylesheet" href="./styles.css?v=20261222melt1">
   </head>
   <body data-view="gate">
     <!-- 2026-10-24 事業主指示「スマホで使いにくい」：開いたら最初に「何を見るか」を選び、その情報だけの地図を画面いっぱいに出す。
@@ -349,6 +349,7 @@
                   </div>
                   <!-- 2026-12-22：🧊 凍結道路の用途の層。中身は ice-reports.js -->
                   <label class="live-layer-label"><input type="checkbox" data-overlay="iceReports"> <span class="layer-name">🧊 路面の凍結・積雪（閲覧者の登録とSNS・未確認）<span id="ice-status">ONにすると読み込みます</span></span></label>
+                  <label class="live-layer-label ice-history-label"><input type="checkbox" id="ice-history-toggle" checked> <span class="layer-name">🧊 前に凍った場所も出す（点線・過去1年・同じ場所は回数でまとめる）</span></label>
                 </div>
               </details>
 
@@ -2120,7 +2121,7 @@
     <script src="./config.js?v=20261126b"></script>
     <script src="./road-record-editor.js?v=20260925y"></script>
     <script src="./app.js?v=20261222web1"></script>
-    <script src="./ice-reports.js?v=20261222d"></script>
+    <script src="./ice-reports.js?v=20261222melt1"></script>
     <script src="./route-check.js?v=20261127d"></script>
     <!-- 2026-09-28 事業主決定A：どの機能が押されたかを数える（機能の名前と回数だけ・閉じるときに1回送る・data.html に記載） -->
     <script defer src="../assets/cbi-feature-usage.js?v=20260928a"></script>
