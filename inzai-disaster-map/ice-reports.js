@@ -253,14 +253,50 @@
     }
   });
 
+  // ── 🌉 橋・陸橋（2026-12-23 事業主決定A）：橋の上は地面の熱が届かず、周りより先に凍る ──
+  // 位置は OpenStreetMap の bridge の印（bridges-inzai.json・車の通る道だけ・142区間）。ふだんは薄い灰色の線、
+  // 凍結の目安が「注意」以上のときはオレンジの太い線にして、前に凍った場所と一緒に目立たせる（setIceLevel）
+  const bridgeLayer = L.layerGroup();
+  const BRIDGE_STYLE = { normal: { color: "#3d4b5c", weight: 7, opacity: 0.7 }, alert: { color: "#e8590c", weight: 9, opacity: 0.9 } };
+  let bridgeLines = [], bridgeLoading = null;
+  function loadBridges() {
+    if (bridgeLoading) return bridgeLoading;
+    bridgeLoading = fetch("./bridges-inzai.json?v=20261223", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+      .then((doc) => {
+        bridgeLines = (doc.bridges || []).filter((b) => Array.isArray(b.p) && b.p.length > 1).map((b) => {
+          const line = L.polyline(b.p, { ...(iceLevel >= 1 ? BRIDGE_STYLE.alert : BRIDGE_STYLE.normal), lineCap: "round" });
+          line.on("click", (e) => {
+            if (picking) return; // 登録中は地図のタップを登録に使う
+            const title = b.n ? esc(b.n) : (/跨線|高架|陸橋/.test(b.r) ? "陸橋" : "橋");
+            L.popup({ maxWidth: 260 }).setLatLng(e.latlng).setContent(
+              "<b>🌉 " + title + "</b>" + (b.r && b.r !== b.n ? "（" + esc(b.r) + "）" : "")
+              + "<br>橋の上は、周りの道より先に凍ります。冷え込んだ朝はゆっくり渡ってください。"
+              + "<br><small>位置：© OpenStreetMap contributors。地図の作り手が登録した橋だけで、すべての橋ではありません。</small>"
+            ).openOn(map);
+          });
+          return line.addTo(bridgeLayer);
+        });
+      })
+      .catch((err) => { console.error("橋・陸橋の読み込みに失敗:", err); bridgeLoading = null; });
+    return bridgeLoading;
+  }
+  function styleBridges() {
+    const st = iceLevel >= 1 ? BRIDGE_STYLE.alert : BRIDGE_STYLE.normal;
+    bridgeLines.forEach((l) => l.setStyle(st));
+  }
+
   function setLayer(on) {
     if (on) {
+      bridgeLayer.addTo(map);
+      loadBridges();
       layer.addTo(map);
       load(false);
       clearInterval(timer);
       timer = setInterval(() => { if (map.hasLayer(layer)) load(true); }, 5 * 60 * 1000);
     } else {
       map.removeLayer(layer);
+      map.removeLayer(bridgeLayer);
       clearInterval(timer);
     }
   }
@@ -561,7 +597,8 @@
     why.push("前24時間の雨：" + (r.rainPast >= 0.05 ? mm(r.rainPast) + "ミリ" : "なし") + (observed24h !== null ? "（アメダスの観測）" : "（予報モデル）"));
     why.push("明け方までの予報：雨 " + (r.rainAhead >= 0.05 ? mm(r.rainAhead) + "ミリ" : "なし") + (r.snowAhead > 0 ? "・雪 " + mm(r.snowAhead) + "cm" : ""));
     text.innerHTML = "<p>" + why.map(esc).join("<br>") + "</p>"
-      + (r.level ? "<p><b>地図の「前に凍った場所」（点線の印）を赤く囲んでいます。</b>橋の上・日陰の坂・北向きの道は先に凍ります。</p>" : "")
+      + (r.level ? "<p><b>地図の橋・陸橋をオレンジの太い線に、「前に凍った場所」（点線の印）を赤く囲んでいます。</b>橋の上・日陰の坂・北向きの道は先に凍ります。</p>"
+        : "<p>地図の灰色の太い線は橋・陸橋です。橋の上は周りより先に凍ります。</p>")
       + (r.frost ? "<p>雨はありませんが、0℃以下の予想です。橋の上や日陰は霜で滑ることがあります。</p>" : "")
       + "<p><small>決め方：濡れた道（前24時間か明け方までに雨・雪）で、明け方までの最低気温の予想が3℃以下なら「注意」、0℃以下なら「おそれ大」、雪の予報があれば「雪・凍結のおそれ」。晴れた夜の路面は気温より2〜3℃低くなりやすいためです。気温の観測点は市の外（5〜25km）なので、市全体の目安です。場所ごとの予報ではありません。</small></p>"
       + weatherSources();
@@ -573,12 +610,13 @@
     setTimeout(() => map.invalidateSize(), 50);
   }
   function weatherSources() {
-    return "<p><small>出典：気象庁アメダス（いまの気温・前24時間の雨）／ Open-Meteo（気象庁の予報モデル・CC BY 4.0）。CBIの試作で、気象庁や市の発表ではありません。</small></p>";
+    return "<p><small>出典：気象庁アメダス（いまの気温・前24時間の雨）／ Open-Meteo（気象庁の予報モデル・CC BY 4.0）／橋・陸橋の位置：© OpenStreetMap contributors（ODbL）。CBIの試作で、気象庁や市の発表ではありません。</small></p>";
   }
   // 目安が「注意」以上のときは、前に凍った場所の印を目立たせる
   function setIceLevel(level) {
     iceLevel = level;
     map.getContainer().classList.toggle("ice-alert", level >= 1);
+    styleBridges();
   }
   function syncWeather() {
     clearInterval(weatherTimer);
