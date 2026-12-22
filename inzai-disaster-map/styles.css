@@ -4535,3 +4535,31 @@ body:not([data-view="rain"]) .route-card { display: none; } /* 用途を切り�
   .fire-trend-bars li { grid-template-columns: 6.5em 1fr 5em; }
   .fire-trend-bars.is-ranked .ft-n small { display: block; margin-left: 0; line-height: 1.2; }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   🧊 凍結・雪（2026-12-22 雪の日・事業主決定A）：?mode=ice の用途。動きは ice-reports.js。
+   登録の帯は地図の下、記入欄は地図の上に重ねる。地図の中心の ＋ が登録する場所。
+   ───────────────────────────────────────────────────────────── */
+.view-tile.is-ice { --tile: #1f78c8; }
+.ice-mark { background: none; border: 0; }
+.ice-mark span { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid #1f78c8; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); font-size: 17px; line-height: 1; }
+.ice-mark.is-sns span { border-style: dashed; }
+.ice-mark.is-hidden span { opacity: .4; border-color: #888; }
+.ice-pop { font-size: 13px; line-height: 1.55; max-width: 260px; }
+.ice-pop small { color: #555; }
+.ice-btn { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid #1f78c8; background: #fff; color: #135a99; cursor: pointer; margin: 6px 6px 0 0; }
+.ice-btn.is-main { background: #1f78c8; color: #fff; font-weight: 700; }
+.ice-btn:disabled { opacity: .5; }
+.ice-bar { position: absolute; left: 8px; right: 8px; bottom: 26px; z-index: 1060; margin: 0 auto; max-width: 460px; box-sizing: border-box; background: rgba(255, 255, 255, .97); border: 1px solid #b9c4d3; border-left: 6px solid #1f78c8; border-radius: 12px; box-shadow: 0 2px 10px rgba(15, 30, 60, .25); padding: 8px 12px 10px; color: #16324f; }
+.ice-bar[hidden], .ice-sheet[hidden], .ice-cross[hidden] { display: none; }
+.ice-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.ice-count { font-size: 13px; color: #135a99; }
+.ice-msg { margin: 6px 0 0; font-size: 13px; color: #8a3b00; }
+.ice-cross { position: absolute; inset: 0; z-index: 1055; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.ice-cross-mark { font-size: 40px; font-weight: 700; color: #d0021b; text-shadow: 0 0 3px #fff, 0 0 6px #fff; transform: translateY(-2px); }
+.ice-sheet { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 1070; margin: 0 auto; max-width: 460px; box-sizing: border-box; background: rgba(255, 255, 255, .98); border: 1px solid #b9c4d3; border-left: 6px solid #1f78c8; border-radius: 12px; box-shadow: 0 2px 10px rgba(15, 30, 60, .25); padding: 8px 12px 10px; color: #16324f; font-size: 14px; }
+.ice-sheet-title { margin: 0 0 4px; font-weight: 700; }
+.ice-sheet-row { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 4px; }
+.ice-sheet-row input[type=text] { flex: 1; min-width: 0; font: inherit; padding: 7px 8px; border: 1px solid #b9c4d3; border-radius: 8px; }
+.ice-sheet-row select { font: inherit; padding: 4px; }
+.ice-sheet-note { margin: 6px 0 0; font-size: 12px; color: #555; }

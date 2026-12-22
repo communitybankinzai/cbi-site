@@ -1,0 +1,231 @@
+// 🧊 凍結・雪（?mode=ice）の層と、閲覧者が凍結・積雪の地点を登録する画面（2026-12-22 雪の日・事業主決定A「凍結専用の地点登録」）。
+// あとで凍結の機能だけを別の画面に切り分けられるよう、このファイルにまとめてある。app.js とのつながりは3か所だけ：
+//   1. VIEWS.ice（用途の定義）  2. toggleOverlay の "iceReports"（window.CbiIce.setLayer を呼ぶ）  3. 読み込み順（app.js の後）
+// 出すもの：閲覧者の登録（CiDAO /api/disaster/ice-reports）＋SNS・LINEオープンチャットの凍結の書き込み（sns-road-reports?cause=ice）
+// どちらも見た時刻（無ければ投稿時刻）から24時間だけ。登録は匿名で、端末ごとの番号だけを送る。
+(function () {
+  "use strict";
+  // config.js の APP_CONFIG は const なので window には載らない（window.APP_CONFIG では読めない）
+  const CFG = typeof APP_CONFIG !== "undefined" ? APP_CONFIG : {};
+  const ICE_ENDPOINT = String(CFG.iceReportsEndpoint || "https://cidao.vercel.app/api/disaster/ice-reports");
+  const SNS_ENDPOINT = String(CFG.snsRoadReportsEndpoint || "").trim();
+  const DEVICE_KEY = "inzai-ice-device-v1";
+  const MINE_KEY = "inzai-ice-mine-v1";      // 自分が送った記録（取り消しボタン用）：[{id, at}]
+  const UNDO_MS = 10 * 60 * 1000;
+  const SHOW_MS = 24 * 3600 * 1000;
+  const layer = L.layerGroup();
+  let citizen = [], sns = [], loadedAt = 0, timer = null, picking = false;
+
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function ago(iso) {
+    const ms = Date.now() - Date.parse(iso);
+    if (!Number.isFinite(ms)) return "";
+    const m = Math.max(0, Math.round(ms / 60000));
+    if (m < 60) return `${m}分前`;
+    const t = new Date(iso);
+    return `${Math.floor(m / 60)}時間前（${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}）`;
+  }
+  function deviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+        id = "ice_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    } catch { return ""; }
+  }
+  function mine() {
+    try { return (JSON.parse(localStorage.getItem(MINE_KEY) || "[]") || []).filter((r) => Date.now() - r.at < UNDO_MS); } catch { return []; }
+  }
+  function saveMine(list) { try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch { /* 取り消しが出ないだけ */ } }
+  function modKey() { try { return typeof moderationKey === "function" ? moderationKey() : ""; } catch { return ""; } }
+  function status(text) { const el = document.getElementById("ice-status"); if (el) el.textContent = text; }
+
+  function icon(glyph, cls) {
+    return L.divIcon({ className: `ice-mark ${cls}`, html: `<span>${glyph}</span>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+  }
+
+  function render() {
+    layer.clearLayers();
+    const now = Date.now();
+    const own = new Set(mine().map((r) => r.id));
+    let n = 0;
+    citizen.forEach((r) => {
+      if (now - Date.parse(r.observedAt) > SHOW_MS) return;
+      n++;
+      const snow = r.kind === "snow";
+      const undo = own.has(r.id) ? `<button type="button" class="ice-btn" data-ice-undo="${esc(r.id)}">送った記録を取り消す</button>` : "";
+      const mod = modKey() ? `<button type="button" class="ice-btn" data-ice-hide="${esc(r.id)}" data-hidden="${r.hidden ? 1 : 0}">${r.hidden ? "運営：表示に戻す" : "運営：伏せる"}</button>` : "";
+      L.marker([r.lat, r.lng], { icon: icon(snow ? "❄️" : "🧊", r.hidden ? "is-hidden" : "is-citizen"), zIndexOffset: 500 })
+        .bindPopup(`<div class="ice-pop"><strong>${snow ? "❄️ 積雪・圧雪" : "🧊 路面の凍結"}</strong>${r.hidden ? "（伏せ中）" : ""}<br>`
+          + `見た時刻：${esc(ago(r.observedAt))}<br>`
+          + (r.note ? `メモ：${esc(r.note)}<br>` : "")
+          + `<small>防災MAPを見た人の登録です（匿名・CBIや市は確認していません）。いまも凍っているとは限りません。</small>${undo}${mod}</div>`)
+        .addTo(layer);
+    });
+    sns.forEach((r) => {
+      if (r.unlocated || !Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return;
+      const t = r.observedAt || r.postedAt;
+      if (now - Date.parse(t) > SHOW_MS) return;
+      n++;
+      const ok = r.kind === "passed";
+      const from = r.platform === "line_openchat" ? "地域の交通情報のLINEオープンチャット" : ({ threads: "Threads", instagram: "Instagram", bluesky: "Bluesky" }[r.platform] || "SNS");
+      const link = r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">元の投稿を見る${r.imageNote ? "（写真あり）" : ""}</a><br>` : "";
+      if (Array.isArray(r.path) && r.path.length > 1) {
+        L.polyline(r.path, { color: ok ? "#2f7d32" : "#1f78c8", weight: 6, opacity: .7, dashArray: "8 6" }).addTo(layer);
+      }
+      L.marker([r.lat, r.lng], { icon: icon(ok ? "✅" : "🧊", "is-sns"), zIndexOffset: 400 })
+        .bindPopup(`<div class="ice-pop"><strong>${ok ? "✅ 凍結していないとの書き込み" : "🧊 凍結の書き込み"}</strong>（${esc(from)}）<br>`
+          + `${esc(r.locationName || r.sectionLabel || "")}<br>`
+          + (r.summary ? `${esc(r.summary)}<br>` : "")
+          + `書き込み：${esc(ago(r.postedAt))}<br>${link}`
+          + `<small>SNSの書き込みをAIが読み取った目安の場所です（未確認）。</small></div>`)
+        .addTo(layer);
+    });
+    status(n ? `直近24時間 ${n}件（登録 ${citizen.length}・SNS ${sns.filter((r) => !r.unlocated).length}）` : "直近24時間の凍結の情報はありません");
+    updateCount(n);
+  }
+
+  async function load(force) {
+    if (!force && Date.now() - loadedAt < 60_000) { render(); return; }
+    loadedAt = Date.now();
+    status("読み込み中…");
+    const key = modKey();
+    const get = async (url, useKey) => {
+      let res = await fetch(useKey && key ? `${url}${url.includes("?") ? "&" : "?"}all=1` : url, { cache: "no-store", headers: useKey && key ? { "x-moderation-key": key } : {} });
+      if (res.status === 403 && useKey && key) res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    };
+    const [a, b] = await Promise.allSettled([
+      get(ICE_ENDPOINT, true),
+      SNS_ENDPOINT ? get(`${SNS_ENDPOINT}?cause=ice`, false) : Promise.resolve({ reports: [] }),
+    ]);
+    if (a.status === "fulfilled") citizen = Array.isArray(a.value.reports) ? a.value.reports : [];
+    if (b.status === "fulfilled") sns = Array.isArray(b.value.reports) ? b.value.reports : [];
+    if (a.status === "rejected" && b.status === "rejected") { loadedAt = 0; status("読み込めませんでした"); console.error("凍結の情報の読み込みに失敗:", a.reason, b.reason); return; }
+    render();
+  }
+
+  function setLayer(on) {
+    if (on) {
+      layer.addTo(map);
+      load(false);
+      clearInterval(timer);
+      timer = setInterval(() => { if (map.hasLayer(layer)) load(true); }, 5 * 60 * 1000);
+    } else {
+      map.removeLayer(layer);
+      clearInterval(timer);
+    }
+  }
+
+  // ── 登録 ────────────────────────────────────────────────
+  const bar = document.createElement("div");
+  bar.className = "ice-bar";
+  bar.innerHTML = `<div class="ice-bar-row"><strong>🧊 凍結・雪を見たら登録</strong><span class="ice-count" id="ice-count"></span></div>`
+    + `<div class="ice-bar-row"><button type="button" class="ice-btn is-main" data-ice-act="here">📍 いる場所で登録</button>`
+    + `<button type="button" class="ice-btn" data-ice-act="pick">🗺 地図で場所を選ぶ</button></div>`
+    + `<p class="ice-msg" id="ice-msg" hidden></p>`;
+  const cross = document.createElement("div");
+  cross.className = "ice-cross";
+  cross.hidden = true;
+  cross.innerHTML = `<span class="ice-cross-mark" aria-hidden="true">＋</span>`;
+  const sheet = document.createElement("form");
+  sheet.className = "ice-sheet";
+  sheet.hidden = true;
+  sheet.innerHTML = `<p class="ice-sheet-title">地図の ＋ の場所を登録します（地図を動かして合わせてください）</p>`
+    + `<div class="ice-sheet-row"><label><input type="radio" name="ice-kind" value="ice" checked> 🧊 路面の凍結</label>`
+    + `<label><input type="radio" name="ice-kind" value="snow"> ❄️ 積雪・圧雪</label></div>`
+    + `<div class="ice-sheet-row"><label>見た時刻 <select name="ice-when"><option value="0">いま</option><option value="30">30分前</option><option value="60">1時間前</option><option value="120">2時間前</option><option value="180">3時間前</option><option value="360">6時間前</option></select></label></div>`
+    + `<div class="ice-sheet-row"><input type="text" name="ice-note" maxlength="120" placeholder="メモ（任意）例：橋の上がツルツル・日陰の坂"></div>`
+    + `<p class="ice-sheet-note">匿名で登録され、見た時刻から24時間だけ地図に出ます。お名前や家の場所は書かないでください。運転中は操作しないでください。</p>`
+    + `<div class="ice-sheet-row"><button type="submit" class="ice-btn is-main">この場所で登録</button><button type="button" class="ice-btn" data-ice-act="cancel">やめる</button></div>`;
+
+  function msg(text) { const el = bar.querySelector("#ice-msg"); el.hidden = !text; el.innerHTML = text || ""; }
+  function updateCount(n) { const el = bar.querySelector("#ice-count"); if (el) el.textContent = n ? `いま ${n}件` : ""; }
+  function startPick() {
+    picking = true;
+    cross.hidden = false;
+    sheet.hidden = false;
+    bar.hidden = true;
+    if (map.getZoom() < 15) map.setZoom(15);
+  }
+  function endPick() { picking = false; cross.hidden = true; sheet.hidden = true; syncBar(); }
+
+  bar.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-ice-act]")?.dataset.iceAct;
+    if (act === "pick") { msg(""); startPick(); }
+    if (act === "here") {
+      msg("いる場所を調べています…");
+      if (!navigator.geolocation) { msg("この端末では位置が取れません。「地図で場所を選ぶ」を使ってください。"); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { msg(""); map.setView([pos.coords.latitude, pos.coords.longitude], 17); startPick(); },
+        () => { msg("位置が取れませんでした。「地図で場所を選ぶ」を使ってください。"); },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    }
+  });
+  sheet.addEventListener("click", (e) => { if (e.target.closest("[data-ice-act='cancel']")) endPick(); });
+  sheet.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = map.getCenter();
+    const fd = new FormData(sheet);
+    const button = sheet.querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+      const res = await fetch(ICE_ENDPOINT, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          deviceId: deviceId(), kind: fd.get("ice-kind"), lat: c.lat, lng: c.lng,
+          observedAt: new Date(Date.now() - Number(fd.get("ice-when") || 0) * 60000).toISOString(), note: fd.get("ice-note") || "",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const why = { out_of_area: "印西市とその周りの場所だけ登録できます。", too_frequent: "続けて登録するときは1分あけてください。", observed_too_old: "24時間より前のことは登録できません。" }[data.error] || "登録できませんでした。時間をおいてもう一度お試しください。";
+        endPick(); msg(why); return;
+      }
+      citizen.unshift(data.report);
+      saveMine([...mine(), { id: data.report.id, at: Date.now() }]);
+      sheet.reset();
+      endPick();
+      if (!map.hasLayer(layer)) document.querySelector('[data-overlay="iceReports"]')?.click();
+      render();
+      msg("登録しました。間違えたときは、地図の印を押して10分以内なら取り消せます。");
+    } catch {
+      endPick(); msg("通信できませんでした。電波のよい所でもう一度お試しください。");
+    } finally { button.disabled = false; }
+  });
+
+  // 吹き出しの中のボタン（取り消し・運営の伏せる）
+  map.on("popupopen", (ev) => {
+    const root = ev.popup.getElement();
+    root?.querySelector("[data-ice-undo]")?.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.iceUndo;
+      const res = await fetch(`${ICE_ENDPOINT}?id=${encodeURIComponent(id)}&deviceId=${encodeURIComponent(deviceId())}`, { method: "DELETE" }).catch(() => null);
+      if (res && res.ok) { citizen = citizen.filter((r) => r.id !== id); saveMine(mine().filter((r) => r.id !== id)); map.closePopup(); render(); msg("取り消しました。"); }
+      else msg("取り消せませんでした（送ってから10分を過ぎると取り消せません）。");
+    });
+    root?.querySelector("[data-ice-hide]")?.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.iceHide, hidden = e.currentTarget.dataset.hidden !== "1";
+      const res = await fetch(`${ICE_ENDPOINT}?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json", "x-moderation-key": modKey() }, body: JSON.stringify({ hidden }) }).catch(() => null);
+      if (res && res.ok) { map.closePopup(); load(true); } else alert("切り替えられませんでした");
+    });
+  });
+
+  // 登録の帯は 🧊 凍結・雪 の用途のときだけ出す（用途は body の data-view。app.js の setView が書き換える）
+  function syncBar() { bar.hidden = picking || document.body.dataset.view !== "ice"; if (document.body.dataset.view !== "ice" && picking) endPick(); }
+  const container = map.getContainer();
+  container.appendChild(cross);
+  container.appendChild(sheet);
+  container.appendChild(bar);
+  // 地図の操作が帯や記入欄を押したときに地図まで伝わらないようにする
+  [bar, sheet].forEach((el) => { L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
+  new MutationObserver(syncBar).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+  syncBar();
+
+  window.CbiIce = { setLayer, reload: () => load(true) };
+  // app.js の読み込み中に用途が決まってチェックが入っていた場合（このファイルはまだ無かった）に追いつく
+  if (document.querySelector('[data-overlay="iceReports"]')?.checked) setLayer(true);
+})();

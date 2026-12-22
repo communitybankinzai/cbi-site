@@ -7,18 +7,18 @@
     <meta name="description" content="ハザードマップ、道路冠水想定、被害候補、写真確認を重ねて確認する印西市向け災害状況マップ">
     <link rel="icon" type="image/png" href="../assets/cbi-logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=20261207a">
+    <link rel="stylesheet" href="./styles.css?v=20261222ice">
   </head>
   <body data-view="gate">
     <!-- 2026-10-24 事業主指示「スマホで使いにくい」：開いたら最初に「何を見るか」を選び、その情報だけの地図を画面いっぱいに出す。
          ?mode= で用途が決まっているとき（と、従来の埋め込み・運営・位置指定のURL）は入口を出さず、最初の描画から地図にする。
-         用途の一覧は app.js の VIEWS と同じ（all／rain／fire／quake／road／infra／shelter／cyber）。変えるときは両方そろえること。 -->
+         用途の一覧は app.js の VIEWS と同じ（all／rain／fire／quake／road／ice／infra／shelter／cyber）。変えるときは両方そろえること。 -->
     <script>
       (function () {
         try {
           var q = new URLSearchParams(location.search);
           var m = q.get("mode");
-          if (["all", "rain", "fire", "quake", "road", "infra", "shelter", "cyber"].indexOf(m) < 0) {
+          if (["all", "rain", "fire", "quake", "road", "ice", "infra", "shelter", "cyber"].indexOf(m) < 0) {
             m = (q.get("embed") === "1" || q.get("view") === "public" || q.get("ops") === "1" || q.has("lat") || q.has("lon") || q.has("zoom")) ? "all" : null;
           }
           if (m) {
@@ -48,6 +48,7 @@
           <a class="view-tile is-shelter" href="?mode=shelter" data-view="shelter"><span class="view-tile-icon" aria-hidden="true">🏫</span><span class="view-tile-name">避難・避難所</span><span class="view-tile-note">避難所の場所を地図で見る。浸水の想定も重ねられます</span></a>
           <a class="view-tile is-rain" href="?mode=rain" data-view="rain"><span class="view-tile-badge" title="公式のオープンデータに加えて、CBIが集めた記録（通れた道のGPS記録・SNSの通行情報など）を載せています">CBI独自を含む</span><span class="view-tile-icon" aria-hidden="true">🌧</span><span class="view-tile-name">雨・冠水・<br>浸水・土砂</span><span class="view-tile-note">雨雲、冠水した道・通れた道（記録もここ）、浸水・土砂の想定</span></a>
           <a class="view-tile is-road" href="?mode=road" data-view="road"><span class="view-tile-icon" aria-hidden="true">🚧</span><span class="view-tile-name">通行止め</span><span class="view-tile-note">役所が発表した通行止め・規制</span></a>
+          <a class="view-tile is-ice" href="?mode=ice" data-view="ice"><span class="view-tile-badge" title="閲覧者の登録と、SNS・LINEオープンチャットの書き込みです（未確認）">CBI独自</span><span class="view-tile-icon" aria-hidden="true">🧊</span><span class="view-tile-name">凍結・雪</span><span class="view-tile-note">路面の凍結・積雪の場所。見た場所をその場で登録できます</span></a>
           <a class="view-tile is-fire" href="?mode=fire" data-view="fire"><span class="view-tile-icon" aria-hidden="true">🔥</span><span class="view-tile-name">消防</span><span class="view-tile-note">火災・事故・救急の消防情報</span></a>
           <a class="view-tile is-quake" href="?mode=quake" data-view="quake"><span class="view-tile-icon" aria-hidden="true">🌍</span><span class="view-tile-name">地震</span><span class="view-tile-note">全国の最新の地震と、印西市の震度</span></a>
           <a class="view-tile is-infra" href="?mode=infra" data-view="infra"><span class="view-tile-icon" aria-hidden="true">⚡</span><span class="view-tile-name">停電・鉄道</span><span class="view-tile-note">停電の範囲と、鉄道の運休・遅れ</span></a>
@@ -346,6 +347,8 @@
                     <span><span class="sns-road-swatch is-blocked"></span>通れない（SNS）</span>
                     <span><span class="sns-road-swatch is-cleared"></span>通行止め解除（SNS）</span>
                   </div>
+                  <!-- 2026-12-22：🧊 凍結・雪の用途の層。中身は ice-reports.js -->
+                  <label class="live-layer-label"><input type="checkbox" data-overlay="iceReports"> <span class="layer-name">🧊 路面の凍結・積雪（閲覧者の登録とSNS・未確認）<span id="ice-status">ONにすると読み込みます</span></span></label>
                 </div>
               </details>
 
@@ -2116,7 +2119,8 @@
     <script defer src="../assets/cbi-content-tracking.js?v=20260910-1"></script>
     <script src="./config.js?v=20261126b"></script>
     <script src="./road-record-editor.js?v=20260925y"></script>
-    <script src="./app.js?v=20261222ice"></script>
+    <script src="./app.js?v=20261222ice2"></script>
+    <script src="./ice-reports.js?v=20261222b"></script>
     <script src="./route-check.js?v=20261127d"></script>
     <!-- 2026-09-28 事業主決定A：どの機能が押されたかを数える（機能の名前と回数だけ・閉じるときに1回送る・data.html に記載） -->
     <script defer src="../assets/cbi-feature-usage.js?v=20260928a"></script>
