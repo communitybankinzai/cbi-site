@@ -505,11 +505,14 @@
   //   ・予報に雪がある → 雪・凍結のおそれ（2）
   //   ・前24時間に雨か雪があった、または明け方までに降る予報 かつ 明け方までの最低気温の予報が0℃以下 → 凍結のおそれ大（2）
   //   ・同じく濡れていて最低気温が3℃以下 → 凍結に注意（1）
+  //   ・雨がなくても、明け方までに「気温2℃以下・雲30%以下・風 秒速3m以下・湿度80%以上（予報か、いまのアメダスで90%以上）」が重なる時間がある
+  //     → 霜に注意（1）（2026-12-23 事業主決定A。晴れて風の弱い夜は路面が冷え、橋の上・日陰に霜が付く）
   //   ・それ以外 → 目安なし（0）。乾いていても0℃以下なら、橋の上や日陰の霜に気をつける一言を添える
   // 気温の観測点は5〜25kmおきなので、目安は市全体で1つ（市内を細かく塗り分けない）。2以上・1以上のときは「前に凍った場所」の印を目立たせる
   const TEMP_STATIONS = [{ code: "45061", name: "我孫子" }, { code: "45116", name: "佐倉" }, { code: "40426", name: "龍ケ崎" }, { code: "45121", name: "成田" }];
-  const FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude=35.8326&longitude=140.1456&hourly=temperature_2m,precipitation,snowfall&past_days=1&forecast_days=2&timezone=Asia%2FTokyo&models=jma_seamless";
+  const FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude=35.8326&longitude=140.1456&hourly=temperature_2m,precipitation,snowfall,cloud_cover,wind_speed_10m,relative_humidity_2m&wind_speed_unit=ms&past_days=1&forecast_days=2&timezone=Asia%2FTokyo&models=jma_seamless";
   const WET_MM = 0.5;
+  const FROST = { tempMax: 2, cloudMax: 30, windMax: 3, rhMin: 80, obsRhMin: 90 };
   let weatherTimer = null, weatherAt = 0, iceLevel = 0;
   const amedasNum = (entry, key) => (entry && Array.isArray(entry[key]) && entry[key][1] === 0 && Number.isFinite(entry[key][0]) ? entry[key][0] : null);
 
@@ -521,7 +524,7 @@
     return end;
   }
   // 予報と観測から目安を決める（画面に出す前の計算だけ。試しやすいよう外にも出す）
-  function judgeIce({ now, hours, observed24h }) {
+  function judgeIce({ now, hours, observed24h, observedRh = null }) {
     const end = untilMorning(now);
     const ahead = hours.filter((h) => h.ms >= now - 3600 * 1000 && h.ms <= end);
     const temps = ahead.map((h) => h.t).filter(Number.isFinite);
@@ -536,7 +539,13 @@
     if (minT !== null && snowAhead > 0) { level = 2; label = "雪・凍結のおそれ"; }
     else if (minT !== null && wet && minT <= 0) { level = 2; label = "凍結のおそれ大"; }
     else if (minT !== null && wet && minT <= 3) { level = 1; label = "凍結に注意"; }
-    return { level, label, minT, minAt, rainPast, rainAhead, snowAhead, wet, end, frost: level === 0 && minT !== null && minT <= 0 };
+    // 霜：晴れて風が弱く、湿った冷え込み（雲・風・湿度が予報に無い時間は数えない）
+    const frostHours = ahead.filter((h) => Number.isFinite(h.t) && h.t <= FROST.tempMax
+      && Number.isFinite(h.c) && h.c <= FROST.cloudMax && Number.isFinite(h.w) && h.w <= FROST.windMax
+      && ((Number.isFinite(h.rh) && h.rh >= FROST.rhMin) || (observedRh !== null && observedRh >= FROST.obsRhMin)));
+    if (level === 0 && frostHours.length) { level = 1; label = "霜に注意（橋の上・日陰）"; }
+    const frostSpan = frostHours.length ? [frostHours[0].ms, frostHours[frostHours.length - 1].ms] : null;
+    return { level, label, minT, minAt, rainPast, rainAhead, snowAhead, wet, end, frostSpan, frost: level === 0 && minT !== null && minT <= 0 };
   }
   const hm = (ms) => { const t = new Date(ms + 9 * 3600 * 1000); return t.getUTCHours() + ":" + String(t.getUTCMinutes()).padStart(2, "0"); };
   const mm = (v) => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
@@ -564,12 +573,14 @@
       })(),
     ]);
     const now = Date.now();
-    let observed24h = null, line = "🌡 いまの気温を取得できませんでした", allTemps = "";
+    let observed24h = null, observedRh = null, line = "🌡 いまの気温を取得できませんでした", allTemps = "";
     if (obs.status === "fulfilled") {
       const rows = TEMP_STATIONS.map((st) => ({ ...st, t: amedasNum(obs.value.data[st.code], "temp"), p24: amedasNum(obs.value.data[st.code], "precipitation24h") }));
       const shown = rows.filter((r) => r.t !== null);
       const p24 = rows.map((r) => r.p24).filter((v) => v !== null);
       observed24h = p24.length ? Math.max(...p24) : null;
+      const rhs = TEMP_STATIONS.map((st) => amedasNum(obs.value.data[st.code], "humidity")).filter((v) => v !== null);
+      observedRh = rhs.length ? Math.max(...rhs) : null;
       // 帯には近い2か所（我孫子・佐倉）だけ。4か所すべては「くわしく」に出す（スマホで1行に収めるため）
       if (shown.length) line = "🌡 いま " + shown.slice(0, 2).map((r) => r.name + " " + r.t.toFixed(1) + "℃").join("・") + "（" + hm(obs.value.at) + "）";
       allTemps = "いまの気温（" + hm(obs.value.at) + "・アメダス）：" + rows.map((r) => r.name + " " + (r.t === null ? "－" : r.t.toFixed(1) + "℃")).join("・");
@@ -586,8 +597,9 @@
     }
     const h = fc.value.hourly;
     // Open-Meteo の時刻は日本時間の「YYYY-MM-DDTHH:MM」（タイムゾーンの印なし）
-    const hours = h.time.map((t, i) => ({ ms: Date.parse(t + ":00+09:00"), t: h.temperature_2m[i], p: h.precipitation[i], s: h.snowfall[i] }));
-    const r = judgeIce({ now, hours, observed24h });
+    const hours = h.time.map((t, i) => ({ ms: Date.parse(t + ":00+09:00"), t: h.temperature_2m[i], p: h.precipitation[i], s: h.snowfall[i],
+      c: h.cloud_cover?.[i], w: h.wind_speed_10m?.[i], rh: h.relative_humidity_2m?.[i] }));
+    const r = judgeIce({ now, hours, observed24h, observedRh });
     const span = new Date(now + 9 * 3600 * 1000).getUTCHours() < 9 ? "けさ9時まで" : "今夜〜明朝";
     verdict.textContent = "🧊 " + span + "：" + r.label
       + (r.minT !== null ? "（最低 " + r.minT.toFixed(1) + "℃ の予想" + (r.minAt ? "・" + hm(r.minAt) + "ごろ" : "") + "）" : "");
@@ -595,12 +607,13 @@
     setIceLevel(r.level);
     const why = allTemps ? [allTemps] : [];
     why.push("前24時間の雨：" + (r.rainPast >= 0.05 ? mm(r.rainPast) + "ミリ" : "なし") + (observed24h !== null ? "（アメダスの観測）" : "（予報モデル）"));
+    if (r.frostSpan) why.push("霜の出やすい時間：" + hm(r.frostSpan[0]) + "〜" + hm(r.frostSpan[1]) + "ごろ（晴れ・風が弱い・湿った冷え込み）");
     why.push("明け方までの予報：雨 " + (r.rainAhead >= 0.05 ? mm(r.rainAhead) + "ミリ" : "なし") + (r.snowAhead > 0 ? "・雪 " + mm(r.snowAhead) + "cm" : ""));
     text.innerHTML = "<p>" + why.map(esc).join("<br>") + "</p>"
       + (r.level ? "<p><b>地図の橋・陸橋をオレンジの太い線に、「前に凍った場所」（点線の印）を赤く囲んでいます。</b>橋の上・日陰の坂・北向きの道は先に凍ります。</p>"
         : "<p>地図の灰色の太い線は橋・陸橋です。橋の上は周りより先に凍ります。</p>")
       + (r.frost ? "<p>雨はありませんが、0℃以下の予想です。橋の上や日陰は霜で滑ることがあります。</p>" : "")
-      + "<p><small>決め方：濡れた道（前24時間か明け方までに雨・雪）で、明け方までの最低気温の予想が3℃以下なら「注意」、0℃以下なら「おそれ大」、雪の予報があれば「雪・凍結のおそれ」。晴れた夜の路面は気温より2〜3℃低くなりやすいためです。気温の観測点は市の外（5〜25km）なので、市全体の目安です。場所ごとの予報ではありません。</small></p>"
+      + "<p><small>決め方：濡れた道（前24時間か明け方までに雨・雪）で、明け方までの最低気温の予想が3℃以下なら「注意」、0℃以下なら「おそれ大」、雪の予報があれば「雪・凍結のおそれ」。雨がなくても、気温2℃以下・雲30%以下・風 秒速3m以下・湿度が高い時間が明け方までにあれば「霜に注意」。晴れた夜の路面は気温より2〜3℃低くなりやすいためです。気温の観測点は市の外（5〜25km）なので、市全体の目安です。場所ごとの予報ではありません。</small></p>"
       + weatherSources();
     refitMap();
   }
