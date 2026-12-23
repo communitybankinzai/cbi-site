@@ -6432,11 +6432,14 @@ const RAIL_OPERATOR_LINKS = [
   { label: "北総線", url: "https://www.hokuso-railway.co.jp/train_info/" },
   { label: "スカイアクセス線（京成）", url: "https://www.keisei.co.jp/traininfo/index.php" }
 ];
+// 電車がいまどこを走っているか（京成・北総・芝山。JRは入っていない）。これもリンクだけ（2026-12-23 事業主決定A）
+const RAIL_POSITION_URL = "https://zaisen.tid-keisei.jp/html/zaisen.html";
 
 function railOperatorLinksHtml() {
   return `<div class="rail-status-links">最新の運行情報：` +
     RAIL_OPERATOR_LINKS.map(link => `<a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)} ↗</a>`).join("・") +
-    `</div>`;
+    `</div>` +
+    `<div class="rail-status-links">電車の今の位置：<a href="${escapeAttribute(RAIL_POSITION_URL)}" target="_blank" rel="noopener noreferrer">京成・北総の走行位置 ↗</a>（「路線選択」で「成田スカイアクセス線・北総線」）</div>`;
 }
 
 // 表示欄が運休の文だけなら空にする（ほかの層の案内が入っていたら触らない）
