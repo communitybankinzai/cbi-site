@@ -4171,9 +4171,26 @@ function initMapLegend() {
       .map(node => node.getBoundingClientRect().right - mapLeft);
     return Math.round(Math.max(4, ...rights));
   };
+  // 左のボタンを避けた分だけ幅が足りなくなり、幅375px の画面で右端が約16px 切れていた（2026-12-23）。
+  // 残りの幅に収まるよう、吹き出しの幅の上限を下げる。中身は作り直さない（popup.update() はボタンの動作や読み込み済みの表示を消す）
+  const fitPopupWidth = (popup, left) => {
+    const el = popup.getElement?.();
+    const content = el?.querySelector(".leaflet-popup-content");
+    if (!content || typeof popup._updateLayout !== "function") return;
+    popup._baseMaxWidth ??= popup.options.maxWidth;
+    const right = L.point(popup.options.autoPanPaddingBottomRight || popup.options.autoPanPadding).x;
+    const frame = el.offsetWidth - content.offsetWidth;   // 吹き出しの枠と余白
+    const room = map.getSize().x - left - right - frame;
+    const next = window.matchMedia("(max-width: 820px)").matches ? Math.max(200, Math.min(popup._baseMaxWidth, room)) : popup._baseMaxWidth;
+    if (next === popup.options.maxWidth) return;
+    popup.options.maxWidth = next;
+    popup._updateLayout();
+    popup._updatePosition();
+  };
   map.on("popupopen", event => {
     const popup = event.popup;
     setTimeout(() => {
+      fitPopupWidth(popup, leftControlsRightInMap() + 6);
       popup.options.autoPanPaddingTopLeft = L.point(leftControlsRightInMap() + 6, Math.round(coverBottomInMap()) + 10);
       popup.options.autoPan = true;
       if (typeof popup._adjustPan === "function") popup._adjustPan();
@@ -10013,7 +10030,8 @@ function setUndoLink(id) {
 // ② 吹き出しが地図の上端に収まるよう地図が動くと、吹き出しの下（「✏ この記録を直す」など）が帯の裏に入っていた → 帯の上に収める
 function quickRecordBarRect() {
   const bar = document.getElementById("quick-record-bar");
-  if (!bar || bar.hidden || bar.classList.contains("view-off") || getComputedStyle(bar).position !== "fixed") return null;
+  // 開いた枠は画面に固定、畳んだボタンは地図の右下（地図と一緒に動く）。PC では避けなくてよい
+  if (!bar || bar.hidden || bar.classList.contains("view-off") || !window.matchMedia("(max-width: 820px)").matches) return null;
   const rect = bar.getBoundingClientRect();
   return rect.height > 0 ? rect : null;
 }
