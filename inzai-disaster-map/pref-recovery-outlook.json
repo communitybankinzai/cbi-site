@@ -2,25 +2,25 @@
  "source": {
   "name": "千葉県 県管理道路の被災箇所の状況と復旧見込み（位置図付き）",
   "url": "https://www.pref.chiba.lg.jp/doukan/douroiji/kiseijyouhou.html",
-  "pdf": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi65.pdf",
-  "asOf": "2026-12-22",
-  "published": "2026-12-22",
-  "pdfSha256": "abdeaff5814bb5656f7d0565be8a404346093b9d89278b6f1ac12d5fe9f7e077",
-  "asOfIso": "2026-12-22T14:00:00+09:00"
+  "pdf": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi66.pdf",
+  "asOf": "2026-12-23",
+  "published": "2026-12-23",
+  "pdfSha256": "1d0410b9610da63bb0ce817e619bb7e655a27ca264141a41efca3d085e31e6ff",
+  "asOfIso": "2026-12-23T14:00:00+09:00"
  },
  "event": {
   "name": "2026年9月22日の大雨（台風25号）",
   "closedFrom": "2026-09-22",
   "basis": "県の発表「全面通行止め箇所の推移」の起点（9月22日 133区間）。区間ごとの開始日は県の資料に無いため、全区間の開始を9/22として扱う"
  },
- "pdfPagesFor": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi65.pdf",
+ "pdfPagesFor": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi66.pdf",
  "note": "県の発表PDF（写真に路線・場所・復旧見込みを焼き込んだもの）からCBIが書き起こした。位置は市町村＋地名を国土地理院の住所検索で引いた町名の代表点で、被災箇所そのものではない（数百m〜数kmずれる）。scale: large=大規模（復旧まで1か月以上）/medium=中規模（1か月程度）/small=小規模（1〜3週間・土砂撤去中など）。status と clearedAt は毎時の見張り（pipeline/build_pref_recovery.py）が県の規制状況図の赤線と突き合わせて更新する。closedFrom は通行止めの開始日で、2026年9月22日の大雨で全面通行止めとなった時点（県の「全面通行止め箇所の推移」の起点）を全区間に当てており、県の資料に開始日が無い区間は null（不明）とした。firstSeen は、CBIがその区間を県の発表で最初に確認した日で、通行止めの開始日ではない。pdfPage は、その区間の写真と位置図が載っている県のPDF（10/8版 fukkyumitoshi5.pdf）のページ番号で、写真は転載せずこのページへのリンクで案内する。",
  "legend": {
   "large": "大規模（復旧までに1か月以上）",
   "medium": "中規模（復旧までに1か月程度）",
   "small": "小規模（復旧までに1〜3週間程度）"
  },
- "updatedAt": "2026-12-22T19:27:33+09:00",
+ "updatedAt": "2026-12-23T17:58:02+09:00",
  "watch": {
   "pdfUrl": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/kisei10.pdf",
   "pdfSha256": "1b486e6ce9c7e37ebb7cf8a5c4736b79c2322c88e11894fb2ce5de6ab3bb3875",
@@ -32,9 +32,9 @@
   "lastSuccessAsOfIso": "2026-10-03T17:00:00+09:00",
   "judgeStoppedSince": "2026-10-04T14:42:28+09:00",
   "press": {
-   "sha256": "abdeaff5814bb5656f7d0565be8a404346093b9d89278b6f1ac12d5fe9f7e077",
-   "checkedAt": "2026-12-22T19:27:00+09:00",
-   "autoAppliedAt": "2026-12-22T19:27:00+09:00"
+   "sha256": "1d0410b9610da63bb0ce817e619bb7e655a27ca264141a41efca3d085e31e6ff",
+   "checkedAt": "2026-12-23T17:57:29+09:00",
+   "autoAppliedAt": "2026-12-23T17:57:29+09:00"
   },
   "figures": [
    {
@@ -86,28 +86,28 @@
    "ok": false,
    "reason": "位置図を読めませんでした（分割図（1/3）：図が見つかりません／分割図（2/3）：図が見つかりません／分割図（3/3）：図が見つかりません）",
    "figures": [],
-   "sha256": "abdeaff5814bb5656f7d0565be8a404346093b9d89278b6f1ac12d5fe9f7e077",
-   "checkedAt": "2026-12-22T19:27:33+09:00"
+   "sha256": "1d0410b9610da63bb0ce817e619bb7e655a27ca264141a41efca3d085e31e6ff",
+   "checkedAt": "2026-12-23T17:58:02+09:00"
   },
   "pressAuto": {
    "cards": 59,
-   "cleared": 44,
-   "active": 15,
+   "cleared": 46,
+   "active": 13,
    "unmatched": [
     "主)君津川線 君津市東粟倉"
    ],
    "missing": [],
    "fuzzy": [
-    "409 袖夕浦市大鳥居 → 袖ケ浦市大鳥居（1.00）",
+    "409 袖竹浦市大鳥居 → 袖ケ浦市大鳥居（1.00）",
     "13 長柄町針竹谷 → 長柄町針ケ谷（1.00）",
     "143 袖夕浦市川原井 → 袖ケ浦市川原井（1.00）",
-    "147 長柄町針个谷 → 長柄町針ケ谷（1.00）",
     "148 市原市平藏 → 市原市平蔵（1.00）",
     "287 袖夕浦市藏波 → 袖ケ浦市蔵波（1.00）",
     "163 富津市楼井 → 富津市桜井（1.00）",
     "185 南房市富浦町大津 → 南房総市富浦町大津（0.94）",
     "269 君津市大新田 → 君津市大鷲新田（0.92）",
     "287 袖浦市久保田 → 袖ケ浦市久保田（0.92）",
+    "147 長柄町針谷 → 長柄町針ケ谷（0.91）",
     "160 市原市給外 → 市原市飯給 外（0.91）",
     "143 袖浦市上泉 → 袖ケ浦市上泉（0.91）",
     "409 袖浦市林 → 袖ケ浦市林（0.89）",
@@ -117,20 +117,20 @@
     "182 富津市志 → 富津市志駒（0.89）",
     "24 君津市 → 君津市笹（0.86）",
     "168 木更津市市野久 → 木更津市市野々（0.86）",
+    "33 袖浦市の口 → 袖ケ浦市滝の口（0.83）",
     "171 市原市德氏外 → 市原市徳氏 外（0.83）",
     "21 茂原市大尺 → 茂原市大沢（0.80）",
     "81 君津市黄和田灶 → 君津市黄和田畑 外（0.80）",
-    "163 君津市福网 → 君津市福岡（0.80）",
-    "33 袖浦市潼の口 → 袖ケ浦市滝の口（0.77）"
+    "163 君津市福网 → 君津市福岡（0.80）"
    ],
    "ocr": true,
-   "asOfIso": "2026-12-22T14:00:00+09:00",
+   "asOfIso": "2026-12-23T14:00:00+09:00",
    "ok": true,
    "reason": null,
-   "changes": 1,
-   "sha256": "abdeaff5814bb5656f7d0565be8a404346093b9d89278b6f1ac12d5fe9f7e077",
-   "url": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi65.pdf",
-   "checkedAt": "2026-12-22T19:27:00+09:00"
+   "changes": 2,
+   "sha256": "1d0410b9610da63bb0ce817e619bb7e655a27ca264141a41efca3d085e31e6ff",
+   "url": "https://www.pref.chiba.lg.jp/doukan/douroiji/documents/fukkyumitoshi66.pdf",
+   "checkedAt": "2026-12-23T17:57:29+09:00"
   }
  },
  "items": [
@@ -365,7 +365,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.48843,
@@ -614,7 +614,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.52622,
@@ -800,11 +800,11 @@
    "lat": 35.35574,
    "lon": 139.91036,
    "geocode": "千葉県木更津市小浜",
-   "status": "active",
-   "clearedAt": null,
+   "status": "cleared",
+   "clearedAt": "2026-12-23T00:00:00+09:00",
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点のPDF）で通行止め解除",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.3558,
@@ -815,7 +815,9 @@
    "judgedAtIso": "2026-10-03T17:00:00+09:00",
    "closedFrom": "2026-09-22",
    "firstSeen": "2026-10-01",
-   "pdfPage": 5
+   "pdfPage": 5,
+   "clearedBy": "announced",
+   "clearedDate": "2026-12-23"
   },
   {
    "id": "90-君津市-坂田",
@@ -830,11 +832,11 @@
    "lat": 35.34253,
    "lon": 139.88515,
    "geocode": "千葉県君津市坂田",
-   "status": "active",
-   "clearedAt": null,
+   "status": "cleared",
+   "clearedAt": "2026-12-23T00:00:00+09:00",
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点のPDF）で通行止め解除",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.34704,
@@ -845,7 +847,9 @@
    "judgedAtIso": "2026-10-03T17:00:00+09:00",
    "closedFrom": "2026-09-22",
    "firstSeen": "2026-10-01",
-   "pdfPage": 5
+   "pdfPage": 5,
+   "clearedBy": "announced",
+   "clearedDate": "2026-12-23"
   },
   {
    "id": "93-君津市-大野台",
@@ -864,7 +868,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.2652,
@@ -894,7 +898,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.46682,
@@ -1079,7 +1083,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.44255,
@@ -1141,7 +1145,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.32404,
@@ -1171,7 +1175,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.26518,
@@ -1359,7 +1363,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.36842,
@@ -1480,7 +1484,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.31154,
@@ -1542,7 +1546,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 800,
    "mark": {
     "lat": 35.18118,
@@ -1603,7 +1607,7 @@
    "status": "active",
    "clearedAt": null,
    "clearedFigure": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "mark": {
     "lat": 35.07184,
     "lon": 139.88647,
@@ -1723,7 +1727,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.46389,
@@ -1753,7 +1757,7 @@
    "clearedAt": null,
    "clearedFigure": null,
    "nearestRedLineM": null,
-   "watch": "県の発表（12月22日14時時点）で規制中",
+   "watch": "県の発表（12月23日14時時点）で規制中",
    "watchRadiusM": 3500,
    "mark": {
     "lat": 35.45646,
