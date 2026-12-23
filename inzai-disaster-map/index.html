@@ -7,7 +7,7 @@
     <meta name="description" content="ハザードマップ、道路冠水想定、被害候補、写真確認を重ねて確認する印西市向け災害状況マップ">
     <link rel="icon" type="image/png" href="../assets/cbi-logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=20261223frost1">
+    <link rel="stylesheet" href="./styles.css?v=20261223rec1">
   </head>
   <body data-view="gate">
     <!-- 2026-10-24 事業主指示「スマホで使いにくい」：開いたら最初に「何を見るか」を選び、その情報だけの地図を画面いっぱいに出す。
@@ -838,7 +838,7 @@
             <textarea id="feedback-body" rows="4" maxlength="500" placeholder="例：線が細くてスマホで押しにくい／○○の情報も見たい" aria-label="要望の本文"></textarea>
             <p class="feedback-count"><span id="feedback-count">0</span> / 500字</p>
             <label class="feedback-place"><input type="checkbox" id="feedback-with-place" checked> いま表示している地図の場所を添える（現在地ではなく、地図の真ん中の位置です）</label>
-            <p class="feedback-warn">名前・電話番号・住所は書かないでください。<span data-views="rain"><br>冠水や通れない道の報告は、地図の下の「🚫 通れない道を追加」からお願いします。</span></p>
+            <p class="feedback-warn">名前・電話番号・住所は書かないでください。<span data-views="rain"><br>冠水や通れない道の報告は、地図の右下の「✏ 道を記録」→「🚫 通れない道を追加」からお願いします。</span></p>
             <div class="range-actions">
               <button type="button" id="feedback-send">送る</button>
               <button type="button" id="feedback-close">閉じる</button>
@@ -930,7 +930,11 @@
               <button type="button" id="rain-clear">解除</button>
             </div>
           </div>
-          <div class="quick-record-bar" id="quick-record-bar" data-views="rain" aria-label="通れない・通れたを記録">
+          <!-- 2026-12-23 事業主決定：地図を見るだけの人の邪魔になるので、ふだんは右下のボタン1つに畳む（開閉は app.js の setQuickRecordOpen） -->
+          <div class="quick-record-bar is-collapsed" id="quick-record-bar" data-views="rain" role="group" aria-label="通れない・通れたを記録">
+            <button type="button" class="quick-record-toggle" id="quick-record-toggle" aria-expanded="false" aria-controls="quick-record-body">✏ 道を記録</button>
+            <div class="quick-record-body" id="quick-record-body">
+            <button type="button" class="quick-record-close" id="quick-record-close" aria-label="記録のボタンを閉じる">✕</button>
             <!-- 2026-09-28 事業主：「差を生む」ではなく「このやり方なので市民の多くの記録が必要」と伝える。ボタンの下だとスマホで地図の出典表示（右下）と重なるので上に置く -->
             <p class="quick-record-why">記録が増えるほど、「どれくらい降ると通れなくなるか」の目安が正確になります。</p>
             <div class="quick-record-buttons">
@@ -942,6 +946,7 @@
             <p class="quick-record-status" id="quick-record-status" role="status">地図の道をタップしてなぞる → 完了（GPS不要）</p>
             <p class="quick-undo" id="quick-undo" hidden></p>
             <div id="quick-geo-guide" hidden></div>
+            </div>
           </div>
           <!-- ⛰ 標高の断面図（2026-09-22） -->
           <section class="profile-panel" id="profile-panel" aria-label="標高の断面図" hidden>
@@ -2132,7 +2137,7 @@
     <script defer src="../assets/cbi-content-tracking.js?v=20260910-1"></script>
     <script src="./config.js?v=20261126b"></script>
     <script src="./road-record-editor.js?v=20260925y"></script>
-    <script src="./app.js?v=20261223train1"></script>
+    <script src="./app.js?v=20261223rec1"></script>
     <script src="./ice-reports.js?v=20261223slope1"></script>
     <script src="./route-check.js?v=20261222mobile1"></script>
     <!-- 2026-09-28 事業主決定A：どの機能が押されたかを数える（機能の名前と回数だけ・閉じるときに1回送る・data.html に記載） -->

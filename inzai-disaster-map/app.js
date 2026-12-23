@@ -9567,6 +9567,7 @@ function startCitizenRoadDrawing(kind) {
     setPassedRoadRecordStatus("入力中の場所・区間を確定または取り消してから記録してください。", "error");
     return;
   }
+  setQuickRecordOpen(false); // なぞり終えたら結果の文と一緒に開く。取り消したら畳んだまま
   citizenRoadDraft.active = true;
   citizenRoadDraft.kind = kind;
   citizenRoadDraft.points = [];
@@ -9682,7 +9683,7 @@ function closeCitizenRoadDrawing() {
   document.getElementById("map-pane").classList.remove("is-citizen-drawing");
   document.body.classList.remove("citizen-road-editing");
   scheduleMapResize();
-  document.getElementById(citizenRoadDraft.kind === "blocked" ? "quick-blocked-btn" : citizenRoadDraft.kind === "profile" ? "quick-profile-btn" : "quick-passed-btn")?.focus({ preventScroll: true });
+  document.getElementById("quick-record-toggle")?.focus({ preventScroll: true });
 }
 
 async function finishCitizenRoadDrawing() {
@@ -10016,9 +10017,23 @@ function quickRecordBarRect() {
   const rect = bar.getBoundingClientRect();
   return rect.height > 0 ? rect : null;
 }
+// 記録のボタンを畳む／開く（2026-12-23 事業主決定：見るだけの人の邪魔をしない）。
+// 送った結果・エラー・「取り消す」はこの中に出るので、setPassedRoadRecordStatus が文を出すときは自動で開く
+function setQuickRecordOpen(open, focus = false) {
+  const bar = document.getElementById("quick-record-bar");
+  const toggle = document.getElementById("quick-record-toggle");
+  if (!bar || !toggle) return;
+  bar.classList.toggle("is-collapsed", !open);
+  toggle.setAttribute("aria-expanded", String(open));
+  if (focus) document.getElementById(open ? "quick-blocked-btn" : "quick-record-toggle")?.focus({ preventScroll: true });
+  // 枠の高さだけ上げている左下の見出しを測り直す
+  try { placePrefKiseiBadge(); placeFireWatchBadge(); } catch { /* 準備前 */ }
+}
 function syncQuickBarSpace() {
   // 地図の下端が帯より下にあるぶんだけ持ち上げる（ページを送ると変わるので、スクロールのたびに測り直す）
-  const rect = quickRecordBarRect();
+  // 畳んだボタンは出典の上に置いてあるので、持ち上げない
+  const collapsed = document.getElementById("quick-record-bar")?.classList.contains("is-collapsed");
+  const rect = collapsed ? null : quickRecordBarRect();
   const mapRect = map.getContainer().getBoundingClientRect();
   const space = rect ? Math.max(0, Math.min(mapRect.height - 80, Math.ceil(mapRect.bottom - rect.top + 6))) : 0;
   document.getElementById("map-pane")?.style.setProperty("--quick-bar-space", `${space}px`);
@@ -11659,6 +11674,7 @@ function checkGeoPermissionOnLoad() {
 }
 
 function setPassedRoadRecordStatus(text, kind) {
+  if (text) setQuickRecordOpen(true);
   [document.getElementById("passed-road-record-status"), document.getElementById("quick-record-status")].forEach(node => {
     if (!node) return;
     node.textContent = text;
@@ -11917,7 +11933,10 @@ function initPassedRoadRecorder() {
     const undo = event.target.closest("#passed-road-undo [data-undo-id], #quick-undo [data-undo-id]");
     if (undo) { setUndoLink(null); undoPassedRoad(undo.dataset.undoId); }
   });
+  document.getElementById("quick-record-toggle")?.addEventListener("click", () => setQuickRecordOpen(true, true));
+  document.getElementById("quick-record-close")?.addEventListener("click", () => setQuickRecordOpen(false, true));
   document.getElementById("quick-list-btn")?.addEventListener("click", () => {
+    setQuickRecordOpen(false);
     ensurePassedRoadsOverlayOn();
     const group = document.getElementById("passed-roads-list-wrap")?.closest("details.layer-group");
     if (group) group.open = true;

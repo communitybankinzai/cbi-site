@@ -3758,6 +3758,17 @@ body.embed-mode .cbi-home-link {
 .quick-record-status.is-error { color: #b8322c; }
 /* 記録を呼びかける1行（2026-09-28）。ボタンと案内文のあいだ */
 .quick-record-why { margin: 0 0 6px; font-size: 11.5px; line-height: 1.4; text-align: center; color: #16324f; font-weight: 700; text-wrap: balance; }
+/* 2026-12-23 事業主決定：ふだんは右下の「✏ 道を記録」1つに畳む。開くと今までの4つのボタンと説明が出る */
+.quick-record-body { position: relative; }
+.quick-record-why { padding: 0 34px; }
+.quick-record-close { position: absolute; top: -8px; right: -8px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #16324f; font-size: 17px; line-height: 1; cursor: pointer; }
+.quick-record-toggle { min-height: 46px; padding: 8px 16px; border: 2px solid #fff; border-radius: 999px; background: #16324f; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.quick-record-bar:not(.is-collapsed) .quick-record-toggle, .quick-record-bar.is-collapsed .quick-record-body { display: none; }
+.quick-record-bar.is-collapsed { width: auto; padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; }
+@media (min-width: 821px) {
+  .quick-record-bar { left: auto; right: 12px; bottom: 56px; transform: none; }
+  .map-pane .citizen-road-editor { left: auto; right: 12px; bottom: 32px; transform: none; } /* 道をなぞる間の入力の枠も右下へ（地図の出典の上） */
+}
 .road-gps-options { padding: 8px 0; }
 .road-gps-options summary { cursor: pointer; font-size: 12px; color: #526477; margin-bottom: 6px; }
 body.citizen-road-editing { overflow: hidden; }
@@ -3904,6 +3915,7 @@ body.sns-popup-open #quick-record-bar { display: none; }
     background: rgba(255,255,255,.96);
     box-shadow: 0 2px 10px rgba(0,0,0,.25);
   }
+  .quick-record-bar.is-collapsed { left: auto; right: 8px; bottom: calc(46px + env(safe-area-inset-bottom)); padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; } /* 地図の出典と「CBIの試作」の注記（右下）の上 */
   .quick-record-buttons { display: flex; gap: 8px; }
   .quick-record-btn {
     flex: 1 1 0;
