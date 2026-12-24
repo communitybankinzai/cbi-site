@@ -250,5 +250,94 @@
     "error": "",
     "lastSuccessAt": "2026-12-24T19:45:22+09:00"
   },
-  "generatedAt": "2026-12-24T19:45:22+09:00"
+  "soumuPress": {
+    "checkedAt": "2026-12-24T21:06:04+09:00",
+    "pageUrl": "https://www.soumu.go.jp/menu_news/s-news/index.html",
+    "items": [
+      {
+        "title": "株式会社NTTドコモに対する電気通信事故に関する適切な対応についての指導",
+        "url": "https://www.soumu.go.jp/menu_news/s-news/01kiban05_02000411.html",
+        "published": "2026-12-24",
+        "bureau": "総合通信基盤局"
+      }
+    ],
+    "ok": true,
+    "error": "",
+    "lastSuccessAt": "2026-12-24T21:06:04+09:00"
+  },
+  "carriers": {
+    "checkedAt": "2026-12-24T21:06:05+09:00",
+    "newsEnabled": false,
+    "items": [
+      {
+        "key": "docomo",
+        "name": "ドコモ",
+        "pageUrl": "https://www.docomo.ne.jp/info/network/",
+        "state": "なし",
+        "basis": "",
+        "reportCount": 0,
+        "evidence": [],
+        "eventId": "",
+        "firstSeenAt": "",
+        "lastSeenAt": "",
+        "recoveredAt": "",
+        "officialOk": true,
+        "officialError": "",
+        "newsOk": false,
+        "newsError": ""
+      },
+      {
+        "key": "au",
+        "name": "au",
+        "pageUrl": "https://www.au.com/information/notice_mobile/network/",
+        "state": "なし",
+        "basis": "",
+        "reportCount": 0,
+        "evidence": [],
+        "eventId": "",
+        "firstSeenAt": "",
+        "lastSeenAt": "",
+        "recoveredAt": "",
+        "officialOk": true,
+        "officialError": "",
+        "newsOk": false,
+        "newsError": ""
+      },
+      {
+        "key": "softbank",
+        "name": "ソフトバンク",
+        "pageUrl": "https://www.softbank.jp/mobile/info/personal/important/",
+        "state": "なし",
+        "basis": "",
+        "reportCount": 0,
+        "evidence": [],
+        "eventId": "",
+        "firstSeenAt": "",
+        "lastSeenAt": "",
+        "recoveredAt": "",
+        "officialOk": true,
+        "officialError": "",
+        "newsOk": false,
+        "newsError": ""
+      },
+      {
+        "key": "rakuten",
+        "name": "楽天モバイル",
+        "pageUrl": "https://network.mobile.rakuten.co.jp/information/failure/",
+        "state": "なし",
+        "basis": "",
+        "reportCount": 0,
+        "evidence": [],
+        "eventId": "",
+        "firstSeenAt": "",
+        "lastSeenAt": "",
+        "recoveredAt": "",
+        "officialOk": true,
+        "officialError": "",
+        "newsOk": false,
+        "newsError": ""
+      }
+    ]
+  },
+  "generatedAt": "2026-12-24T21:06:07+09:00"
 }
