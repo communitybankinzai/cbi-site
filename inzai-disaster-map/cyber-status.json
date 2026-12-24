@@ -266,8 +266,26 @@
     "lastSuccessAt": "2026-12-24T21:06:04+09:00"
   },
   "carriers": {
-    "checkedAt": "2026-12-24T22:37:43+09:00",
-    "newsEnabled": false,
+    "checkedAt": "2026-12-24T23:53:47+09:00",
+    "newsEnabled": true,
+    "newsFeeds": [
+      {
+        "source": "ケータイ Watch",
+        "ok": true
+      },
+      {
+        "source": "INTERNET Watch",
+        "ok": true
+      },
+      {
+        "source": "Impress Watch",
+        "ok": true
+      },
+      {
+        "source": "マイナビニュース",
+        "ok": true
+      }
+    ],
     "items": [
       {
         "key": "docomo",
@@ -283,7 +301,7 @@
         "recoveredAt": "",
         "officialOk": true,
         "officialError": "",
-        "newsOk": false,
+        "newsOk": true,
         "newsError": ""
       },
       {
@@ -300,7 +318,7 @@
         "recoveredAt": "",
         "officialOk": true,
         "officialError": "",
-        "newsOk": false,
+        "newsOk": true,
         "newsError": ""
       },
       {
@@ -317,7 +335,7 @@
         "recoveredAt": "",
         "officialOk": true,
         "officialError": "",
-        "newsOk": false,
+        "newsOk": true,
         "newsError": ""
       },
       {
@@ -334,10 +352,10 @@
         "recoveredAt": "",
         "officialOk": true,
         "officialError": "",
-        "newsOk": false,
+        "newsOk": true,
         "newsError": ""
       }
     ]
   },
-  "generatedAt": "2026-12-24T22:37:46+09:00"
+  "generatedAt": "2026-12-24T23:53:51+09:00"
 }
