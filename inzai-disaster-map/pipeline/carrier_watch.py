@@ -16,10 +16,19 @@
   au          … 「通信障害等に関するお知らせ」が後から読み込む HTML の断片
   ソフトバンク … 「障害情報」が読んでいる JSON（平常時は0件。発生中の項目の形は、実物をまだ見ていない）
   楽天モバイル … 「障害情報のお知らせ」の一覧ページ
+
+公式の RSS（備え。2026-12-25 事業主決定C）。両社とも、リンクは営利・非営利を問わず原則自由と書いている
+  ドコモ … 「重要なお知らせ（通信障害等）」network.rdf。1つの障害が【障害発生】【第二報】…【お詫び/復旧】と別々の項目で載る。
+            上の JSON が読めないとき、または JSON が空（平常時の形）のときに見る。JSON に掲載があれば JSON を使う
+  au     … KDDI「重要なお知らせ」。携帯の障害専用ではなく、障害が載る保証は無い（携帯の障害専用の RSS は配られていない）。
+            上のページが読めないときだけ見る
+  どちらも、掲載日が今日か前日のものだけを見る（古い項目が残り続けるので、過去の障害で「発生中」にしないため）。
+  ソフトバンクと楽天モバイルは、公式の RSS が見つからなかった。
 """
 import email.utils
 import json
 import re
+import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -42,6 +51,9 @@ AU_PAGE = "https://www.au.com/information/notice_mobile/network/"
 SOFTBANK_JSON = "https://www.softbank.jp/scsystem/api/CreateJson/?category=mobile&sub_category=important&language=ja"
 SOFTBANK_PAGE = "https://www.softbank.jp/mobile/info/personal/important/"
 RAKUTEN_PAGE = "https://network.mobile.rakuten.co.jp/information/failure/"
+DOCOMO_RSS = "https://www.docomo.ne.jp/info/rss/network.rdf"
+KDDI_RSS = "https://news.kddi.com/important/news/rss/kddi_important_ex.xml"
+OFFICIAL_RSS_DAYS = 1      # 公式の RSS（備え）は、掲載日が今日か前日のものだけを見る
 
 CARRIERS = [
     {"key": "docomo", "name": "ドコモ", "pageUrl": DOCOMO_PAGE,
@@ -165,6 +177,82 @@ def parse_docomo(body):
     return active, recovered
 
 
+def rss_items(body, now):
+    """公式の RSS を [(題, URL, 掲載日)] にする。並びは RSS のまま。掲載日が今日か前日のものだけ。"""
+    oldest = (now.astimezone(JST) - timedelta(days=OFFICIAL_RSS_DAYS)).date()
+    rows = [(a["title"], a["url"], a["date"].astimezone(JST).date()) for a in parse_feed(body, "")]
+    return [r for r in rows if r[2] >= oldest]
+
+
+def parse_docomo_rss(body, now):
+    """重要なお知らせ（通信障害等）の RSS。出来事（リンクの 地域/年月日）ごとにまとめ、いちばん新しい報で決める。
+    いちばん新しい報の題に「復旧」があれば復旧、無ければ発生中。"""
+    groups = {}
+    for position, (title, url, day) in enumerate(rss_items(body, now)):
+        m = re.search(r"/info/network/([a-z0-9_-]+)/pages/(\d{6})_(\d+)", url)
+        key = (m.group(1), m.group(2)) if m else ("", day.isoformat())
+        # 報の順：リンクの連番が大きいほど新しい。読めなければ RSS の並び（新しい順）
+        groups.setdefault(key, []).append((int(m.group(3)) if m else -position, title, url, day))
+    active, recovered = [], []
+    for rows in groups.values():
+        for _, title, url, day in sorted(rows, key=lambda r: r[0], reverse=True):
+            a, r = classify_official([(title, url, day)], now)
+            if r:
+                recovered.append(ev_official("ドコモ", *r[0]))
+            elif a:
+                active.append(ev_official("ドコモ", *a[0]))
+            if a or r:
+                break
+    return active, recovered
+
+
+def parse_kddi_rss(body, now):
+    active, recovered = classify_official(rss_items(body, now), now)
+    return [ev_official("au", *x) for x in active], [ev_official("au", *x) for x in recovered]
+
+
+def read_docomo(now, fetcher=fetch):
+    """主は公式ページの JSON、備えは RSS。JSON に掲載があれば JSON を使う。"""
+    main = backup = error = None
+    try:
+        main = parse_docomo(fetcher(DOCOMO_JSON))
+    except Exception as exc:
+        error = exc
+    try:
+        backup = parse_docomo_rss(fetcher(DOCOMO_RSS), now)
+    except Exception:
+        backup = None
+    if main is None:
+        if backup is None:
+            raise error
+        print(f"ドコモ: 公式ページが読めないので RSS で判定した（{type(error).__name__}）", file=sys.stderr)
+        return backup
+    if backup is None or main[0] or main[1]:
+        return main
+    return backup   # JSON は空（平常時の形）。RSS に今日・前日の掲載があればそれを使う
+
+
+def read_au(now, fetcher=fetch):
+    """主は「通信障害等に関するお知らせ」のページ。読めないときだけ、KDDI「重要なお知らせ」の RSS を見る。"""
+    try:
+        urls = au_fragment_urls(fetcher(AU_PAGE).decode("utf-8", errors="replace"))
+        if not urls:
+            raise ValueError("お知らせの読み込み先が見つかりません（ページの形が変わった可能性）")
+        active, recovered = [], []
+        for url in urls:
+            a, r = parse_au_fragment(fetcher(url).decode("utf-8", errors="replace"), now)
+            active += a
+            recovered += r
+        return active, recovered
+    except Exception as error:
+        try:
+            backup = parse_kddi_rss(fetcher(KDDI_RSS), now)
+        except Exception:
+            raise error
+        print(f"au: 公式ページが読めないので RSS で判定した（{type(error).__name__}）", file=sys.stderr)
+        return backup
+
+
 def parse_au_fragment(html, now):
     if "notice" not in html:
         raise ValueError("お知らせの欄が見つかりません（ページの形が変わった可能性）")
@@ -222,17 +310,9 @@ def parse_rakuten(html, now):
 
 def read_official(key, now):
     if key == "docomo":
-        return parse_docomo(fetch(DOCOMO_JSON))
+        return read_docomo(now)
     if key == "au":
-        urls = au_fragment_urls(fetch(AU_PAGE).decode("utf-8", errors="replace"))
-        if not urls:
-            raise ValueError("お知らせの読み込み先が見つかりません（ページの形が変わった可能性）")
-        active, recovered = [], []
-        for url in urls:
-            a, r = parse_au_fragment(fetch(url).decode("utf-8", errors="replace"), now)
-            active += a
-            recovered += r
-        return active, recovered
+        return read_au(now)
     if key == "softbank":
         return parse_softbank(fetch(SOFTBANK_JSON), now)
     return parse_rakuten(fetch(RAKUTEN_PAGE).decode("utf-8", errors="replace"), now)
@@ -273,13 +353,14 @@ def parse_feed(body, source, group=""):
         field = {}
         for child in node:
             field.setdefault(child.tag.rsplit("}", 1)[-1], (child.text or "").strip())
+        stamp = field.get("pubDate") or field.get("date") or ""
         try:
-            if field.get("pubDate"):
-                date = email.utils.parsedate_to_datetime(field["pubDate"])
-            else:
-                date = datetime.fromisoformat(field.get("date", "").replace("Z", "+00:00"))
+            date = email.utils.parsedate_to_datetime(stamp)
         except (TypeError, ValueError):
-            continue
+            try:   # KDDI の RSS は pubDate が ISO 8601（2026-11-24T10:04:21+09:00）
+                date = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            except ValueError:
+                continue
         if date.tzinfo is None:
             date = date.replace(tzinfo=JST)
         title, link = clean(field.get("title", ""), 160), field.get("link", "")

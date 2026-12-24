@@ -1,4 +1,6 @@
 """携帯の通信障害の判定の試験（ネットに出ない）。使い方: python -m unittest discover -s inzai-disaster-map/pipeline -p "test_*.py" """
+import contextlib
+import io
 import json
 import unittest
 from datetime import datetime, timedelta
@@ -255,6 +257,97 @@ class FeedTest(unittest.TestCase):
         rows, status = c.read_news_feeds(fetcher)
         self.assertEqual([s["ok"] for s in status], [True, True, True, False])
         self.assertEqual(len(rows), 3)
+
+
+class OfficialRssTest(unittest.TestCase):
+    """公式の RSS（備え）。ドコモの題と並びは、2026-11 の実際の掲載にならった。"""
+    BASE = "携帯電話サービス（音声通話・データ通信・SMS）がご利用しづらい状況について"
+
+    @staticmethod
+    def rdf(rows):   # rows = [(題, 地域/年月日_連番, 掲載日)]
+        items = "".join(
+            f'<item rdf:about="x"><title>{t}</title><link>https://www.docomo.ne.jp/info/network/{l.split("/")[0]}/pages/{l.split("/")[1]}_m.html</link>'
+            f'<dc:date>{d}T00:00:00+09:00</dc:date></item>' for t, l, d in rows)
+        return ('<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" '
+                f'xmlns:dc="http://purl.org/dc/elements/1.1/">{items}</rdf:RDF>').encode()
+
+    @staticmethod
+    def rss2(rows):   # rows = [(題, 掲載日時)]
+        items = "".join(f"<item><title>{t}</title><link>https://news.kddi.com/important/news/x{i}.html</link><pubDate>{d}</pubDate></item>" for i, (t, d) in enumerate(rows))
+        return f'<?xml version="1.0"?><rss version="2.0"><channel><title>重要なお知らせ</title>{items}</channel></rss>'.encode()
+
+    def ongoing(self):
+        return [("【第二報】" + self.BASE, "kanto/261224_01", "2026-12-24"), ("【障害発生】" + self.BASE, "kanto/261224_00", "2026-12-24")]
+
+    def test_docomo_ongoing_takes_latest_report(self):
+        a, r = c.parse_docomo_rss(self.rdf(self.ongoing()), NOW)
+        self.assertEqual(([x["title"][:5] for x in a], r), (["【第二報】"], []))
+        self.assertEqual(a[0]["url"], "https://www.docomo.ne.jp/info/network/kanto/pages/261224_01_m.html")
+
+    def test_docomo_recovered_report_ends_the_event(self):
+        done = ("【お詫び/復旧】" + self.BASE, "kanto/261224_07", "2026-12-24")
+        for rows in ([done] + self.ongoing(), self.ongoing() + [done]):   # RSS の並びが変わっても、連番で新しい報を見る
+            a, r = c.parse_docomo_rss(self.rdf(rows), NOW)
+            self.assertEqual((a, [x["title"][:8] for x in r]), ([], ["【お詫び/復旧】"]))
+
+    def test_docomo_two_events_and_old_ones(self):
+        rows = [("【お詫び/復旧】" + self.BASE, "kanto/261224_03", "2026-12-24"), ("【障害発生】" + self.BASE, "kanto/261224_00", "2026-12-24"),
+                ("【障害発生】" + self.BASE, "kansai/261223_00", "2026-12-23"),
+                ("【障害発生】" + self.BASE, "kanto/261116_00", "2026-11-16"), ("【第二報】" + self.BASE, "kanto/261221_01", "2026-12-21")]
+        a, r = c.parse_docomo_rss(self.rdf(rows), NOW)
+        self.assertEqual(([x["url"][-18:-7] for x in a], len(r)), (["s/261223_00"], 1))   # 11/16 と 12/21（3日前）は見ない
+
+    def read_docomo(self, json_body, rss_body):
+        def fetcher(url):
+            body = json_body if url == c.DOCOMO_JSON else rss_body
+            if isinstance(body, Exception):
+                raise body
+            return body
+        with contextlib.redirect_stderr(io.StringIO()):
+            return c.read_docomo(NOW, fetcher)
+
+    def test_docomo_backup_rules(self):
+        rss = self.rdf(self.ongoing())
+        notice = json.dumps({"important_notices": [{"st": "1", "service_name": "携帯電話サービス", "area": "関東", "link_url": "/info/network/x.html"}]}).encode()
+        self.assertEqual(len(self.read_docomo(OSError("x"), rss)[0]), 1)          # 公式ページが読めない → RSS
+        self.assertEqual(len(self.read_docomo(b"", rss)[0]), 1)                   # 公式ページは空（平常時の形） → RSS の今日の掲載を拾う
+        a, r = self.read_docomo(notice, rss)                                      # 公式ページに掲載あり → そちらを使う（復旧）
+        self.assertEqual((a, len(r)), ([], 1))
+        self.assertEqual(self.read_docomo(b"", OSError("x")), ([], []))           # RSS だけ読めない → 公式ページのとおり
+        self.assertEqual(self.read_docomo(b"", self.rdf([("【障害発生】" + self.BASE, "kanto/261116_00", "2026-11-16")])), ([], []))
+        with self.assertRaises(KeyError):                                         # 両方読めない → 公式ページの失敗を伝える
+            self.read_docomo(b'{"x":1}', OSError("x"))
+
+    def test_kddi_rss(self):
+        rows = [("au携帯電話サービスがご利用しづらい状況について", "2026-12-24T10:00:00+09:00"),
+                ("令和8年12月の大雪に係る支援について", "2026-12-24T09:00:00+09:00"), ("当社お客さまセンターを装った不審な電話について", "2026-12-24T08:00:00+09:00"),
+                ("au携帯電話サービスがご利用しづらい状況について（復旧）", "2026-12-23T20:00:00+09:00"),
+                ("au携帯電話サービスがご利用しづらい状況について", "2026-12-20T10:00:00+09:00")]
+        a, r = c.parse_kddi_rss(self.rss2(rows), NOW)
+        self.assertEqual(([x["date"] for x in a], [x["date"] for x in r]), (["2026-12-24"], ["2026-12-23"]))
+        self.assertEqual(c.parse_kddi_rss(self.rss2(rows[1:3]), NOW), ([], []))
+
+    def test_au_reads_rss_only_when_page_fails(self):
+        rss = self.rss2([("au携帯電話サービスがご利用しづらい状況について", "2026-12-24T10:00:00+09:00")])
+        seen = []
+
+        def broken(url):
+            seen.append(url)
+            if url == c.KDDI_RSS:
+                return rss
+            raise OSError("x")
+        with contextlib.redirect_stderr(io.StringIO()):
+            a, r = c.read_au(NOW, broken)
+        self.assertEqual((len(a), r, seen), (1, [], [c.AU_PAGE, c.KDDI_RSS]))
+        page = ("var offer_url = '" + c.AU_PAGE.replace("/", "\\/") + "x.html';").encode()
+
+        def healthy(url):
+            if url == c.KDDI_RSS:
+                self.fail("公式ページが読めたら RSS は読まない")
+            return page if url == c.AU_PAGE else b'<div class="notice"></div>'
+        self.assertEqual(c.read_au(NOW, healthy), ([], []))
+        with self.assertRaises(OSError):   # RSS も読めない → 公式ページの失敗を伝える
+            c.read_au(NOW, lambda url: (_ for _ in ()).throw(OSError("x")))
 
 
 class SoumuPressTest(unittest.TestCase):
