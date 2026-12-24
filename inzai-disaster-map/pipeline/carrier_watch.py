@@ -220,8 +220,9 @@ def read_docomo(now, fetcher=fetch):
         error = exc
     try:
         backup = parse_docomo_rss(fetcher(DOCOMO_RSS), now)
-    except Exception:
+    except Exception as exc:   # 備えが壊れたことに気づけるよう、実行の記録に残す
         backup = None
+        print(f"ドコモ: RSS（備え）が読めない（{type(exc).__name__}）", file=sys.stderr)
     if main is None:
         if backup is None:
             raise error
