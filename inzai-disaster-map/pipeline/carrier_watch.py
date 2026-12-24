@@ -2,12 +2,14 @@
 
 「発生中」にするのは次のどちらかだけ（誤報を出さないための条件）。
   1. 各社の公式の障害情報に、復旧していない掲載がある。
-  2. 直近3時間以内に、別々の配信元の記事が2件以上あり、題に社名と「障害／つながりにくい／通信できない／不具合」がある。
+  2. 直近3時間以内に、別々の配信元（会社）の記事が2件以上あり、題に社名と「障害／つながりにくい／通信できない／不具合」がある。
      行政指導・再発防止・決算・料金などの「あとから出る話」は数えない。
 
-2 のニュース検索（Google ニュースの RSS）は、既定では動かさない（環境変数 CARRIER_NEWS=1 のときだけ）。
-  news.google.com の robots.txt は /rss を自動取得に許可しておらず（Disallow: /）、RSS の本文にも
-  「個人のフィードリーダーでの非商用利用以外は禁止」とある。使うかどうかは事業主が決める。
+2 は、環境変数 CARRIER_NEWS=1 のときだけ動かす。読むのは NEWS_FEEDS に並べた新着一覧（RSS）だけで、記事の本文は読まない。
+  記事の題は、判定に使うだけで、公開する cyber-status.json にも画面にも書かない（載せるのは配信元の名前とリンクだけ）。
+  どの社の決まりも「無断の転載」を禁じていて、題の掲載がそれに当たらないと書いた社が無いため（2026-12-24 事業主決定A）。
+  一覧に入れた社・入れなかった社と、その根拠は NEWS_FEEDS の上に書いた。
+  Google ニュースの RSS は使わない（robots.txt が /rss を許可せず、本文も個人の非商用利用以外を禁じている）。
 
 公式の読み先（2026-12-24 に確認）
   ドコモ      … 公式ページの「障害発生情報」欄が読んでいる JSON（平常時は空）
@@ -53,14 +55,21 @@ CARRIERS = [
      "query": "楽天モバイル", "names": r"楽天モバイル|楽天回線", "not": r""},
 ]
 
-# ニュースの題：指示の4語（表記ゆれの「繋がりにくい」を含む）
-NEWS_OUTAGE = re.compile(r"障害(?!者)|つながりにくい|繋がりにくい|通信できない|不具合")
+# ニュースの題：指示の4語（表記ゆれの「繋がりにくい」を含む）と、会社の発表にならった言い方（利用しづらい・つながらない など）
+NEWS_OUTAGE = re.compile(r"障害(?!者)|つながりにくい|繋がりにくい|通信できない|不具合|利用しづら|利用しにく|つながらな|繋がらな|通話できな")
+# 社名を除いた残りに、通信の語があること。新着一覧をまるごと読むので、これが無いと
+# 「ドコモのシェアサイクルでシステム不具合」（2026-12-24 に実際にあった題）のような、通信ではない話を数えてしまう
+NEWS_COMM = re.compile(r"通信|通話|電話|回線|電波|圏外|つながり|繋がり|データ|ネット|5G|５G|4G|４G|LTE|SMS|音声")
+# 家の固定回線の話は、携帯の障害ではない
+NEWS_FIXED_LINE = re.compile(r"ドコモ光|ソフトバンク光|SoftBank 光|auひかり|楽天ひかり|光回線|ひかり電話|固定電話")
 # 起きている最中ではない話・携帯の通信ではない話
 NEWS_EXCLUDE = re.compile(
     r"厳重注意|行政指導|指導|総務省|再発防止|報告書|決算|料金|返金|補償|障害者|詐欺|アプリ|対処法|確認方法|まとめ|備え|訓練|"
     r"メンテナンス|予告|先月|昨年|去年|[0-9０-９]+年前|銀行|証券|決済|口座|カード|ポイント|PAY|ペイ|d払い|"
     # 事後の解説・会見のまとめ（2026-12-24 の7日分の再生で、これが無いとドコモが39回「発生中」になった）
     r"[0-9０-９]+\s*(?:度|回|件)の|連続|謝罪|陳謝|欠陥|判断ミス|真相|なぜ|理由|背景|浮き彫り|教訓|課題|解説|調査結果|人調査|アンケート|意向|業界|Vol\.|"
+    # 障害への備えの新サービス・取り組みの発表（専門の媒体の新着一覧に多い）
+    r"障害時|災害時|非常時|対策|ローミング|副回線|バックアップ|協定|実証|を開始|開始へ|を提供|提供へ|導入|"
     # 端末やOSの不具合・聴覚障害などは、通信の障害ではない
     r"iPhone|iOS|Android|端末|機種|聴覚|視覚|発達|知的|身体障|精神")
 RECOVERED = re.compile(r"復旧")
@@ -74,10 +83,10 @@ OFFICIAL_COMM = re.compile(r"通信|通話|音声|データ|SMS|回線|電波|�
 OFFICIAL_EXCLUDE = re.compile(r"【訂正】|復旧支援|支援措置|メンテナンス|工事|料金|割引|詐欺|不審|申し込み|申込|お手続き|手続き|MNP|ログイン|ポイント|メール")
 
 
-def fetch(url, timeout=20):
+def fetch(url, timeout=20, limit=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as res:
-        return res.read()
+        return res.read(limit) if limit else res.read()
 
 
 def iso(dt):
@@ -231,30 +240,73 @@ def read_official(key, now):
 
 # ── ニュース ─────────────────────────────────────────
 
-def news_url(query):
-    q = f"{query} (障害 OR つながりにくい OR 通信できない OR 不具合) when:1d"
-    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ja", "gl": "JP", "ceid": "JP:ja"})
+# 読む新着一覧（RSS）。入れる条件は次の3つ（2026-12-24 に、各社のページの原文で確かめた）。
+#   1. robots.txt が、この一覧の自動取得を禁じていない
+#   2. 団体が RSS を読むことを禁じていない
+#   3. 個別の記事へのリンクを、連絡なしで張ってよいと書いてある
+# group は会社。同じ会社の別の媒体は、まとめて1つの配信元として数える。
+#   インプレス … 「本サイトのご利用について」https://www.watch.impress.co.jp/guide/index.htm
+#                 記事ページへのリンクは連絡なしで自由。無断転載は不可。RSS は「見出しとURLを取得できる」とだけ案内（禁止の定めなし）
+#   マイナビ   … 「RSSについて」https://news.mynavi.jp/top/notice/rss/ … 利用は無料、営利目的だけ事前に相談
+#                 「著作権と転載について」… リンクは原則自由（マイナビニュースへのリンクと明記する）。転載は非営利でも不可
+# 入れなかった社（理由）。問い合わせて許しが出たら足せる。
+#   NHK … RSS は個人の利用だけ。プログラムでの再配信・再提供は不可　／　Yahoo!ニュース … RSS の情報を使うサイトの公開は不可
+#   時事 … 団体の利用は問い合わせ、個別記事へのリンクは申請　／　ITmedia … 一部を抜いての利用は改変として禁止、組み込みは相談
+#   ギズモード … 団体の非営利活動からのリンクを禁止できる定め　／　RBB TODAY … 見出しの無断転載を禁止、リンクの定めなし
+#   日経クロステック … 許可のないテキストマイニングを禁止　／　ASCII.jp … 自由なのは「各コンテンツのトップページ」へのリンク
+#   朝日・毎日・産経・TBS・日テレ … 決まりのページを確かめられていない
+NEWS_FEEDS = [
+    {"source": "ケータイ Watch", "group": "インプレス", "url": "https://k-tai.watch.impress.co.jp/data/rss/1.0/ktw/feed.rdf"},
+    {"source": "INTERNET Watch", "group": "インプレス", "url": "https://internet.watch.impress.co.jp/data/rss/1.0/iw/feed.rdf"},
+    {"source": "Impress Watch", "group": "インプレス", "url": "https://www.watch.impress.co.jp/data/rss/1.0/ipw/feed.rdf"},
+    {"source": "マイナビニュース", "group": "マイナビ", "url": "https://news.mynavi.jp/rss/index"},
+]
+NEWS_FEED_MAX_BYTES = 3_000_000
 
 
-def parse_news(body):
+def parse_feed(body, source, group=""):
+    """新着一覧（RSS 2.0 と RSS 1.0/RDF）から、題・日時・リンクを取り出す。記事の本文（description）は見ない。"""
     out = []
-    for node in ET.fromstring(body).iter("item"):
-        source = clean(node.findtext("source", ""), 40)
-        title = clean(node.findtext("title", ""), 160)
-        if source and title.endswith(f" - {source}"):
-            title = title[:-len(source) - 3].strip()
+    for node in ET.fromstring(body).iter():
+        if node.tag.rsplit("}", 1)[-1] != "item":
+            continue
+        field = {}
+        for child in node:
+            field.setdefault(child.tag.rsplit("}", 1)[-1], (child.text or "").strip())
         try:
-            date = email.utils.parsedate_to_datetime(node.findtext("pubDate", ""))
+            if field.get("pubDate"):
+                date = email.utils.parsedate_to_datetime(field["pubDate"])
+            else:
+                date = datetime.fromisoformat(field.get("date", "").replace("Z", "+00:00"))
         except (TypeError, ValueError):
             continue
-        link = (node.findtext("link", "") or "").strip()
-        if title and source and link.startswith("https://"):
-            out.append({"title": title, "source": source, "date": date, "url": link})
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=JST)
+        title, link = clean(field.get("title", ""), 160), field.get("link", "")
+        if title and link.startswith("https://"):
+            out.append({"title": title, "source": source, "group": group or source, "date": date, "url": link})
+    if not out:
+        raise ValueError("記事が1件も読めない（一覧の形が変わった）")
     return out
 
 
+def read_news_feeds(fetcher=None):
+    """NEWS_FEEDS を全部読む。戻り値は (記事, 一覧ごとの成否)。1本の失敗で全体を止めない。"""
+    fetcher = fetcher or (lambda url: fetch(url, limit=NEWS_FEED_MAX_BYTES))
+    articles, status = [], []
+    for feed in NEWS_FEEDS:
+        row = {"source": feed["source"], "group": feed["group"], "ok": True}
+        try:
+            articles += parse_feed(fetcher(feed["url"]), feed["source"], feed["group"])
+        except Exception as exc:
+            row.update(ok=False, error=type(exc).__name__)
+        status.append(row)
+    return articles, status
+
+
 def judge_news(carrier, articles, now):
-    """記事を (発生の根拠, 復旧の根拠) に分ける。転載（同じ題・同じ配信元）は1件に数える。"""
+    """記事を (発生の根拠, 復旧の根拠) に分ける。転載（同じ題・同じ配信元）は1件に数える。
+    題は判定に使うだけで、返す値には入れない（公開する json と画面に、題を載せないため）。"""
     active, recovered = [], []
     seen_titles, since = set(), now - timedelta(hours=NEWS_WINDOW_HOURS)
     for a in sorted(articles, key=lambda x: x["date"], reverse=True):
@@ -263,26 +315,25 @@ def judge_news(carrier, articles, now):
             continue
         if not re.search(carrier["names"], title) or (carrier["not"] and re.search(carrier["not"], title)):
             continue
-        if not NEWS_OUTAGE.search(title) or NEWS_EXCLUDE.search(title):
+        if not NEWS_OUTAGE.search(title) or NEWS_EXCLUDE.search(title) or NEWS_FIXED_LINE.search(title):
+            continue
+        if not NEWS_COMM.search(re.sub(carrier["names"], "", title)):
             continue
         months = [int(x) for x in re.findall(r"([0-9０-９]{1,2})月", title)]
         if any(m != now.astimezone(JST).month for m in months):   # 「11月の障害」のような過去の話
             continue
         source = a["source"]
-        origin = re.search(r"[（(]([^（()）]{2,14}(?:通信|新聞|NEWS|ニュース|Watch|Japan|オンライン))[）)]\s*$", title)
-        if origin:   # 転載サイトは、元の配信元で数える
-            source = origin.group(1)
         plain = re.sub(r"[（(【\[][^）)】\]]*[）)】\]]|\s|　", "", title)
         if plain in seen_titles:
             continue
         seen_titles.add(plain)
-        row = {"type": "news", "title": title, "url": a["url"], "source": source, "date": iso(a["date"])}
+        row = {"type": "news", "title": "", "url": a["url"], "source": source, "group": a.get("group") or source, "date": iso(a["date"])}
         (recovered if is_recovered_title(title) else active).append(row)
     return active, recovered
 
 
 def source_count(rows):
-    return len({r["source"] for r in rows})
+    return len({r.get("group") or r["source"] for r in rows})
 
 
 # ── 判定 ─────────────────────────────────────────────
@@ -356,11 +407,22 @@ def safe(reader):
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200], "active": [], "recovered": []}
 
 
-def watch(previous, news_enabled, now=None, official_reader=None, news_fetcher=None):
+def watch(previous, news_enabled, now=None, official_reader=None, news_fetcher=None, feed_reader=None):
     """4社を読んで carriers の値を返す。reader を差し替えると、ネットに出ずに試せる。"""
     now = now or datetime.now(JST)
     official_reader = official_reader or read_official
-    news_fetcher = news_fetcher or (lambda c: parse_news(fetch(news_url(c["query"]))))
+    feeds = []
+    if news_enabled and news_fetcher is None:
+        # 新着一覧は4社で共通なので、1回だけ読む。読めた会社が足りなければ、ニュースでは判定しない
+        articles, feeds = (feed_reader or read_news_feeds)()
+        if len({f["group"] for f in feeds if f["ok"]}) < NEWS_MIN_SOURCES:
+            failed = "・".join(f["source"] for f in feeds if not f["ok"])
+
+            def news_fetcher(carrier):
+                raise RuntimeError(f"新着一覧が読めない（{failed}）")
+        else:
+            def news_fetcher(carrier):
+                return articles
     before = {x.get("key"): x for x in (previous or {}).get("items", [])}
     items = []
     for carrier in CARRIERS:
@@ -370,4 +432,5 @@ def watch(previous, news_enabled, now=None, official_reader=None, news_fetcher=N
         else:
             news = {"ok": False, "error": "", "active": [], "recovered": []}
         items.append(decide(carrier, before.get(carrier["key"]), official, news, now))
-    return {"checkedAt": iso(now), "newsEnabled": bool(news_enabled), "items": items}
+    return {"checkedAt": iso(now), "newsEnabled": bool(news_enabled),
+            "newsFeeds": [{"source": f["source"], "ok": f["ok"]} for f in feeds], "items": items}

@@ -175,6 +175,88 @@ class OfficialTest(unittest.TestCase):
         self.assertEqual(states, {"docomo": ("発生中", True), "au": ("なし", False), "softbank": ("なし", True), "rakuten": ("なし", True)})
 
 
+class FeedTest(unittest.TestCase):
+    RSS2 = """<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>
+      <item><title>ドコモで通信障害、西日本の一部</title><link>https://example.com/1</link><pubDate>Thu, 24 Dec 2026 12:00:00 +0900</pubDate><description>本文</description></item>
+      <item><title>日付なし</title><link>https://example.com/2</link></item>
+      <item><title>httpのリンク</title><link>http://example.com/3</link><pubDate>Thu, 24 Dec 2026 12:00:00 +0900</pubDate></item>
+    </channel></rss>""".encode()
+    RDF = """<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+      <item rdf:about="https://example.com/4"><title>ドコモ、通信障害が発生</title><link>https://example.com/4</link><dc:date>2026-12-24T12:10:00+09:00</dc:date></item>
+    </rdf:RDF>""".encode()
+
+    def test_parse_both_formats(self):
+        a = c.parse_feed(self.RSS2, "媒体A", "会社A")
+        self.assertEqual([(x["title"], x["url"], x["group"]) for x in a], [("ドコモで通信障害、西日本の一部", "https://example.com/1", "会社A")])
+        b = c.parse_feed(self.RDF, "媒体B")
+        self.assertEqual((b[0]["source"], b[0]["group"], c.iso(b[0]["date"])), ("媒体B", "媒体B", "2026-12-24T12:10:00+09:00"))
+        with self.assertRaises(ValueError):
+            c.parse_feed(b"<rss><channel></channel></rss>", "x")
+
+    def test_title_is_not_published(self):
+        a, _ = c.judge_news(DOCOMO, TWO, NOW)
+        self.assertEqual([x["title"] for x in a], ["", ""])
+        item = news_state(TWO)
+        self.assertNotIn("通信障害", json.dumps(item, ensure_ascii=False))
+
+    def test_needs_a_word_about_communication(self):
+        # 2026-12-24 に NHK の一覧に実際にあった題。通信の話ではない
+        bike = "ドコモのシェアサイクルでシステム不具合 サービスの提供停止"
+        self.assertEqual(news_state([art(bike, "A"), art(bike + " 続報", "B")])["state"], "なし")
+        self.assertEqual(news_state([art("ドコモ光で通信障害", "A"), art("ドコモ光、通信できない状態", "B")])["state"], "なし")
+        self.assertEqual(news_state([art("楽天モバイルで障害", "A"), art("楽天モバイルに不具合", "B")], carrier=c.CARRIERS[3])["state"], "なし")
+        self.assertEqual(news_state([art("楽天モバイルで通信障害", "A"), art("楽天モバイル、データ通信に不具合", "B")], carrier=c.CARRIERS[3])["state"], "発生中")
+
+    def test_wording_of_trade_media(self):
+        # 会社の発表にならった言い方の速報は数える
+        soft = [art("ソフトバンク、関東の一部で音声通話とデータ通信が利用しづらい状況に", "A"), art("ソフトバンクで通信障害、関東の一部", "B")]
+        self.assertEqual(news_state(soft, carrier=c.CARRIERS[2])["state"], "発生中")
+        # 障害への備えの新サービスの発表は数えない
+        for t in ["KDDIとソフトバンク、通信障害時のローミングを開始", "ドコモ、通信障害に備える副回線サービスを提供", "au、通信障害対策で衛星通信を導入"]:
+            for car in (DOCOMO, AU, c.CARRIERS[2]):
+                self.assertEqual(news_state([art(t, "A"), art(t + " 詳報", "B")], carrier=car)["state"], "なし", t)
+
+    def test_same_company_counts_once(self):
+        def grouped(title, source, group):
+            return dict(art(title, source), group=group)
+        same = [grouped("ドコモで通信障害", "ケータイ Watch", "インプレス"), grouped("ドコモ、全国でつながりにくい状態", "INTERNET Watch", "インプレス")]
+        self.assertEqual(news_state(same)["state"], "なし")
+        two = same[:1] + [grouped("ドコモ、全国でつながりにくい状態", "マイナビニュース", "マイナビ")]
+        item = news_state(two)
+        self.assertEqual((item["state"], item["reportCount"]), ("発生中", 2))
+
+    def test_watch_reads_feeds_once(self):
+        calls = []
+
+        def feeds():
+            calls.append(1)
+            rows = [dict(art("auで通信障害", "ケータイ Watch"), group="インプレス"), dict(art("KDDI、つながりにくい状態", "マイナビニュース"), group="マイナビ")]
+            return rows, [{"source": "ケータイ Watch", "group": "インプレス", "ok": True}, {"source": "マイナビニュース", "group": "マイナビ", "ok": True}]
+        data = c.watch(None, True, NOW, lambda key, now: ([], []), None, feeds)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual({x["key"]: x["state"] for x in data["items"]}, {"docomo": "なし", "au": "発生中", "softbank": "なし", "rakuten": "なし"})
+        self.assertEqual(data["newsFeeds"], [{"source": "ケータイ Watch", "ok": True}, {"source": "マイナビニュース", "ok": True}])
+        self.assertTrue(all(x["newsOk"] for x in data["items"]))
+
+    def test_watch_with_one_company_unreadable(self):
+        def feeds():
+            rows = [dict(art("auで通信障害", "ケータイ Watch"), group="インプレス"), dict(art("KDDI、つながりにくい状態", "INTERNET Watch"), group="インプレス")]
+            return rows, [{"source": "ケータイ Watch", "group": "インプレス", "ok": True}, {"source": "マイナビニュース", "group": "マイナビ", "ok": False, "error": "URLError"}]
+        data = c.watch(None, True, NOW, lambda key, now: ([], []), None, feeds)
+        au = [x for x in data["items"] if x["key"] == "au"][0]
+        self.assertEqual((au["state"], au["newsOk"]), ("なし", False))
+        self.assertIn("マイナビニュース", au["newsError"])
+
+    def test_read_news_feeds_survives_one_failure(self):
+        def fetcher(url):
+            if "mynavi" in url:
+                raise OSError("timeout")
+            return self.RDF
+        rows, status = c.read_news_feeds(fetcher)
+        self.assertEqual([s["ok"] for s in status], [True, True, True, False])
+        self.assertEqual(len(rows), 3)
+
+
 class SoumuPressTest(unittest.TestCase):
     def test_parse_and_filter(self):
         def row(title, n):

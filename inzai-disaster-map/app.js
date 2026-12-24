@@ -16504,6 +16504,14 @@ function carrierBasisText(item) {
   return news || "報道";
 }
 
+// 報道を確かめている配信元の名前（cyber-status.json の carriers.newsFeeds。読む先は pipeline/carrier_watch.py の NEWS_FEEDS）
+function carrierNewsFeedsText(carriers) {
+  const feeds = Array.isArray(carriers?.newsFeeds) ? carriers.newsFeeds : [];
+  if (!feeds.length) return "";
+  const names = feeds.map(feed => `${escapeHtml(feed.source || "")}${feed.ok ? "" : "（いま読めません）"}`).join("・");
+  return `報道は ${names} の新着一覧で確かめ、記事の題は載せずにリンクだけを出します。`;
+}
+
 function carrierEvidenceLinks(item) {
   return (Array.isArray(item.evidence) ? item.evidence : []).slice(0, 3).map(ev =>
     `<a href="${escapeHtml(cyberSafeUrl(ev.url))}" target="_blank" rel="noreferrer" title="${escapeHtml(ev.title || "")}">${escapeHtml(ev.source || "根拠")}${ev.type === "official" ? "のお知らせ" : "の記事"} ↗</a>`).join("");
@@ -16581,7 +16589,10 @@ function carrierPanelHtml(data) {
     const basis = item.state === "発生中" ? `（${escapeHtml(carrierBasisText(item))}・${escapeHtml(cyberCheckedText(item.firstSeenAt))}に確認）` : "";
     return `<li>
       <div class="cyber-carrier-head"><strong>${escapeHtml(item.name)}</strong> <span class="cyber-carrier-state ${stateClass}">${stateText}</span> ${basis}</div>
-      ${item.state !== "なし" ? `<ul class="cyber-list">${(item.evidence || []).map(ev => `<li><a href="${escapeHtml(cyberSafeUrl(ev.url))}" target="_blank" rel="noreferrer">${escapeHtml(ev.title)}</a> <span class="cyber-date">${escapeHtml(ev.source || "")}</span></li>`).join("")}</ul>` : ""}
+      ${item.state !== "なし" ? `<ul class="cyber-list">${(item.evidence || []).map(ev => ev.title
+        ? `<li><a href="${escapeHtml(cyberSafeUrl(ev.url))}" target="_blank" rel="noreferrer">${escapeHtml(ev.title)}</a> <span class="cyber-date">${escapeHtml(ev.source || "")}</span></li>`
+        // 報道の記事は題を持たない（各社が無断の転載を禁じているため、題は載せずリンクだけを出す。2026-12-24）
+        : `<li><a href="${escapeHtml(cyberSafeUrl(ev.url))}" target="_blank" rel="noreferrer">${escapeHtml(ev.source || "報道")}の記事を開く ↗</a> <span class="cyber-date">${escapeHtml(cyberCheckedText(ev.date))}</span></li>`).join("")}</ul>` : ""}
       ${item.officialOk ? "" : `<p class="cyber-state is-bad">公式ページを自動で読めていません。下のリンクから確認してください。</p>`}
       <a class="cyber-carrier-link" href="${escapeHtml(cyberSafeUrl(item.pageUrl))}" target="_blank" rel="noreferrer">${escapeHtml(item.name)}の公式のお知らせ ↗</a>
     </li>`;
@@ -16597,7 +16608,7 @@ function carrierPanelHtml(data) {
     ${checked}
     <ul class="cyber-carriers">${list}</ul>
     <p class="cyber-muted">${carriers?.newsEnabled
-      ? "各社の公式のお知らせに掲載があるか、3時間以内に別々の配信元の記事が2件以上あるときに「発生中」にします。"
+      ? `各社の公式のお知らせに掲載があるか、3時間以内に別々の会社の報道が2件以上あるときに「発生中」にします。${carrierNewsFeedsText(carriers)}`
       : "各社の公式のお知らせに、復旧していない掲載があるときに「発生中」にします。"}「公式の掲載なし」は、不具合がないことの保証ではありません。遅れや取りこぼしがあります。</p>
     <h3>📣 総務省の発表（電気通信の事故・行政指導）</h3>
     ${cyberStatusLine(press)}

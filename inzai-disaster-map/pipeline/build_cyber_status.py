@@ -14,7 +14,7 @@ OTHERS_MINUTES 分たつまで読まない（定期実行は15分ごと・公的
 
 取れなかった情報源は前回の値を残し、ok=false と error を付ける（画面は「取得できません」と出す。古い値を最新に見せない）。
 標準ライブラリだけで動く。使い方: python pipeline/build_cyber_status.py [--out cyber-status.json]
-（携帯のニュース検索は CARRIER_NEWS=1 のときだけ。理由は carrier_watch.py の冒頭）
+（携帯の報道の新着一覧は CARRIER_NEWS=1 のときだけ読む。読む先と、各社の決まりの確認結果は carrier_watch.py の NEWS_FEEDS）
 """
 import argparse
 import json
@@ -318,6 +318,9 @@ def main():
         print(item["key"], item["state"], item["basis"], item["eventId"] if item["state"] != "なし" else "",
               "公式ok" if item["officialOk"] else "公式NG: " + item["officialError"],
               "" if not item["newsError"] else "ニュースNG: " + item["newsError"])
+    unread = [f["source"] for f in data["carriers"].get("newsFeeds", []) if not f["ok"]]
+    if unread:
+        print("読めなかった新着一覧:", "・".join(unread))
     # 中身（取得の成否・件数・内容）が前回と同じなら、確認時刻だけの違いでは書き換えない（コミットを増やさない）。
     # ただし、携帯以外を読み直した回と、HEARTBEAT_HOURS を過ぎた回は書く（画面の「最終確認」を古く見せない）。
     # 発生中の社があるときは lastSeenAt が変わるので、毎回書く
