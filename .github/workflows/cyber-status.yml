@@ -1,15 +1,24 @@
 name: 防災MAP 通信・金融・サイバー画面の公的情報を取り込む
 
-# 「通信・金融・サイバー」の画面（?mode=cyber）に出す公的な2件を cyber-status.json に書く（2026-11-02 導入・事業主決定）。
-#   - JPCERT/CC の注意喚起・緊急報告（見出し・日付・リンクだけ）
-#   - 総務省「電気通信事故の発生状況」の年度ごとの報道資料（題名・公表日・リンクだけ）
-# 中身は inzai-disaster-map/pipeline/build_cyber_status.py。ほかの事業者・団体のページは取らない（画面にリンクを置くだけ）。
-# 両方とも更新は日・週の単位なので、3時間に1回で足りる。内容が変わらないときは確認時刻だけの書き換えを6時間に1回まで減らしてある。
+# 「通信・金融・サイバー」の画面（?mode=cyber）に出す情報を cyber-status.json に書く（2026-11-02 導入・事業主決定）。
+#   - JPCERT/CC の注意喚起・緊急報告、ドコモの重要なお知らせ、金融庁の新着、総務省の事故の資料と報道発表
+#   - 携帯4社の通信障害（2026-12-24 追加。pipeline/carrier_watch.py）。発生中なら CiDAO に知らせを依頼する
+# 中身は inzai-disaster-map/pipeline/build_cyber_status.py。
+# 定期実行は15分ごと（携帯の通信障害のため）。携帯以外の情報源は、前回の確認から約3時間たつまで読まない。
+# ⚠ GitHub の定期実行は混むと遅れたり飛んだりする。15分ごとは目安。
+#
+# CARRIER_NEWS: "1" にすると Google ニュースの RSS 検索も使う。既定は "0"
+#   （news.google.com の robots.txt が /rss を許可しておらず、RSS 本文も個人の非商用利用以外を禁じているため。事業主の判断待ち）。
 
 on:
   schedule:
-    - cron: "23 */3 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      check_alert:
+        description: "通知の合言葉が通るかだけを確かめる（送らない）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,7 +30,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +42,9 @@ jobs:
         # 総務省の「個々の事故の一覧（Excel）」を読むために openpyxl が要る
         run: pip install --quiet openpyxl
 
-      - name: 公的な2件を読む
+      - name: 公的な発表と携帯4社の状況を読む
+        env:
+          CARRIER_NEWS: "0"
         run: python inzai-disaster-map/pipeline/build_cyber_status.py
 
       - name: 変わっていればコミット
@@ -50,3 +61,9 @@ jobs:
             sleep 10
           done
           exit 1
+
+      # 画面に帯が出る状態を書き込んでから知らせる（上のコミットが失敗したら呼ばない）
+      - name: 通信障害が出ていれば、その会社を選んだ会員へ知らせる
+        env:
+          CARRIER_ALERT_KEY: ${{ secrets.CARRIER_ALERT_KEY }}
+        run: python inzai-disaster-map/pipeline/notify_carrier_alert.py ${{ inputs.check_alert && '--check' || '' }}

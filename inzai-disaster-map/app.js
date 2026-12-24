@@ -16380,8 +16380,8 @@ function viewLayers() {
 
 // ─────────────────────────────────────────────────────────────
 // 🛡 通信・金融・サイバー（2026-11-02）
-// 自動で取るのは公的な2件だけ（JPCERT/CC の注意喚起・総務省の電気通信事故の報道資料）。pipeline/build_cyber_status.py が
-// GitHub Actions（cyber-status.yml・3時間ごと）で cyber-status.json に書く。ほかの事業者・団体は公式ページへのリンクだけ。
+// pipeline/build_cyber_status.py が GitHub Actions（cyber-status.yml）で cyber-status.json に書く。
+// 携帯4社の通信障害は15分ごと、公的な発表（JPCERT/CC・総務省・金融庁など）は3時間ごと。そのほかの事業者・団体は公式ページへのリンクだけ。
 // ⚠ 取れていない情報を「問題なし」に見せない：読めなかったときは赤で「取得できません」と出し、前回の分は「前回取得分」と添える。
 // ⚠ 障害とサイバー攻撃は別。原因はここで判断せず、発表の見出しのとおりに出す。
 // ─────────────────────────────────────────────────────────────
@@ -16482,6 +16482,127 @@ function cyberIncidentListHtml(items) {
   }).join("")}</ul>`;
 }
 
+// 携帯4社の通信障害（2026-12-24 事業主指示）。判定は pipeline/carrier_watch.py。ここは出すだけ
+const CARRIER_STALE_MS = 2 * 60 * 60 * 1000;   // 見張りが止まっているときに、古い「発生中」を帯に出し続けない
+const CARRIER_CLOSED_KEY = "cbiCarrierAlertClosed";
+
+function carrierClockText(iso) {
+  const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "numeric", minute: "2-digit" });
+}
+
+function carrierIsFresh(carriers) {
+  return Date.now() - new Date(carriers?.checkedAt).getTime() < CARRIER_STALE_MS;
+}
+
+function carrierBasisText(item) {
+  const news = Number(item.reportCount) > 0 ? `報道${Number(item.reportCount)}件` : "";
+  if (item.basis === "official") return "会社の公式のお知らせ";
+  if (item.basis === "both") return `公式のお知らせと${news || "報道"}`;
+  return news || "報道";
+}
+
+function carrierEvidenceLinks(item) {
+  return (Array.isArray(item.evidence) ? item.evidence : []).slice(0, 3).map(ev =>
+    `<a href="${escapeHtml(cyberSafeUrl(ev.url))}" target="_blank" rel="noreferrer" title="${escapeHtml(ev.title || "")}">${escapeHtml(ev.source || "根拠")}${ev.type === "official" ? "のお知らせ" : "の記事"} ↗</a>`).join("");
+}
+
+function carrierClosedIds() {
+  try {
+    const list = JSON.parse(localStorage.getItem(CARRIER_CLOSED_KEY) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+
+var carrierData = null;
+var carrierClosedNow = [];   // localStorage が使えないブラウザでも、閉じたものはこの画面では出さない
+
+function renderCarrierAlert() {
+  const closed = new Set([...carrierClosedIds(), ...carrierClosedNow]);
+  const fresh = carrierData && carrierIsFresh(carrierData);
+  const items = (fresh && Array.isArray(carrierData.items) ? carrierData.items : [])
+    .filter(item => item.state === "発生中" && !closed.has(item.eventId));
+  const html = items.map(item => `
+    <div class="carrier-alert-row">
+      <div class="carrier-alert-text"><strong>⚠ ${escapeHtml(item.name)}で通信障害が起きているようです</strong>（${escapeHtml(carrierBasisText(item))}・${escapeHtml(carrierClockText(carrierData.checkedAt))}時点）
+        <span class="carrier-alert-links">${carrierEvidenceLinks(item)}</span></div>
+      <button type="button" class="carrier-alert-close" data-event="${escapeHtml(item.eventId)}" aria-label="${escapeHtml(item.name)}の通信障害の帯を閉じる">✕</button>
+    </div>`).join("");
+  let changed = false;
+  ["carrier-alert-gate", "carrier-alert-app"].forEach(id => {
+    const node = document.getElementById(id);
+    if (!node || node.dataset.html === html) return;
+    node.dataset.html = html;
+    node.innerHTML = html;
+    node.hidden = !html;
+    changed = true;
+  });
+  if (changed) { syncViewChrome(); scheduleMapResize(); }   // 帯の分だけ地図の高さを測り直す
+}
+
+async function loadCarrierAlert() {
+  try {
+    const res = await fetch("cyber-status.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    carrierData = (await res.json())?.carriers || null;
+  } catch (error) {
+    console.warn("通信障害の状況の読み込みに失敗:", error);   // 前に読めた分があれば残す（2時間で消える）
+  }
+  renderCarrierAlert();
+}
+
+function initCarrierAlert() {
+  document.addEventListener("click", event => {
+    const button = event.target.closest?.(".carrier-alert-close");
+    if (!button) return;
+    carrierClosedNow.push(button.dataset.event);
+    try { localStorage.setItem(CARRIER_CLOSED_KEY, JSON.stringify([...carrierClosedIds(), button.dataset.event].slice(-20))); } catch { /* 保存できなくても閉じる */ }
+    renderCarrierAlert();
+  });
+  loadCarrierAlert();
+  setInterval(loadCarrierAlert, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadCarrierAlert(); });
+}
+
+function carrierPanelHtml(data) {
+  const carriers = data?.carriers;
+  const press = data?.soumuPress;
+  const items = Array.isArray(carriers?.items) ? carriers.items : [];
+  const fresh = carrierIsFresh(carriers);
+  const checked = !items.length ? `<p class="cyber-state is-bad">取得できません（データがありません）</p>`
+    : fresh ? `<p class="cyber-state">最終確認 ${escapeHtml(cyberCheckedText(carriers.checkedAt))}</p>`
+      : `<p class="cyber-state is-warn">最終確認 ${escapeHtml(cyberCheckedText(carriers.checkedAt))}（2時間以上前です。下は古い状況です）</p>`;
+  const list = items.map(item => {
+    const stateText = item.state === "発生中" ? "発生中" : item.state === "復旧" ? "復旧"
+      : item.officialOk ? "公式の掲載なし" : "確認できません";
+    const stateClass = item.state === "発生中" ? "is-active" : item.state === "復旧" ? "is-recovered" : item.officialOk ? "" : "is-unknown";
+    const basis = item.state === "発生中" ? `（${escapeHtml(carrierBasisText(item))}・${escapeHtml(cyberCheckedText(item.firstSeenAt))}に確認）` : "";
+    return `<li>
+      <div class="cyber-carrier-head"><strong>${escapeHtml(item.name)}</strong> <span class="cyber-carrier-state ${stateClass}">${stateText}</span> ${basis}</div>
+      ${item.state !== "なし" ? `<ul class="cyber-list">${(item.evidence || []).map(ev => `<li><a href="${escapeHtml(cyberSafeUrl(ev.url))}" target="_blank" rel="noreferrer">${escapeHtml(ev.title)}</a> <span class="cyber-date">${escapeHtml(ev.source || "")}</span></li>`).join("")}</ul>` : ""}
+      ${item.officialOk ? "" : `<p class="cyber-state is-bad">公式ページを自動で読めていません。下のリンクから確認してください。</p>`}
+      <a class="cyber-carrier-link" href="${escapeHtml(cyberSafeUrl(item.pageUrl))}" target="_blank" rel="noreferrer">${escapeHtml(item.name)}の公式のお知らせ ↗</a>
+    </li>`;
+  }).join("");
+  const pressItems = Array.isArray(press?.items) ? press.items : [];
+  const pressHtml = pressItems.length ? `<ul class="cyber-list">${pressItems.map(item => `
+      <li><span class="cyber-date">${escapeHtml(cyberMd(item.published))}</span>
+        <a href="${escapeHtml(cyberSafeUrl(item.url))}" target="_blank" rel="noreferrer">${escapeHtml(item.title)}</a></li>`).join("")}</ul>`
+    : `<p class="cyber-muted">直近の発表はありません。</p>`;
+  return `
+    <h3>📶 携帯4社の通信障害（15分ごとの自動確認）</h3>
+    ${checked}
+    <ul class="cyber-carriers">${list}</ul>
+    <p class="cyber-muted">${carriers?.newsEnabled
+      ? "各社の公式のお知らせに掲載があるか、3時間以内に別々の配信元の記事が2件以上あるときに「発生中」にします。"
+      : "各社の公式のお知らせに、復旧していない掲載があるときに「発生中」にします。"}「公式の掲載なし」は、不具合がないことの保証ではありません。遅れや取りこぼしがあります。</p>
+    <h3>📣 総務省の発表（電気通信の事故・行政指導）</h3>
+    ${cyberStatusLine(press)}
+    ${pressHtml}
+    <p class="cyber-src">出典：総務省ホームページ「報道資料一覧」（題名と発表日だけを掲載）。過去の事故への発表を含み、いま起きている障害とは限りません。</p>`;
+}
+
 function renderCyberPanel(data, failed) {
   const body = document.getElementById("cyber-body");
   const sum = document.getElementById("cyber-sum-note");
@@ -16493,9 +16614,10 @@ function renderCyberPanel(data, failed) {
   const anyBad = [jp, so, dc, fsa].some(src => src?.ok === false);
   const jpItems = Array.isArray(jp?.items) ? jp.items : [];
   const soReports = Array.isArray(so?.reports) ? so.reports : [];
+  const down = carrierIsFresh(data?.carriers) ? (data.carriers.items || []).filter(item => item.state === "発生中").map(item => item.name) : [];
   if (sum) {
-    sum.textContent = failed ? "取得できません" : anyBad ? "一部取得できません" : (jpItems[0] ? `最新の注意喚起 ${cyberMd(jpItems[0].date)}` : "");
-    sum.classList.toggle("is-bad", Boolean(failed || anyBad));
+    sum.textContent = failed ? "取得できません" : down.length ? `${down.join("・")}で通信障害の情報` : anyBad ? "一部取得できません" : (jpItems[0] ? `最新の注意喚起 ${cyberMd(jpItems[0].date)}` : "");
+    sum.classList.toggle("is-bad", Boolean(failed || anyBad || down.length));
   }
   const failBanner = failed ? `<p class="cyber-state is-bad">公的な発表の一覧を読み込めませんでした（${escapeHtml(failed)}）。下のリンクから公式ページで確認してください。</p>` : "";
   const jpHtml = jpItems.length ? `<ul class="cyber-list">${jpItems.map(item => `
@@ -16512,6 +16634,7 @@ function renderCyberPanel(data, failed) {
   body.innerHTML = `
     <p class="cyber-note">公的機関と通信事業者の公式発表を整理した画面です。<strong>通信などの障害とサイバー攻撃は別</strong>で、原因はここでは判断せず、各機関の発表のとおりに出します。印西市の地図に置ける位置の発表は、いまはありません（全国・事業者単位の発表のため）。CBI（市民団体）の試作で、公式情報ではありません。</p>
     ${failBanner}
+    ${carrierPanelHtml(data)}
     <h3>🔐 サイバー：JPCERT/CC の注意喚起</h3>
     ${cyberStatusLine(jp)}
     ${jpHtml}
@@ -16573,7 +16696,7 @@ function writeViewUrl(name, replace) {
 // 雨量の帯（冠水）と気温の帯（凍結道路）も地図の上に並ぶので数える（数えていなかったため、帯の分だけ地図の下端が画面の外に出ていた・2026-12-23）
 // ⚠ 一覧は関数の中に置く（外の const にすると、この行より前に呼ばれたとき読めずに止まる）
 function viewChromeNodes() {
-  return [document.querySelector(".topbar"), ...["preset-bar", "status-strip", "ice-weather-bar", "rain-now-bar"].map(id => document.getElementById(id))];
+  return [document.getElementById("carrier-alert-app"), document.querySelector(".topbar"), ...["preset-bar", "status-strip", "ice-weather-bar", "rain-now-bar"].map(id => document.getElementById(id))];
 }
 function syncViewChrome() {
   let used = 0;
@@ -16772,6 +16895,7 @@ document.addEventListener("click", event => {
 });
 renderStatusStrip();
 setInterval(renderStatusStrip, 60 * 1000);   // 「確認から○分」の時刻は変わらないが、取得の状態が変わったときの取りこぼしを防ぐ
+initCarrierAlert();   // 携帯会社の通信障害の帯（どの用途でも）
 
 // ─────────────────────────────────────────────────────────────
 // 現在地ボタン（2026-10-25 外部レビューの指摘4）

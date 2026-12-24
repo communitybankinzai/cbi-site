@@ -7,7 +7,7 @@
     <meta name="description" content="ハザードマップ、道路冠水想定、被害候補、写真確認を重ねて確認する印西市向け災害状況マップ">
     <link rel="icon" type="image/png" href="../assets/cbi-logo.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=20261223pop1">
+    <link rel="stylesheet" href="./styles.css?v=20261224carrier1">
   </head>
   <body data-view="gate">
     <!-- 2026-10-24 事業主指示「スマホで使いにくい」：開いたら最初に「何を見るか」を選び、その情報だけの地図を画面いっぱいに出す。
@@ -30,6 +30,8 @@
     </script>
     <div class="view-gate" id="view-gate" role="dialog" aria-modal="true" aria-labelledby="view-gate-title">
       <div class="view-gate-inner">
+        <!-- 2026-12-24 携帯会社の通信障害の帯。入口と地図の画面の両方の一番上に出す（中身は app.js の renderCarrierAlert） -->
+        <div class="carrier-alert" id="carrier-alert-gate" role="alert" hidden></div>
         <div class="view-gate-brand">
           <img src="../assets/cbi-logo.png" alt="CBI">
           <div>
@@ -64,6 +66,7 @@
       </div>
     </div>
     <div class="app-shell">
+      <div class="carrier-alert" id="carrier-alert-app" role="alert" hidden></div>
       <header class="topbar">
         <div class="brand">
           <a class="cbi-home-link" href="../" title="CBIサイトに戻る">
@@ -2137,7 +2140,7 @@
     <script defer src="../assets/cbi-content-tracking.js?v=20260910-1"></script>
     <script src="./config.js?v=20261126b"></script>
     <script src="./road-record-editor.js?v=20260925y"></script>
-    <script src="./app.js?v=20261223pop1"></script>
+    <script src="./app.js?v=20261224carrier1"></script>
     <script src="./ice-reports.js?v=20261223slope1"></script>
     <script src="./route-check.js?v=20261222mobile1"></script>
     <!-- 2026-09-28 事業主決定A：どの機能が押されたかを数える（機能の名前と回数だけ・閉じるときに1回送る・data.html に記載） -->

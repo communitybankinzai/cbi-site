@@ -8,17 +8,25 @@
   - 総務省「電気通信事故の発生状況」… 年度ごとの報道資料（PDF）の題名・公表日・リンクと、個々の事故の一覧（Excel・openpyxl が要る）から
     発生が新しい事故の 事業者名・発生日時・継続時間・影響利用者数・障害内容・発生要因・参考資料のリンク を持つ（PDF の中身は読まない）。
 
+2026-12-24 から、携帯4社の通信障害（carriers・中身は carrier_watch.py）と、総務省の報道資料一覧にある
+電気通信の事故・行政指導の発表（soumuPress）も書く。携帯は毎回読み、ほかの情報源は前回の確認から
+OTHERS_MINUTES 分たつまで読まない（定期実行は15分ごと・公的サイトを読む回数は増やさない）。
+
 取れなかった情報源は前回の値を残し、ok=false と error を付ける（画面は「取得できません」と出す。古い値を最新に見せない）。
 標準ライブラリだけで動く。使い方: python pipeline/build_cyber_status.py [--out cyber-status.json]
+（携帯のニュース検索は CARRIER_NEWS=1 のときだけ。理由は carrier_watch.py の冒頭）
 """
 import argparse
 import json
+import os
 import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+
+import carrier_watch
 
 JST = timezone(timedelta(hours=9))
 UA = "CBI-disaster-map/1.0 (+https://communitybankinzai.github.io/cbi-site/inzai-disaster-map/)"
@@ -34,6 +42,11 @@ DOCOMO_KEEP = 6
 FSA_KEEP = 8
 FSA_KEEP_DAYS = 180  # 金融庁の拾った見出しを残す日数
 HEARTBEAT_HOURS = 6  # 変化がなくても、この時間ごとには確認時刻を書き直す
+OTHERS_MINUTES = 170  # 携帯以外の情報源を読み直す間隔（もとの3時間ごとに合わせる）
+SOUMU_PRESS = "https://www.soumu.go.jp/menu_news/s-news/index.html"
+SOUMU_PRESS_TOPIC = re.compile(r"電気通信事故|通信障害|電気通信.{0,12}重大な事故")
+SOUMU_PRESS_KEEP = 5
+SOUMU_PRESS_KEEP_DAYS = 180
 
 NS = {
     "rss": "http://purl.org/rss/1.0/",
@@ -222,6 +235,43 @@ def read_soumu():
     return result
 
 
+def parse_soumu_press(html):
+    """総務省の報道資料一覧（発表日・題・局の表）→ 行の一覧。1行も読めなければ例外。"""
+    rows = []
+    for m in re.finditer(r'<td[^>]*>\s*(\d{4})年(\d{1,2})月(\d{1,2})日\s*</td>\s*<td[^>]*>\s*<a href="([^"]+)"[^>]*>(.*?)</a>\s*</td>\s*<td[^>]*>(.*?)</td>', html, re.S):
+        url = m.group(4)
+        if url.startswith("/"):
+            url = SOUMU_BASE + url
+        if not url.startswith("https://www.soumu.go.jp/"):
+            continue
+        rows.append({"title": squeeze(re.sub(r"<[^>]+>", "", m.group(5)), 160), "url": url,
+                     "published": f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}",
+                     "bureau": squeeze(re.sub(r"<[^>]+>", "", m.group(6)), 40)})
+    if not rows:
+        raise ValueError("報道資料一覧が1行も読めませんでした（ページの形が変わった可能性）")
+    return rows
+
+
+def read_soumu_press(previous):
+    """電気通信の事故・行政指導の発表だけを拾う。一覧は流れるので、拾った分は前回までの分に積む。
+    これは「発表」として画面の枠に出すだけで、帯や通知には使わない。"""
+    found = {x["url"]: x for x in (previous or {}).get("items", [])}
+    for row in parse_soumu_press(fetch(SOUMU_PRESS).decode("cp932", errors="replace")):
+        if SOUMU_PRESS_TOPIC.search(row["title"]):
+            found[row["url"]] = row
+    limit = (datetime.now(JST) - timedelta(days=SOUMU_PRESS_KEEP_DAYS)).date().isoformat()
+    items = sorted((x for x in found.values() if x["published"] >= limit), key=lambda x: x["published"], reverse=True)
+    return {"pageUrl": SOUMU_PRESS, "items": items[:SOUMU_PRESS_KEEP]}
+
+
+def due(previous, now):
+    """携帯以外の情報源を読み直す時刻か（前回の確認から OTHERS_MINUTES 分）。"""
+    try:
+        return (now - datetime.fromisoformat(previous["checkedAt"])).total_seconds() >= OTHERS_MINUTES * 60
+    except Exception:
+        return True
+
+
 def refresh(previous, reader):
     """前回の値(previous)を土台に、reader の結果で上書きする。失敗したら前回の値を残して ok=false。"""
     out = dict(previous or {})
@@ -248,15 +298,29 @@ def main():
             prev = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             prev = {}
-    data = {
-        "jpcert": refresh(prev.get("jpcert"), read_jpcert),
-        "soumu": refresh(prev.get("soumu"), read_soumu),
-        "docomo": refresh(prev.get("docomo"), read_docomo),
-        "fsa": refresh(prev.get("fsa"), lambda: read_fsa(prev.get("fsa"))),
+    readers = {
+        "jpcert": read_jpcert,
+        "soumu": read_soumu,
+        "docomo": read_docomo,
+        "fsa": lambda: read_fsa(prev.get("fsa")),
+        "soumuPress": lambda: read_soumu_press(prev.get("soumuPress")),
     }
+    data, reread = {}, []
+    for key, reader in readers.items():
+        if due(prev.get(key), datetime.now(JST)):
+            data[key] = refresh(prev.get(key), reader)
+            reread.append(key)
+        else:
+            data[key] = prev[key]
+    data["carriers"] = carrier_watch.watch(prev.get("carriers"), os.environ.get("CARRIER_NEWS") == "1")
     data["generatedAt"] = now_iso()
+    for item in data["carriers"]["items"]:
+        print(item["key"], item["state"], item["basis"], item["eventId"] if item["state"] != "なし" else "",
+              "公式ok" if item["officialOk"] else "公式NG: " + item["officialError"],
+              "" if not item["newsError"] else "ニュースNG: " + item["newsError"])
     # 中身（取得の成否・件数・内容）が前回と同じなら、確認時刻だけの違いでは書き換えない（コミットを増やさない）。
-    # ただし画面の「最終確認」が古く見えないよう、HEARTBEAT_HOURS を過ぎたら書く
+    # ただし、携帯以外を読み直した回と、HEARTBEAT_HOURS を過ぎた回は書く（画面の「最終確認」を古く見せない）。
+    # 発生中の社があるときは lastSeenAt が変わるので、毎回書く
     def core(d):
         skip = {"checkedAt", "lastSuccessAt"}
         return json.dumps({k: {kk: vv for kk, vv in v.items() if kk not in skip} for k, v in d.items() if isinstance(v, dict)}, ensure_ascii=False, sort_keys=True)
@@ -264,11 +328,11 @@ def main():
         age_h = (datetime.now(JST) - datetime.fromisoformat(prev["generatedAt"])).total_seconds() / 3600
     except Exception:
         age_h = 999
-    if prev and core(prev) == core(data) and age_h < HEARTBEAT_HOURS:
+    if prev and not reread and core(prev) == core(data) and age_h < HEARTBEAT_HOURS:
         print("変更なし")
         return 0
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    for key in ("jpcert", "soumu", "docomo", "fsa"):
+    for key in reread:
         print(key, "ok" if data[key]["ok"] else "NG: " + data[key]["error"])
     return 0
 

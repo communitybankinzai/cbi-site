@@ -1,0 +1,192 @@
+"""携帯の通信障害の判定の試験（ネットに出ない）。使い方: python -m unittest discover -s inzai-disaster-map/pipeline -p "test_*.py" """
+import json
+import unittest
+from datetime import datetime, timedelta
+
+import build_cyber_status
+import carrier_watch as c
+
+NOW = datetime.fromisoformat("2026-12-24T12:30:00+09:00")
+DOCOMO = c.CARRIERS[0]
+AU = c.CARRIERS[1]
+
+
+def art(title, source, minutes_ago=30, base=NOW):
+    return {"title": title, "source": source, "date": base - timedelta(minutes=minutes_ago), "url": "https://example.com/a"}
+
+
+def side(active=(), recovered=(), ok=True):
+    return {"ok": ok, "error": "" if ok else "x", "active": list(active), "recovered": list(recovered)}
+
+
+def news_state(articles, prev=None, now=NOW, carrier=DOCOMO):
+    a, r = c.judge_news(carrier, articles, now)
+    return c.decide(carrier, prev, side(), side(a, r), now)
+
+
+TWO = [art("ドコモで通信障害 つながりにくい状態", "NHKニュース"), art("NTTドコモの一部で通信できない不具合", "ITmedia", 60)]
+
+
+class NewsTest(unittest.TestCase):
+    def test_two_sources_is_active(self):
+        item = news_state(TWO)
+        self.assertEqual((item["state"], item["basis"], item["reportCount"]), ("発生中", "news", 2))
+        self.assertEqual(item["eventId"], "docomo-202612241230")
+
+    def test_one_source_is_not_enough(self):
+        self.assertEqual(news_state([TWO[0], art("ドコモで通信障害続く", "NHKニュース")])["state"], "なし")
+
+    def test_older_than_three_hours_is_ignored(self):
+        old = [art(x["title"], x["source"], 200) for x in TWO]
+        self.assertEqual(news_state(old)["state"], "なし")
+
+    def test_reprint_counts_once(self):
+        same = "ドコモで通信障害 つながりにくい状態"
+        self.assertEqual(news_state([art(same, "北海道新聞"), art(same, "中日新聞")])["state"], "なし")
+
+    def test_todays_guidance_reports_are_not_active(self):
+        titles = [  # 2026-12-24 の実際の題
+            "NTTドコモ障害 総務省が厳重注意", "総務省、NTTドコモを厳重注意 3度の通信障害 「緊急通報に影響なし」の誤案内も問題視",
+            "ドコモ、また総務省から行政指導 11月に相次いだ5G通信障害で", "総務省、ドコモを厳重注意 3度の5G通信障害で延べ495万人に影響",
+            "ドコモに行政指導 11月の3度通信障害で 総務省",
+        ]
+        self.assertEqual(news_state([art(t, f"媒体{i}") for i, t in enumerate(titles)])["state"], "なし")
+
+    def test_followup_stories_are_not_active(self):
+        titles = [  # 2026-12-18〜21 に実際にあった事後の記事の題
+            "ドコモ、欠陥と判断ミス重なる 3度の通信障害で説明", "通信障害「欠陥とミス」 ドコモ副社長、会見で謝罪",
+            "ドコモ障害 機器に欠陥 副社長陳謝 作業判断ミス重なる", "3連続「ドコモ通信障害」の真相、5G SAで何が起きていたのか",
+            "iPhoneのドコモメール、返信不能＆下書きも消える不具合 iOS 27.3への更新呼びかけ",
+            "《NTTドコモ｢5G SA｣3度の障害》副社長｢行くべき道｣と言うが", "ドコモ、聴覚障害のある社員にスマートグラス配布",
+        ]
+        self.assertEqual(news_state([art(t, f"媒体{i}") for i, t in enumerate(titles)])["state"], "なし")
+
+    def test_breaking_reports_are_still_active(self):
+        titles = [  # 実際の発生速報の題
+            "ドコモ、全国で通信障害 高速サービス通話しづらく", "ドコモ高速通信、再び全国で障害 今月3度目、緊急通報に影響なし",
+        ]
+        self.assertEqual(news_state([art(t, f"媒体{i}") for i, t in enumerate(titles)])["state"], "発生中")
+
+    def test_excluded_topics(self):
+        for t in ["ドコモの通信障害を受けた料金の扱い", "ドコモ通信障害の再発防止策", "ドコモ通信障害の報告書", "11月のドコモ通信障害を振り返る"]:
+            self.assertEqual(news_state([art(t, "A"), art(t + "（続報）x", "B")])["state"], "なし", t)
+
+    def test_other_carrier_and_word_inside(self):
+        self.assertEqual(news_state([art("ドコモで通信障害", "A"), art("ドコモで不具合", "B")], carrier=AU)["state"], "なし")
+        self.assertEqual(news_state([art("Restaurantで通信障害", "A"), art("Audioに不具合", "B")], carrier=AU)["state"], "なし")
+        self.assertEqual(news_state([art("auで通信障害", "A"), art("KDDI、つながりにくい状態", "B")], carrier=AU)["state"], "発生中")
+
+    def test_recovery_report_ends_event(self):
+        first = news_state(TWO)
+        later = NOW + timedelta(minutes=30)
+        item = news_state([art("ドコモの通信障害は復旧", "A", 5, later)] + TWO, first, later)
+        self.assertEqual((item["state"], item["eventId"]), ("復旧", first["eventId"]))
+        # 復旧より前の記事が残っていても、もう一度「発生中」にしない
+        again = news_state(TWO, item, later + timedelta(minutes=15))
+        self.assertEqual(again["state"], "復旧")
+
+    def test_same_event_id_after_a_gap(self):
+        first = news_state(TWO)
+        gap = news_state([], first, NOW + timedelta(hours=4))
+        self.assertEqual(gap["state"], "なし")
+        t = NOW + timedelta(hours=5)
+        again = news_state([art(x["title"], x["source"], 10, t) for x in TWO], gap, t)
+        self.assertEqual(again["eventId"], first["eventId"])
+        t2 = NOW + timedelta(hours=30)
+        new = news_state([art(x["title"], x["source"], 10, t2) for x in TWO], again, t2)
+        self.assertNotEqual(new["eventId"], first["eventId"])
+
+
+class OfficialTest(unittest.TestCase):
+    ROW = c.ev_official("ドコモ", "携帯電話サービス（全国）", "https://www.docomo.ne.jp/x")
+
+    def test_official_then_cleared_is_recovered_then_none(self):
+        first = c.decide(DOCOMO, None, side([self.ROW]), side(ok=False), NOW)
+        self.assertEqual((first["state"], first["basis"], first["reportCount"]), ("発生中", "official", 0))
+        second = c.decide(DOCOMO, first, side([self.ROW]), side(ok=False), NOW + timedelta(minutes=15))
+        self.assertEqual((second["eventId"], second["firstSeenAt"]), (first["eventId"], first["firstSeenAt"]))
+        cleared = c.decide(DOCOMO, second, side(), side(ok=False), NOW + timedelta(minutes=30))
+        self.assertEqual(cleared["state"], "復旧")
+        gone = c.decide(DOCOMO, cleared, side(), side(ok=False), NOW + timedelta(hours=8))
+        self.assertEqual(gone["state"], "なし")
+        t = NOW + timedelta(hours=9)
+        new = c.decide(DOCOMO, gone, side([self.ROW]), side(ok=False), t)
+        self.assertNotEqual(new["eventId"], first["eventId"])
+
+    def test_unreadable_official_keeps_state(self):
+        first = c.decide(DOCOMO, None, side([self.ROW]), side(ok=False), NOW)
+        held = c.decide(DOCOMO, first, side(ok=False), side(ok=False), NOW + timedelta(hours=1))
+        self.assertEqual((held["state"], held["officialOk"]), ("発生中", False))
+        given_up = c.decide(DOCOMO, held, side(ok=False), side(ok=False), NOW + timedelta(hours=13))
+        self.assertEqual(given_up["state"], "なし")
+
+    def test_docomo_json(self):
+        self.assertEqual(c.parse_docomo(b""), ([], []))
+        body = json.dumps({"important_notices": [
+            {"st": "2", "service_name": "携帯電話サービス", "area": "関東", "link_url": "/info/network/a.html"},
+            {"st": "1", "service_name": "spモード", "area": "全国", "link_url": "/info/network/b.html"},
+        ]}).encode("utf-8")
+        active, recovered = c.parse_docomo(body)
+        self.assertEqual([x["title"] for x in active], ["携帯電話サービス（関東）"])
+        self.assertEqual(active[0]["url"], "https://www.docomo.ne.jp/info/network/a.html")
+        self.assertEqual(len(recovered), 1)
+        with self.assertRaises(KeyError):
+            c.parse_docomo(b'{"other": []}')
+
+    def test_au_fragment(self):
+        html = ('<dl class="noticeElem"><article class="notice-cont"><p class="notice-cont-postDate"><time>2026年12月24日</time></p>'
+                '<p class="notice-cont-ttl"><a href="/information/notice_mobile/x/">au携帯電話サービスがご利用しづらい状況について</a></p></article>'
+                '<article class="notice-cont"><p class="notice-cont-postDate"><time>2026年12月24日</time></p>'
+                '<p class="notice-cont-ttl"><a href="https://disaster.kddi.com/">大雪に係る支援について</a></p></article></dl>')
+        active, recovered = c.parse_au_fragment(html, NOW)
+        self.assertEqual((len(active), len(recovered)), (1, 0))
+        with self.assertRaises(ValueError):
+            c.parse_au_fragment("<html></html>", NOW)
+        page = r"var offer_url = 'https:\/\/www.au.com\/information\/notice_mobile\/network\/_jcr_content\/a.1.sdi\u002Dshort\/';"
+        self.assertEqual(c.au_fragment_urls(page), ["https://www.au.com/information/notice_mobile/network/_jcr_content/a.1.sdi-short/"])
+
+    def test_rakuten_list(self):
+        def li(title, n):
+            return f'<li><a href="/information/failure/{n}/"> {title}</a></li>'
+        html = ("<div><dt>2026年12月23日</dt><dd><ul><custom-list-disc>"
+                + li("一部エリアで通信サービスがご利用しづらい状況について", 1)
+                + li("【復旧】通信サービスがご利用しづらい状況について", 2)
+                + li("お申し込み関連の手続きができない事象について", 3)
+                + li("【訂正】通信サービスがご利用しづらい状況について", 4)
+                + "</custom-list-disc></ul></dd></div>")
+        active, recovered = c.parse_rakuten(html, NOW)
+        self.assertEqual((len(active), len(recovered)), (1, 1))
+        self.assertEqual(c.parse_rakuten(html, NOW + timedelta(days=30)), ([], []))
+
+    def test_softbank(self):
+        self.assertEqual(c.parse_softbank(b'{"total_count":0,"data":[],"year":[]}', NOW), ([], []))
+        body = json.dumps({"data": [{"title": "携帯電話サービスがご利用しづらい状況について", "url": "/x/", "date": "2026-12-24"}]}).encode()
+        self.assertEqual(len(c.parse_softbank(body, NOW)[0]), 1)
+        with self.assertRaises(ValueError):
+            c.parse_softbank(b'{"data":[{"name":"x"}]}', NOW)
+
+    def test_watch_without_news(self):
+        def official(key, now):
+            if key == "au":
+                raise ValueError("形が変わった")
+            return ([self.ROW], []) if key == "docomo" else ([], [])
+        data = c.watch(None, False, NOW, official, lambda carrier: self.fail("ニュースを読んではいけない"))
+        states = {x["key"]: (x["state"], x["officialOk"]) for x in data["items"]}
+        self.assertEqual(states, {"docomo": ("発生中", True), "au": ("なし", False), "softbank": ("なし", True), "rakuten": ("なし", True)})
+
+
+class SoumuPressTest(unittest.TestCase):
+    def test_parse_and_filter(self):
+        def row(title, n):
+            return f'<tr><td scope="row" class="nw">2026年12月24日</td>\n<td><a href="/menu_news/s-news/{n}.html">{title}</a></td>\n<td style="width:10em;">局</td></tr>'
+        html = row("株式会社NTTドコモに対する電気通信事故に関する適切な対応についての指導", 1) + row("電気通信番号計画の一部を変更する告示案", 2)
+        rows = build_cyber_status.parse_soumu_press(html)
+        self.assertEqual(len(rows), 2)
+        hit = [r for r in rows if build_cyber_status.SOUMU_PRESS_TOPIC.search(r["title"])]
+        self.assertEqual([r["url"] for r in hit], ["https://www.soumu.go.jp/menu_news/s-news/1.html"])
+        with self.assertRaises(ValueError):
+            build_cyber_status.parse_soumu_press("<html></html>")
+
+
+if __name__ == "__main__":
+    unittest.main()
