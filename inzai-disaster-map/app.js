@@ -16484,6 +16484,7 @@ function cyberIncidentListHtml(items) {
 
 // 携帯4社の通信障害（2026-12-24 事業主指示）。判定は pipeline/carrier_watch.py。ここは出すだけ
 const CARRIER_STALE_MS = 2 * 60 * 60 * 1000;   // 見張りが止まっているときに、古い「発生中」を帯に出し続けない
+const CARRIER_PANEL_STALE_MS = 4 * 60 * 60 * 1000;   // 平常時は変化がないと約3時間ごとにしか書き直さないので、枠の「古い」はここから
 const CARRIER_CLOSED_KEY = "cbiCarrierAlertClosed";
 
 function carrierClockText(iso) {
@@ -16492,8 +16493,8 @@ function carrierClockText(iso) {
   return d.toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "numeric", minute: "2-digit" });
 }
 
-function carrierIsFresh(carriers) {
-  return Date.now() - new Date(carriers?.checkedAt).getTime() < CARRIER_STALE_MS;
+function carrierIsFresh(carriers, limit = CARRIER_STALE_MS) {
+  return Date.now() - new Date(carriers?.checkedAt).getTime() < limit;
 }
 
 function carrierBasisText(item) {
@@ -16569,10 +16570,10 @@ function carrierPanelHtml(data) {
   const carriers = data?.carriers;
   const press = data?.soumuPress;
   const items = Array.isArray(carriers?.items) ? carriers.items : [];
-  const fresh = carrierIsFresh(carriers);
+  const fresh = carrierIsFresh(carriers, items.some(item => item.state === "発生中") ? CARRIER_STALE_MS : CARRIER_PANEL_STALE_MS);
   const checked = !items.length ? `<p class="cyber-state is-bad">取得できません（データがありません）</p>`
     : fresh ? `<p class="cyber-state">最終確認 ${escapeHtml(cyberCheckedText(carriers.checkedAt))}</p>`
-      : `<p class="cyber-state is-warn">最終確認 ${escapeHtml(cyberCheckedText(carriers.checkedAt))}（2時間以上前です。下は古い状況です）</p>`;
+      : `<p class="cyber-state is-warn">最終確認 ${escapeHtml(cyberCheckedText(carriers.checkedAt))}（しばらく更新されていません。下は古い状況です）</p>`;
   const list = items.map(item => {
     const stateText = item.state === "発生中" ? "発生中" : item.state === "復旧" ? "復旧"
       : item.officialOk ? "公式の掲載なし" : "確認できません";
@@ -16592,6 +16593,7 @@ function carrierPanelHtml(data) {
     : `<p class="cyber-muted">直近の発表はありません。</p>`;
   return `
     <h3>📶 携帯4社の通信障害（15分ごとの自動確認）</h3>
+    <p class="cyber-muted">状況に変化がないときの「最終確認」の書き直しは、約3時間ごとです。</p>
     ${checked}
     <ul class="cyber-carriers">${list}</ul>
     <p class="cyber-muted">${carriers?.newsEnabled
