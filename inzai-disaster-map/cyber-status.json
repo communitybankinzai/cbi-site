@@ -272,7 +272,7 @@
     "lastSuccessAt": "2026-12-26T03:07:38+09:00"
   },
   "carriers": {
-    "checkedAt": "2026-12-26T03:52:36+09:00",
+    "checkedAt": "2026-12-26T04:07:37+09:00",
     "newsEnabled": true,
     "newsFeeds": [
       {
@@ -339,8 +339,8 @@
         "firstSeenAt": "",
         "lastSeenAt": "",
         "recoveredAt": "",
-        "officialOk": false,
-        "officialError": "TimeoutError: The read operation timed out",
+        "officialOk": true,
+        "officialError": "",
         "newsOk": true,
         "newsError": ""
       },
@@ -363,5 +363,5 @@
       }
     ]
   },
-  "generatedAt": "2026-12-26T03:53:02+09:00"
+  "generatedAt": "2026-12-26T04:07:42+09:00"
 }
