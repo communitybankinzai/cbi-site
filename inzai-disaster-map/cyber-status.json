@@ -1,6 +1,6 @@
 {
   "jpcert": {
-    "checkedAt": "2026-12-25T07:37:47+09:00",
+    "checkedAt": "2026-12-25T10:37:56+09:00",
     "items": [
       {
         "kind": "注意喚起",
@@ -47,10 +47,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-25T07:37:47+09:00"
+    "lastSuccessAt": "2026-12-25T10:37:56+09:00"
   },
   "soumu": {
-    "checkedAt": "2026-12-25T07:37:47+09:00",
+    "checkedAt": "2026-12-25T10:37:56+09:00",
     "pageUrl": "https://www.soumu.go.jp/menu_seisaku/ictseisaku/net_anzen/jiko/result.html",
     "excelUrl": "https://www.soumu.go.jp/main_content/001089876.xlsx",
     "reports": [
@@ -72,7 +72,7 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-25T07:37:47+09:00",
+    "lastSuccessAt": "2026-12-25T10:37:56+09:00",
     "incidents": {
       "total": 91,
       "items": [
@@ -186,7 +186,7 @@
     "incidentsError": ""
   },
   "docomo": {
-    "checkedAt": "2026-12-25T07:37:49+09:00",
+    "checkedAt": "2026-12-25T10:37:57+09:00",
     "items": [
       {
         "title": "【お詫び/復旧】携帯電話サービス（5G SA（Standalone）の音声通話・データ通信・SMS）がご利用しづらい状況について（11月16日午後3時58分時点）",
@@ -221,11 +221,17 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-25T07:37:49+09:00"
+    "lastSuccessAt": "2026-12-25T10:37:57+09:00"
   },
   "fsa": {
-    "checkedAt": "2026-12-25T07:37:49+09:00",
+    "checkedAt": "2026-12-25T10:37:58+09:00",
     "items": [
+      {
+        "category": "その他",
+        "title": "障害者である職員の任免状況（令和８年６月１日現在）について公表しました。",
+        "url": "https://www.fsa.go.jp/common/about/sonota/shougai_joukyou.html",
+        "date": "2026-12-25T10:00:00+09:00"
+      },
       {
         "category": "",
         "title": "「インターネット取引サービスへの不正アクセス・不正取引にご注意ください」のページを更新しました。",
@@ -248,7 +254,7 @@
     "scanned": 15,
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-25T07:37:49+09:00"
+    "lastSuccessAt": "2026-12-25T10:37:58+09:00"
   },
   "soumuPress": {
     "checkedAt": "2026-12-25T09:07:36+09:00",
@@ -266,7 +272,7 @@
     "lastSuccessAt": "2026-12-25T09:07:36+09:00"
   },
   "carriers": {
-    "checkedAt": "2026-12-25T09:07:37+09:00",
+    "checkedAt": "2026-12-25T10:37:58+09:00",
     "newsEnabled": true,
     "newsFeeds": [
       {
@@ -357,5 +363,5 @@
       }
     ]
   },
-  "generatedAt": "2026-12-25T09:07:43+09:00"
+  "generatedAt": "2026-12-25T10:38:02+09:00"
 }
