@@ -3,6 +3,13 @@
   "note": "サイト・管理画面への変更履歴。サイトに変更を加えるたびに先頭へ1件追記する（新しい順）。type は feature / fix / content / docs / deploy のいずれか。",
   "entries": [
     {
+      "date": "2026-12-28",
+      "type": "content",
+      "target": "assets/sns/2026-12-28_member100",
+      "title": "CiDAO の登録メンバー100人のお礼動画（縦型・40秒）を置き、SNSで紹介できるようにした",
+      "detail": "映画の予告編ふうの動画（video.mp4・cover.jpg）と、Threads・Instagram・Facebook の投稿文を assets/sns/2026-12-28_member100 に置いた。提案・投票と、提案から形になった試作（日程調整・食レポマップ・防災マップ）を紹介している。曲はこの動画のために作ったもの。"
+    },
+    {
       "date": "2026-12-25",
       "type": "content",
       "target": "assets/sns/2026-12-26_road-map-wider",
