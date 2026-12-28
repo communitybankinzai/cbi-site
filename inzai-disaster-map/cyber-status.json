@@ -272,7 +272,7 @@
     "lastSuccessAt": "2026-12-28T11:59:34+09:00"
   },
   "carriers": {
-    "checkedAt": "2026-12-28T13:37:46+09:00",
+    "checkedAt": "2026-12-28T14:07:56+09:00",
     "newsEnabled": true,
     "newsFeeds": [
       {
@@ -339,8 +339,8 @@
         "firstSeenAt": "",
         "lastSeenAt": "",
         "recoveredAt": "",
-        "officialOk": true,
-        "officialError": "",
+        "officialOk": false,
+        "officialError": "HTTPError: HTTP Error 403: Forbidden",
         "newsOk": true,
         "newsError": ""
       },
@@ -363,5 +363,5 @@
       }
     ]
   },
-  "generatedAt": "2026-12-28T13:37:52+09:00"
+  "generatedAt": "2026-12-28T14:08:00+09:00"
 }
