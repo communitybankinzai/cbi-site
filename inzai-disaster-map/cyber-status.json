@@ -257,7 +257,7 @@
     "lastSuccessAt": "2026-12-29T22:37:42+09:00"
   },
   "soumuPress": {
-    "checkedAt": "2026-12-29T20:52:53+09:00",
+    "checkedAt": "2026-12-29T23:52:40+09:00",
     "pageUrl": "https://www.soumu.go.jp/menu_news/s-news/index.html",
     "items": [
       {
@@ -269,10 +269,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2026-12-29T20:52:53+09:00"
+    "lastSuccessAt": "2026-12-29T23:52:40+09:00"
   },
   "carriers": {
-    "checkedAt": "2026-12-29T22:37:42+09:00",
+    "checkedAt": "2026-12-29T23:52:41+09:00",
     "newsEnabled": true,
     "newsFeeds": [
       {
@@ -363,5 +363,5 @@
       }
     ]
   },
-  "generatedAt": "2026-12-29T22:37:47+09:00"
+  "generatedAt": "2026-12-29T23:52:48+09:00"
 }
