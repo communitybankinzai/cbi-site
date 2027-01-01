@@ -1,6 +1,6 @@
 {
   "jpcert": {
-    "checkedAt": "2027-01-01T07:45:26+09:00",
+    "checkedAt": "2027-01-01T12:52:41+09:00",
     "items": [
       {
         "kind": "注意喚起",
@@ -47,10 +47,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2027-01-01T07:45:26+09:00"
+    "lastSuccessAt": "2027-01-01T12:52:41+09:00"
   },
   "soumu": {
-    "checkedAt": "2027-01-01T07:45:26+09:00",
+    "checkedAt": "2027-01-01T12:52:41+09:00",
     "pageUrl": "https://www.soumu.go.jp/menu_seisaku/ictseisaku/net_anzen/jiko/result.html",
     "excelUrl": "https://www.soumu.go.jp/main_content/001089876.xlsx",
     "reports": [
@@ -72,7 +72,7 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2027-01-01T07:45:26+09:00",
+    "lastSuccessAt": "2027-01-01T12:52:41+09:00",
     "incidents": {
       "total": 91,
       "items": [
@@ -186,7 +186,7 @@
     "incidentsError": ""
   },
   "docomo": {
-    "checkedAt": "2027-01-01T07:45:28+09:00",
+    "checkedAt": "2027-01-01T12:52:43+09:00",
     "items": [
       {
         "title": "【お詫び/復旧】携帯電話サービス（5G SA（Standalone）の音声通話・データ通信・SMS）がご利用しづらい状況について（11月16日午後3時58分時点）",
@@ -221,10 +221,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2027-01-01T07:45:28+09:00"
+    "lastSuccessAt": "2027-01-01T12:52:43+09:00"
   },
   "fsa": {
-    "checkedAt": "2027-01-01T07:45:28+09:00",
+    "checkedAt": "2027-01-01T12:52:44+09:00",
     "items": [
       {
         "category": "",
@@ -260,10 +260,10 @@
     "scanned": 15,
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2027-01-01T07:45:28+09:00"
+    "lastSuccessAt": "2027-01-01T12:52:44+09:00"
   },
   "soumuPress": {
-    "checkedAt": "2027-01-01T07:45:28+09:00",
+    "checkedAt": "2027-01-01T12:52:44+09:00",
     "pageUrl": "https://www.soumu.go.jp/menu_news/s-news/index.html",
     "items": [
       {
@@ -275,10 +275,10 @@
     ],
     "ok": true,
     "error": "",
-    "lastSuccessAt": "2027-01-01T07:45:28+09:00"
+    "lastSuccessAt": "2027-01-01T12:52:44+09:00"
   },
   "carriers": {
-    "checkedAt": "2027-01-01T07:45:29+09:00",
+    "checkedAt": "2027-01-01T12:52:45+09:00",
     "newsEnabled": true,
     "newsFeeds": [
       {
@@ -369,5 +369,5 @@
       }
     ]
   },
-  "generatedAt": "2027-01-01T07:45:32+09:00"
+  "generatedAt": "2027-01-01T12:52:51+09:00"
 }
