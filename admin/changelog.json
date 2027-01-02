@@ -4,6 +4,14 @@
   "entries": [
     {
       "date": "2027-01-02",
+      "type": "feature",
+      "target": "CiDAO /bus（印西バスマップ）",
+      "title": "🚕 バスマップの下に、市内のタクシー会社の一覧（印西市の公共交通のご案内）へのリンクが付いた",
+      "detail": "バスが無い時間や場所のために、印西市の公式ページ「印西市の公共交通のご案内」へ1行で案内する。特定の会社や民間の検索サイトは選ばず、市の一覧に任せた。",
+      "author": "Claude Code（中司）"
+    },
+    {
+      "date": "2027-01-02",
       "type": "content",
       "target": "assets/sns/2027-01-02_newyear-kouhou/",
       "title": "🎍 新年のあいさつと、広報いんざい 1月号「いんざいのWA」掲載のお礼の動画を Threads・Facebook に出した",
