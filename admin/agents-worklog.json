@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-29T00:14:00+09:00",
+  "updatedAt": "2027-01-02T10:40:00+09:00",
   "_comment_updated": "2026-07-03 A1: CBI/CiDAO 作業フォルダを OneDrive\\CBI（Obsidian保管庫）へ一本化",
   "note": "各エージェントの作業実績(actuals)と作業予定(plans)。私(A1 Core)がCBI関連の作業を行うたびに該当エージェントの actuals 先頭へ追記する。市・企業との連携時はこのデータから提出用PDFを生成。category: 実装/保守/レポート/分析/会議/広報/事務/調査/その他。priority: 高/中/低。2026-06-27 以降: Claude Code セッション工数は output_tokens / 100,000 で算出（scripts/session-stats.py）、note 末尾に session/output/cost を1行残す。会議など Claude を使わない作業は実時間で記入。 2026-08-22 以降: plans に status（進行中/待ち/保留）と blockedBy（待ちの理由）を追加。status 未設定は「進行中」扱いで、期限超過すると管理画面エージェントタブ先頭の「要対応」パネルに赤で出る。着手できない事情があるものだけ status:\"待ち\" にして blockedBy に解除条件を書く（忘れによる放置と区別するため）。",
   "categories": [
@@ -16,6 +16,20 @@
   "agents": {
     "A1": {
       "actuals": [
+        {
+          "date": "2027-01-02",
+          "title": "Anthropic 残高警告（12/10 から毎朝）の原因調査＋見張りの作り替え・本番反映＋公式メールの要対応の整理 0.4時間",
+          "category": "保守",
+          "outputs": [
+            "cidao: src/lib/cost-alert-promo.ts（新規）・src/lib/__tests__/cost-alert-promo.test.ts（新規）・src/app/api/cron/cost-alert/route.ts（commit 429c5f7）",
+            "Vercel（cidao・Production）の環境変数 PROMO_MONTHLY_USD=200・PROMO_GRANT_DAY=15 を追加",
+            "CBI 公式メール：Anthropic 警告 39件と 11月以前の古い通知 21件のスターを外し「対応済み」へ（要対応の残り7件）",
+            "admin/changelog.json"
+          ],
+          "hours": 0.4,
+          "partnerApproved": false,
+          "note": "事業主指示「状況確認して」→決定A（見張りを作り替える）。Console の請求画面を Chrome で読み、毎月15日ごろに無料分 $200 が付いて消費はそこから先に引かれ、購入残高 $16.70 は10月から減っていないことを確認。警告は CiDAO への割り当て $16.70 だけから引き算していた誤報だった。試験66件が通過。本番の鍵が手元と違い cron を手で呼べなかったので、同じ式を実際の API で計算（12/15 からの消費 $10.73・Console の使用済み $9.69 と約$1 差・多めに数える側）。無料分が付いたかどうかは API で読めないため、付与日の当日に月1回の確認メールを出す形にした。手元の C:\\Repos\\cidao は main から172コミット遅れていたので、最新の main から作業用の複製を作って載せ替えた。session: 6ed73aa4-8641-44ca-a720-5b2086f07721 / output: 40,545 / cost: $17.30"
+        },
         {
           "date": "2026-12-25",
           "title": "携帯の通信障害の検出に公式の RSS（ドコモ・KDDI）を備えとして足す 0.3時間",
@@ -14136,6 +14150,38 @@
       ],
       "plans": [
         {
+          "due": "2027-01-03",
+          "title": "🔎 cost-alert の作り替え後、最初の朝（1/3 7:00）に警告メールが来ないことと本番ログの promo 行を確かめる",
+          "category": "保守",
+          "priority": "高",
+          "note": "Vercel の Logs で「[cron/cost-alert] promo」を検索。status ok・over_alert false・spent_usd が $11 前後なら正常。警告メールが届いたら中身を読む。"
+        },
+        {
+          "due": "2027-01-16",
+          "title": "💳 1/15 に Anthropic の無料分 $200 が付いたかを Console の請求画面で確かめる（1/16 朝に確認メールが届く）",
+          "category": "保守",
+          "priority": "高",
+          "note": "付いていなければ、残りは購入残高 $16.70 だけ。Vercel の PROMO_MONTHLY_USD・PROMO_GRANT_DAY を消して CiDAO 分の判定に戻すか、補充する。Console は Chrome で個人の Gmail にログインしてあれば Claude が読める。"
+        },
+        {
+          "due": "未定",
+          "title": "📊 管理画面「API・クラウド」タブの推定残高を、無料分を知った表示に直すか決める",
+          "category": "保守",
+          "priority": "中",
+          "status": "保留",
+          "blockedBy": "事業主が、管理画面の表示も直すかを決める（今は CiDAO への割り当て $16.70 からの引き算のままで、マイナスと出る見込み）",
+          "note": "cidao の src/app/api/anthropic-usage/route.ts が CREDIT_BASELINE_* を読んでいる。1/2 の作り替えでは触っていない。"
+        },
+        {
+          "due": "未定",
+          "title": "📮 CBI 公式メールの共有 API に「受信トレイから外す」操作を足すか決める",
+          "category": "保守",
+          "priority": "低",
+          "status": "保留",
+          "blockedBy": "事業主が、GAS の貼り替え（gas-mail-share は clasp 未設定）をするかを決める",
+          "note": "1/2 に誤報メールを片づけたとき、API にはラベルとスターの操作しか無く、受信トレイから外せなかった。Chrome は個人の Gmail だけにログインしている。"
+        },
+        {
           "due": "未定",
           "title": "📶 通信障害の検出に使う報道の配信元を、問い合わせて増やすか決める（今はインプレスとマイナビの2社）",
           "category": "調査",
@@ -16221,15 +16267,6 @@
           "category": "保守",
           "priority": "高",
           "note": "https://communitybankinzai.github.io/cbi-site/admin/ →「📊 API・クラウド」。Vercelの環境変数 CREDIT_BASELINE_USD／AT が手元(.env.local)と同じ値か、補充後に更新済みかを、Anthropic Console の実残高と突き合わせる。ずれていたら基準額を更新（本番はVercel環境変数）。"
-        },
-        {
-          "due": "未定",
-          "title": "💳 Anthropic クレジットを補充したら、基準額（CREDIT_BASELINE_USD／AT）を本番と手元で更新する",
-          "category": "保守",
-          "priority": "高",
-          "status": "待ち",
-          "blockedBy": "クレジットを補充する（推定残高が警告ライン$5に近づく）",
-          "note": "更新しないと推定残高が実際より少なく出て、cost-alert の誤警告（9/9補充後に5日続いた前例）と管理画面の表示が両方ずれる。補充直後の残高を基準額に、補充時刻を基準日に入れる。"
         },
         {
           "due": "未定",
