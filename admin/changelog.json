@@ -4,6 +4,14 @@
   "entries": [
     {
       "date": "2027-01-02",
+      "type": "content",
+      "target": "assets/sns/2027-01-02_newyear-kouhou/",
+      "title": "🎍 新年のあいさつと、広報いんざい 1月号「いんざいのWA」掲載のお礼の動画を Threads・Facebook に出した",
+      "detail": "30.6秒の縦動画。初日の出から始まり、広報の切り抜きの見出しと「あなたの声で、きっとこのまちがもっと良くなる」に寄って見せ、登録してくださった方へのお礼と「本年もあなたの声を聞かせてください」で終わる。曲は自作。出典を画面に入れた。Instagram は曲を替えて事業主が投稿。",
+      "author": "Claude Code（中司）"
+    },
+    {
+      "date": "2027-01-02",
       "type": "fix",
       "target": "CiDAO Anthropic 残高の見張り（cost-alert）",
       "title": "🔔 毎朝届いていた「Anthropic の残高の警告」の誤報が止まり、本当に残りが少ないときだけ届くようになった",

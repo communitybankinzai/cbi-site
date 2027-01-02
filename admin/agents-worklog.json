@@ -18,6 +18,18 @@
       "actuals": [
         {
           "date": "2027-01-02",
+          "title": "団体情報の自動拡充を5件・書き込みなしで試走し、全件前に直す3点を洗い出し 0.1時間",
+          "category": "調査",
+          "outputs": [
+            "cidao: scripts/enrich-organizations.mjs（未変更・手元の写しで試走）",
+            "試走の出力（5件・成功5・失敗0・$0.42）"
+          ],
+          "hours": 0.1,
+          "partnerApproved": false,
+          "note": "未拡充は290件（予定の217件は古い）。説明文に (cite index=…> の記号が残る・団体が自分で書かない評価や個人の連絡先が入る・入力済みの欄を上書きし確認済みの印を外す、の3点を直してから全件へ。手元の鍵は anthropic-workspace-id ヘッダーが必要。session: 6ed73aa4-8641-44ca-a720-5b2086f07721 / output: 135,310 / cost: $47.83（うち本件は約1万）"
+        },
+        {
+          "date": "2027-01-02",
           "title": "Anthropic 残高警告（12/10 から毎朝）の原因調査＋見張りの作り替え・本番反映＋公式メールの要対応の整理 0.4時間",
           "category": "保守",
           "outputs": [
@@ -14150,6 +14162,15 @@
       ],
       "plans": [
         {
+          "due": "2027-01-14",
+          "title": "🏢 団体情報の自動拡充：3点を直して5件で再試走→全290件（無料分は1/15失効・次回分でも可）",
+          "category": "実装",
+          "priority": "中",
+          "note": "直す点：①(cite …> の記号を除く ②空欄だけ埋める・info_verified を false に戻さない ③評価（高齢化・廃止など）と個人の名前・電話を書かせない。④手元の鍵は anthropic-workspace-id ヘッダーが要る。費用は約$25〜35。事業主の進め方の返事待ち",
+          "status": "保留",
+          "blockedBy": "事業主が「直して進める」と決めたら着手できる"
+        },
+        {
           "due": "2027-01-03",
           "title": "🔎 cost-alert の作り替え後、最初の朝（1/3 7:00）に警告メールが来ないことと本番ログの promo 行を確かめる",
           "category": "保守",
@@ -18395,6 +18416,20 @@
     "A4": {
       "actuals": [
         {
+          "date": "2027-01-02",
+          "title": "新年のあいさつ＋広報いんざい掲載お礼の動画を2版作成（予告編ふう30.6秒・自作の曲）し Threads・Facebook に投稿 0.8時間",
+          "category": "広報",
+          "outputs": [
+            "assets/sns/2027-01-02_newyear-kouhou/（video.mp4・cover.jpg・threads.txt・facebook.txt・instagram.txt）",
+            "scripts/promo/newyear_kouhou/（make.py・music2.py・stage/stage.html・stage/record.mjs・README.md）※保管庫側",
+            "予約キュー q1798877929958（Threads）・q1798877937353（Facebook）",
+            "admin/changelog.json"
+          ],
+          "hours": 0.8,
+          "partnerApproved": false,
+          "note": "事業主指示「新年のあいさつと合わせて、広報いんざいからのCiDAO登録への感謝の動画を作ってSNS投稿して」。1版目（和モダン・静かな絵）は「ださい」で作り直し、Chromeで1コマずつ撮る方式で切り抜きを主役にした。17:39 に Threads・Facebook へ投稿（実投稿を読み戻して確認）。Instagram は事業主がスマホで曲を付けて投稿。Threads と Facebook に同じ動画が2本ずつ見える（Instagram からの同時投稿とみられる）。session: 6ed73aa4-8641-44ca-a720-5b2086f07721 / output: 135,310 / cost: $47.83（うち本件は約8万）"
+        },
+        {
           "date": "2026-12-19",
           "title": "オープンチャット「印西市民活動団体コラボ」参加よびかけを3SNSへ投稿（画像2枚・本文2版） 0.3時間",
           "category": "広報",
@@ -18740,6 +18775,13 @@
         }
       ],
       "plans": [
+        {
+          "due": "2027-01-09",
+          "title": "📊 新年のあいさつ動画の流入を見る（utm_campaign=newyear2027・/admin/analytics の SNS流入元別）",
+          "category": "分析",
+          "priority": "低",
+          "note": "Threads・Facebook は 1/2 17:39 投稿。Instagram は事業主の手投稿（utm なし・プロフィールのリンク）"
+        },
         {
           "due": "未定",
           "title": "🕖 Threads の当日まとめ投稿を「前日」に変えるか決める（ThreadsDailyPost.gs は当日朝7時）",
